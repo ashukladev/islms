@@ -211,11 +211,24 @@ apps/api/src/modules/<domain>/
 
 Incepto Scholars enforces a **Defense-in-Depth LMS Baseline**:
 
-### Authentication & RBAC
-- **Better Auth** manages sessions via `httpOnly`, `Secure`, `SameSite=Lax` (or `Strict` where compatible) cookies. Never store session tokens in `localStorage` or `sessionStorage`.
-- **Roles:** `student | mentor | admin`.
-- **Default-Deny API Posture:** A global NestJS Auth & Role guard protects all endpoints by default. Public endpoints (marketing CMS reads, Turnstile-guarded inquiry forms, `/health`, auth callbacks) MUST explicitly opt in with `@Public()`.
-- **Anti-IDOR Ownership Enforcement:** Never trust client-supplied `userId`, `studentId`, or `role`. Always derive the acting principal from the verified Better Auth session and verify server-side resource ownership or enrollment before reading/writing student records or files.
+### Authentication, RBAC & Resource Scoping
+- **Better Auth Cookie Sessions & Same-Site Routing:**
+  - Better Auth manages PostgreSQL-backed sessions via `httpOnly`, `Secure`, `SameSite=Lax` (or `Strict` where compatible) cookies. Never store session tokens in `localStorage` or `sessionStorage`.
+  - Serve `apps/web` and `apps/api` under the **same site** behind the reverse proxy (`example.com` + `example.com/api/*`, or `example.com` + `api.example.com`) so `SameSite=Lax` cookies work reliably across Safari and Firefox without third-party cookie blocking.
+  - Enable Better Auth's short-lived signed **cookie cache** (default `5m`) with rolling session expiry (default `7d`, both configurable via `packages/config`) while preserving instant DB-backed revocation on logout, suspension, or role downgrade.
+- **Roles & Default-Deny API Posture:**
+  - Roles: `student | mentor | admin`.
+  - A global NestJS Auth & Role guard protects all endpoints by default. Public endpoints (marketing CMS reads, Turnstile-guarded inquiry forms, `/health`, auth callbacks) MUST explicitly opt in with `@Public()`.
+- **Strict Cohort & Ownership Scoping (Lightweight ABAC/ReBAC):**
+  - Enforce resource-level ownership and cohort boundaries via **per-module Policy helpers/guards** inside NestJS services (avoiding heavy external policy engines like CASL):
+    - **`student`:** May only view/download materials for **enrolled cohorts** and read/write **their own** submissions and uploads.
+    - **`mentor`:** May only view and grade scholars and submissions belonging to **their assigned cohorts/mentees** (no cross-cohort visibility).
+    - **`admin`:** Full administrative access, subject to mandatory 2FA and audit logging.
+  - **Anti-IDOR Enforcement:** Never trust client-supplied `userId`, `studentId`, `cohortId`, or `role`. Always derive the acting principal from the verified Better Auth session and verify server-side ownership or cohort assignment before reading/writing records or files.
+- **Two-Factor Authentication (TOTP via Better Auth `twoFactor` Plugin):**
+  - **Mandatory for `admin`:** Enforced via a setup gate blocking `/admin/*` mutations until TOTP 2FA is enabled.
+  - **Optional opt-in for `mentor` and `student`.**
+  - Issue one-time **backup recovery codes** (stored hashed at rest) during enrollment.
 
 ### PDF & Structured Data Upload Security (`StoragePort`)
 - **Mandatory `StoragePort` Abstraction:** All file uploads, reads, and deletes MUST pass through `StoragePort` (`LocalDiskStorageAdapter` default on VPS; `S3StorageAdapter` swappable via config). Direct `node:fs` calls inside controllers or domain services are forbidden.
@@ -228,8 +241,15 @@ Incepto Scholars enforces a **Defense-in-Depth LMS Baseline**:
   - Persist files outside any public webroot directory.
   - Serve private course/student PDFs and data files **exclusively through authenticated streaming endpoints** (checking session + RBAC + ownership) with headers `Content-Disposition: attachment` (or `inline` for vetted PDFs) and `X-Content-Type-Options: nosniff`.
 
-### Bot Protection, Environment & Logging
+### Bot Protection, Rate Limiting, Audit Trail & Logging
 - **Cloudflare Turnstile:** Required on all public forms (marketing lead/contact forms, public CMS submissions) and authentication entrypoints, with mandatory server-side token verification in `apps/api`.
+- **Dual-Layer Rate Limiting (Redis-Free per ADR-002):**
+  - *Edge layer:* The reverse proxy (Caddy/Nginx) enforces baseline per-IP request rate limits.
+  - *Application layer:* `@nestjs/throttler` (in-memory store for single-VPS topology) enforces stricter per-IP and per-account-identifier limits on login, 2FA verification, password reset, Turnstile-protected public forms, and file upload routes.
+- **Append-Only Admin & Auth Audit Trail (`audit_logs`):**
+  - Maintain a dedicated append-only PostgreSQL table `audit_logs` in `packages/db` recording `actorId`, `actorRole`, `action`, `targetType`, `targetId`, `metadata` (sanitized JSON — zero secrets or raw PII), `ipAddress`, `userAgent`, and `createdAt`.
+  - Mandatory audit coverage: role changes, user suspension/deletion, 2FA enrollment/reset/recovery usage, cohort/mentor assignment overrides, bulk data exports, and destructive CMS or file operations.
+  - Application code MUST only `INSERT` into `audit_logs` (never `UPDATE` or `DELETE` audit rows).
 - **Environment Fail-Fast:** Both `apps/web` and `apps/api` validate required environment variables on startup via `packages/config` Zod schemas and exit non-zero on misconfiguration.
 - **Structured Logging Hygiene:** Log structured JSON with request correlation IDs. Redact `Authorization`, `Cookie`, passwords, Turnstile tokens, Resend/DB credentials, and sensitive student PII from all logs and error responses. Never leak stack traces to clients in production.
 
@@ -324,11 +344,11 @@ New architectural decisions MUST be appended here (or in `agents/adrs/` if the l
 - **Decision:** Explicitly exclude video streaming from system scope. Abstract all file operations behind a `StoragePort` interface with `LocalDiskStorageAdapter` as the default (persisted on a private Docker volume) and `S3StorageAdapter` as a drop-in swappable implementation.
 - **Consequences:** Zero vendor lock-in and minimal early infrastructure cost, with strict security controls (magic-byte checks, size caps, authenticated streaming downloads).
 
-### ADR-004: Better Auth Cookie Sessions & Default-Deny RBAC
-- **Status:** Accepted
-- **Context:** The platform serves distinct roles (`student | mentor | admin`) across `/scholars/*` and `/admin/*` with a separate Next.js web app and NestJS API behind one reverse proxy.
-- **Decision:** Standardize on Better Auth with `httpOnly` cookie sessions, global default-deny NestJS guards, explicit `@Public()` opt-in, server-side anti-IDOR ownership checks, and Cloudflare Turnstile on public/auth surfaces.
-- **Consequences:** Strong XSS session resilience and consistent server-enforced authorization across all endpoints.
+### ADR-004: Better Auth Cookie Sessions, Resource Scoping, Admin 2FA & Auditability
+- **Status:** Accepted *(Amended)*
+- **Context:** The platform serves distinct roles (`student | mentor | admin`) across `/scholars/*` and `/admin/*` with a Next.js web app and NestJS API behind one reverse proxy. Role checks alone cannot prevent cross-cohort/IDOR access, password-only admin accounts carry high blast radius, and a Redis-free VPS still requires abuse throttling and accountability for admin mutations.
+- **Decision:** Standardize on Better Auth with same-site PostgreSQL-backed `httpOnly` cookie sessions (`7d` rolling TTL + `5m` signed cookie cache), global default-deny NestJS guards with explicit `@Public()` opt-in, per-module Policy helpers enforcing strict cohort/ownership scoping (`student` enrolled/own only; `mentor` assigned cohorts/mentees only), mandatory TOTP 2FA (`twoFactor` plugin + backup codes) for `admin` (optional for `mentor`/`student`), dual-layer Redis-free rate limiting (Caddy/Nginx + `@nestjs/throttler`), Cloudflare Turnstile on public/auth surfaces, and an append-only PostgreSQL `audit_logs` table for sensitive mutations.
+- **Consequences:** Strong XSS resilience, instant session revocation, zero IDOR/cross-cohort leakage, hardened admin access, and full auditability without introducing Redis or heavy external policy engines.
 
 ### ADR-005: Biome + Lefthook + GitFlow + Strict HITL Agentic Workflow
 - **Status:** Accepted

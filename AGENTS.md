@@ -27,7 +27,7 @@ Every rule below is strictly enforced. See [`agents/specs.md`](./agents/specs.md
 - **Mandatory Human Approval Gates:** Pause and obtain explicit human approval before:
   - Editing `packages/db` schemas or generating/running Drizzle migrations
   - Adding, removing, or upgrading dependencies (`bun add` / `package.json`)
-  - Modifying Auth (Better Auth), RBAC guards, Cloudflare Turnstile, or upload security
+  - Modifying Auth (Better Auth / `twoFactor`), RBAC/Policy guards, rate limiting, `audit_logs`, Cloudflare Turnstile, or upload security
   - Modifying Dockerfiles, `docker-compose*.yml`, GitHub Actions, or VPS deploy scripts
   - Editing `.env` schemas, `agents/specs.md`, or ADRs
   - Running `git push` or opening a Draft PR (targeting `develop`)
@@ -36,6 +36,7 @@ Every rule below is strictly enforced. See [`agents/specs.md`](./agents/specs.md
   - Lightweight Modular Monolith in `apps/api`: cross-module **writes** ONLY via exported module services or `pg-boss` jobs/events (never import another module's repository for writes). Read-only cross-module Drizzle joins are allowed for dashboards/reporting.
   - `apps/web` never imports `packages/db`; share DTOs strictly through `packages/contracts` (Zod).
   - All PDF/data file I/O goes through `StoragePort` with magic-byte MIME validation, size limits, private storage, and authenticated streaming downloads. No video streaming infrastructure.
+  - Auth & Scoping: same-site Better Auth `httpOnly` cookie sessions, global default-deny RBAC + per-module Policy helpers (`student` enrolled/own only; `mentor` assigned cohorts/mentees only), mandatory `admin` TOTP 2FA, dual-layer Redis-free rate limiting, and append-only `audit_logs` on sensitive mutations.
 - **Verification Gates (Definition of Done):**
   - *Every micro-commit:* `typecheck` + Biome `lint/format` + affected Vitest unit tests green.
   - *Before asking to push / open Draft PR:* full monorepo build + Vitest + Supertest/Testcontainers (Postgres 18) + MSW + Playwright critical flows green.

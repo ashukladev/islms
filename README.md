@@ -27,7 +27,7 @@ It combines a fast public marketing & custom CMS site, a student portal (`/schol
 | **Frontend** | Next.js 16 (RSC + ISR/SSR), Tailwind CSS, shadcn/ui |
 | **State Management** | TanStack Query v5 (server), Zustand (UI), React Hook Form + Zod (forms), `nuqs` (URL) |
 | **Backend** | NestJS (Lightweight Modular Monolith, DDD) |
-| **Authentication & RBAC** | Better Auth — `httpOnly` cookie sessions, roles: `student \| mentor \| admin` |
+| **Authentication & RBAC** | Better Auth — same-site `httpOnly` cookie sessions, mandatory `admin` TOTP 2FA (`twoFactor`), roles: `student \| mentor \| admin` + per-module cohort/ownership scoping |
 | **Database & ORM** | PostgreSQL 18 + Drizzle ORM (schema + SQL migrations) |
 | **CMS** | Custom CMS built with Next.js 16 and NestJS |
 | **Email** | Zoho Mail (human inbox) + Resend & React Email (transactional outbound) |
@@ -139,7 +139,7 @@ flowchart TD
 
 - **Lightweight Modular Monolith (`apps/api`):** Each domain module organizes into `controllers/`, `services/`, and `repositories/`. Cross-module **writes** must go through another module's exported service or `pg-boss` async jobs; read-only cross-module Drizzle joins are permitted for dashboard and analytics views.
 - **Shared Contract Discipline:** `packages/contracts` (Zod) is the sole source of truth for API DTOs; `apps/web` never imports `packages/db`.
-- **Defense-in-Depth Security:** Better Auth `httpOnly` cookies, global default-deny RBAC guards (`student | mentor | admin`), server-side anti-IDOR ownership checks, Cloudflare Turnstile on public/auth forms, and `StoragePort` uploads with magic-byte MIME validation, size limits, private storage, and authenticated streaming downloads.
+- **Defense-in-Depth Security:** Better Auth same-site `httpOnly` cookie sessions (with short-lived signed cookie cache), global default-deny RBAC guards (`student | mentor | admin`), per-module Policy helpers enforcing strict cohort/ownership scoping (`student` enrolled/own only; `mentor` assigned cohorts/mentees only), mandatory `admin` TOTP 2FA, dual-layer Redis-free rate limiting (reverse proxy + `@nestjs/throttler`), append-only PostgreSQL `audit_logs`, Cloudflare Turnstile on public/auth forms, and `StoragePort` uploads with magic-byte MIME validation, size limits, private storage, and authenticated streaming downloads.
 
 ---
 
