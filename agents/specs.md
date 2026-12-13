@@ -372,3 +372,13 @@ The approved Incepto Scholars brand assets are stored locally in `apps/web/publi
 | `incepto_icon.png` | 527 x 531 PNG | Standalone app icon, favicon source, compact navigation mark, and social metadata |
 
 Use the full logo on marketing surfaces and authenticated headers where horizontal space is available. Use `incepto_icon.png` for compact navigation and metadata. The standalone files remain in source control for future responsive and favicon variants.
+
+## 11. Approved Visual Design Lock
+
+The canonical visual design rules live in [`agents/design.md`](./design.md) alongside [`incepto.pen`](../incepto.pen). [`agents/design.md`](./design.md) is the single source for approved colours, typography (`Playfair Display` + `Inter` via `next/font`), phase colours, DBA badges, the HTML5 Canvas IS Flower Rosette, certificate specs, and UI rules.
+
+### Lock Rules
+
+- Follow [`agents/design.md`](./design.md) strictly: no colours outside `design.md`, tokens exposed in `packages/ui`, never hardcode hex in components.
+- Marketing pages, login (`/login` from `Screen A1`), and authenticated shells (`/admin` from `Screen A2`) must use the approved `incepto.pen` frames and `agents/design.md` tokens as their implementation baseline.
+- Do not alter approved colours, fonts, hierarchy, or visual specifications without explicit human approval.

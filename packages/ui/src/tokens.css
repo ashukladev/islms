@@ -1,0 +1,88 @@
+@theme {
+  --color-navy: #1b2a4a;
+  --color-gold: #c9a84c;
+  --color-teal: #0d5c63;
+  --color-background: #fafaf8;
+  --color-surface: #eeeae4;
+
+  --color-phase-0: #7b9ed9;
+  --color-phase-1: #c9a84c;
+  --color-phase-2: #5baf8a;
+  --color-phase-3: #c97a5b;
+  --color-phase-4: #9b6cc9;
+
+  --color-dba-focus: #7c3aed;
+  --color-dba-comp: #be185d;
+
+  --font-display: var(--font-playfair-display), Georgia, serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+:root {
+  color-scheme: light;
+  --brand-navy: #1b2a4a;
+  --brand-gold: #c9a84c;
+  --brand-teal: #0d5c63;
+  --brand-background: #fafaf8;
+  --brand-surface: #eeeae4;
+
+  --phase-0: #7b9ed9;
+  --phase-1: #c9a84c;
+  --phase-2: #5baf8a;
+  --phase-3: #c97a5b;
+  --phase-4: #9b6cc9;
+
+  --dba-focus: #7c3aed;
+  --dba-comp: #be185d;
+
+  --ink-primary: var(--brand-navy);
+  --ink-secondary: color-mix(
+    in srgb,
+    var(--brand-navy) 78%,
+    var(--brand-background)
+  );
+  --ink-muted: color-mix(
+    in srgb,
+    var(--brand-navy) 58%,
+    var(--brand-background)
+  );
+  --border-subtle: color-mix(
+    in srgb,
+    var(--brand-navy) 14%,
+    var(--brand-surface)
+  );
+  --card-white: color-mix(in srgb, var(--brand-background) 35%, white);
+  --on-dark: var(--brand-background);
+  --on-dark-muted: color-mix(
+    in srgb,
+    var(--brand-background) 78%,
+    var(--brand-navy)
+  );
+  --surface-tint: color-mix(
+    in srgb,
+    var(--brand-surface) 60%,
+    var(--brand-background)
+  );
+  --teal-soft: color-mix(
+    in srgb,
+    var(--brand-teal) 10%,
+    var(--brand-background)
+  );
+  --gold-soft: color-mix(
+    in srgb,
+    var(--brand-gold) 16%,
+    var(--brand-background)
+  );
+  --navy-deep: color-mix(in srgb, var(--brand-navy) 86%, black);
+  --navy-footer: color-mix(in srgb, var(--brand-navy) 78%, black);
+}
+
+.badge-dba-focus {
+  background-color: var(--dba-focus);
+  color: var(--brand-background);
+}
+
+.badge-dba-comp {
+  background-color: var(--dba-comp);
+  color: var(--brand-background);
+}

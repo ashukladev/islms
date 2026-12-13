@@ -11,6 +11,7 @@
   "dependencies": {
     "@incepto/config": "workspace:*",
     "@incepto/contracts": "workspace:*",
+    "@incepto/ui": "workspace:*",
     "better-auth": "1.7.30",
     "next": "16.5.1",
     "react": "19.3.1",
