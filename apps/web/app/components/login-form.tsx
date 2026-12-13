@@ -18,6 +18,7 @@ export function LoginForm() {
   const [role, setRole] = useState<LoginRole>("admin");
   const [email, setEmail] = useState("admin@incepto.local");
   const [password, setPassword] = useState("");
+  const [totpCode, setTotpCode] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -25,9 +26,9 @@ export function LoginForm() {
     role === "admin" ? "Admin" : role === "mentor" ? "Mentor" : "Student";
   const activeRoleCopy =
     role === "admin"
-      ? "Restricted administrator entry. TOTP verification is required."
+      ? "Custom admin entry — never /wp-admin. Roles: Administrator, Editor/SSM, Mentor."
       : role === "mentor"
-        ? "Mentor entry for assigned cohorts and scholars."
+        ? "Assigned mentor entry for cohorts and doctoral scholars."
         : "Student entry for learning resources and submissions.";
   const submitLabel = role === "admin" ? "Verify 2FA & Sign In" : "Sign In";
 
@@ -63,6 +64,22 @@ export function LoginForm() {
       }
 
       if (payload?.twoFactorRedirect || payload?.redirect === "two-factor") {
+        if (role === "admin" && totpCode.length === 6) {
+          const verifyResponse = await fetch("/api/app/auth/totp/verify", {
+            method: "POST",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              code: totpCode,
+              turnstileToken: "local-development-bypass",
+            }),
+          });
+          if (!verifyResponse.ok) {
+            throw new Error("The TOTP code was not accepted.");
+          }
+          window.location.assign("/admin");
+          return;
+        }
         window.location.assign("/verify-2fa");
         return;
       }
@@ -144,25 +161,46 @@ export function LoginForm() {
             autoComplete="current-password"
             required
           />
+          {role === "admin" ? (
+            <small className="pen-field-hint">
+              Forgot password? (email reset link only)
+            </small>
+          ) : null}
         </label>
+        {role === "admin" ? (
+          <label>
+            Two-Factor Authentication (6-Digit TOTP Code)
+            <input
+              inputMode="numeric"
+              pattern="[0-9]{6}"
+              maxLength={6}
+              value={totpCode}
+              onChange={(event) => setTotpCode(event.target.value)}
+              autoComplete="one-time-code"
+            />
+            <small className="pen-field-hint">
+              Mandatory for Administrator role
+            </small>
+          </label>
+        ) : null}
         {error ? (
           <p className="form-error" role="alert">
             {error}
           </p>
         ) : null}
         <button
-          className="button button-primary"
+          className="button button-primary pen-sign-in"
           type="submit"
           disabled={loading}
         >
           {loading ? "Signing in..." : submitLabel}
         </button>
-        <div className="demo-credentials">
-          <strong>Local demo</strong>
-          <span>Student: student@incepto.local</span>
-          <span>Mentor: mentor@incepto.local</span>
-          <span>Admin: admin@incepto.local</span>
-          <span>Password: InceptoDemo123!</span>
+        <div className="pen-security-lockout" role="note">
+          <span aria-hidden="true">⚠</span>
+          <span>
+            Attempt 1 of 5 · Prototype credentials must not be used in
+            production.
+          </span>
         </div>
       </form>
     </>

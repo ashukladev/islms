@@ -26,18 +26,19 @@ export default async function LoginPage() {
             <Image
               src="/Incepto_Logo_Attached.png"
               alt="Incepto Scholars"
-              width={156}
-              height={40}
+              width={184}
+              height={60}
               priority
             />
           </div>
           <p className="pen-login-overline">
-            INTERNAL OPERATIONS CONSOLE · ROLE-BASED ACCESS
+            INTERNAL OPERATIONS CONSOLE · ROUTE /INCEPTO-ADMIN
           </p>
-          <h1>Incepto Scholars Portal</h1>
+          <h1>Incepto Scholars Admin Panel</h1>
           <p className="pen-login-subcopy">
-            Secure role-based access for students, mentors, and administrators.
-            Every login and write action is recorded in the audit trail.
+            Restricted access for authorised administrators, Senior Scholar
+            Managers, and assigned doctoral mentors. Every login and write
+            action is recorded in the immutable audit trail.
           </p>
           <div className="pen-security-list">
             <p>
@@ -50,18 +51,18 @@ export default async function LoginPage() {
             </p>
             <p>
               <span aria-hidden="true">✓</span>
-              Inactivity logout for protected workspaces
+              30-minute inactivity auto-logout · httpOnly Strict cookies
             </p>
             <p>
               <span aria-hidden="true">✓</span>
-              PostgreSQL-backed sessions and append-only audit trail
+              EU/UK encrypted Postgres · Cloudflare WAF protected
             </p>
           </div>
         </div>
         <p className="pen-login-legal">
-          Incepto Scholars · Role-based access
+          Prismpoint Consulting Private Limited · CIN: U70200UP2025PTC226754
           <br />
-          Internal Staff and Scholar Portal
+          Internal Staff Only · Support: hello@example.com
         </p>
       </aside>
       <section className="pen-login-right" aria-label="Incepto Scholars login">

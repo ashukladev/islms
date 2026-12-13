@@ -254,9 +254,20 @@ canvas {
   color: var(--brand-navy);
 }
 
-.button-navy {
+.button-navy,
+.button-primary {
   background: var(--brand-navy);
   color: var(--on-dark);
+}
+
+.button-secondary {
+  border-color: var(--brand-navy);
+  background: var(--card-white);
+  color: var(--brand-navy);
+}
+
+.pen-sign-in {
+  width: 100%;
 }
 
 .button-teal {
