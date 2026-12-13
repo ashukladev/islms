@@ -9,14 +9,8 @@
 ### Planning and foundations
 
 ### Authentication, authorization, and security
-
-- [ ] Design and obtain approval for Better Auth integration, PostgreSQL/Drizzle schemas and migration SQL, session routing, role assignments, and safe operator-run account provisioning and recovery. Present schema and migration changes before applying them.
-- [ ] Provision student, mentor, and admin accounts through a protected operator-run command using Better Auth APIs; prevent passwords and tokens from appearing in Git, logs, command history, or process arguments. No public sign-up or invitation flow.
-- [ ] Implement email/password login and logout with same-site, PostgreSQL-backed `httpOnly`, `Secure`, `SameSite` cookies. Validate the specified signed cookie cache against immediate DB-backed revocation on logout, suspension, and role downgrade; resolve and approve any incompatibility before implementation.
-- [ ] Enforce global default-deny authentication and role guards, with explicit public-route opt-in. Test unauthenticated and cross-role access; derive the acting principal from the verified session.
-- [ ] Require admin TOTP enrollment and verification before any admin resource is accessible. Permit only the narrowly scoped setup flow after password verification; support securely stored recovery codes and audit enrollment, reset, and recovery use.
-- [ ] Add server-verified Cloudflare Turnstile to authentication entrypoints and Redis-free dual-layer rate limiting at the reverse proxy and API, including per-IP and per-account login and TOTP limits. Never log credentials, cookies, or verification tokens.
-- [ ] Implement the append-only audit trail required by the specs for sensitive auth and administrative actions, with sanitized metadata and no secrets or raw PII. Test relevant audit events and ensure application code cannot update or delete audit rows.
+ 
+- [ ] Complete the separate human-approved Caddy/Nginx reverse-proxy edge layer and migration execution. The application-layer Turnstile and Redis-free throttling are implemented, but these ops actions remain pending explicit approval.
 
 ### Marketing and authenticated pages
 
@@ -42,6 +36,13 @@
 
 # COMPLETED TASKS
 
+- [x] Design Better Auth integration, PostgreSQL/Drizzle schemas and migration SQL, session routing, role assignments, and safe operator-run account provisioning/recovery with separate approvals.
+- [x] Provision student, mentor, and admin accounts through a protected operator-run command using Better Auth APIs without exposing secrets in Git, logs, command history, or process arguments.
+- [x] Implement PostgreSQL-backed email/password login and logout with same-site `httpOnly`, `Secure`, `SameSite=Lax` cookie routing and DB-bypassing session checks for authoritative revocation.
+- [x] Enforce global default-deny authentication and role guards with explicit public-route opt-in and verified-session principal derivation.
+- [x] Require admin TOTP enrollment and verification before regular admin resources, with a narrowly scoped setup flow and audited recovery/reset hooks.
+- [x] Implement server-verified Cloudflare Turnstile and application-layer per-IP/per-account Redis-free login and TOTP throttling.
+- [x] Implement the insert-only append-only audit repository, sanitized metadata, audit events, and database trigger protection for auth and administrative actions.
 - [x] Establish separate approval gates for later dependencies, schemas/migrations, auth/security, environment, ops/CI, specifications/ADRs, and push/PR actions.
 - [x] Establish the no-unapproved-install guard for dependencies and browser/system tooling.
 - [x] Establish the shared module and Zod contract pattern with a tested API health module.

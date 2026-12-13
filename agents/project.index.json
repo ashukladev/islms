@@ -8,17 +8,49 @@
     "api": {
       "path": "apps/api",
       "framework": "NestJS",
-      "modules": ["AppModule", "HealthModule"],
-      "routes": ["/health"]
+      "modules": [
+        "AppModule",
+        "HealthModule",
+        "AuthModule",
+        "AuditRepository",
+        "AuthService"
+      ],
+      "routes": [
+        "/health",
+        "/api/auth/*",
+        "/auth/login",
+        "/auth/logout",
+        "/auth/session",
+        "/auth/totp/setup",
+        "/auth/totp/verify",
+        "/auth/totp/recovery"
+      ]
     }
   },
   "packages": {
     "config": "packages/config",
     "contracts": "packages/contracts",
-    "ui": "packages/ui"
+    "ui": "packages/ui",
+    "db": "packages/db"
   },
-  "tables": [],
-  "contracts": ["HealthResponse"],
+  "tables": [
+    "user",
+    "session",
+    "account",
+    "verification",
+    "twoFactor",
+    "audit_logs"
+  ],
+  "contracts": [
+    "HealthResponse",
+    "UserRole",
+    "LoginRequest",
+    "TotpSetupRequest",
+    "TotpVerifyRequest",
+    "Principal",
+    "SessionResponse",
+    "LogoutResponse"
+  ],
   "adrs": ["ADR-001", "ADR-002", "ADR-003", "ADR-004", "ADR-005"],
   "testing": {
     "unit": "vitest.config.mjs",
