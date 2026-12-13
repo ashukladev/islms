@@ -46,19 +46,23 @@ test("renders marketing routes and login", async ({ page }) => {
 
   await page.goto("/login");
   await expect(
-    page.getByRole("heading", { name: "Portal Login" }),
+    page.getByRole("heading", { name: "Incepto Scholars Portal" }),
   ).toBeVisible();
-  await expect(page.getByRole("tab", { name: "Student" })).toHaveAttribute(
+  await expect(page.getByRole("tab", { name: "Admin" })).toHaveAttribute(
     "aria-selected",
     "true",
   );
+  await expect(page.getByRole("tab", { name: "Student" })).toBeVisible();
   await expect(page.getByRole("tab", { name: "Mentor" })).toBeVisible();
-  await expect(page.getByRole("tab", { name: "Admin" })).toBeVisible();
-  await expect(page.getByLabel("Email")).toHaveValue("student@incepto.local");
+  await expect(page.getByLabel("Admin Email Address")).toHaveValue(
+    "admin@incepto.local",
+  );
 
-  await page.getByRole("tab", { name: "Admin" }).click();
+  await page.getByRole("tab", { name: "Student" }).click();
   await expect(
-    page.getByRole("heading", { name: "Admin Login" }),
+    page.getByRole("heading", { name: "Student Login" }),
   ).toBeVisible();
-  await expect(page.getByLabel("Email")).toHaveValue("admin@incepto.local");
+  await expect(page.getByLabel("Student Email Address")).toHaveValue(
+    "student@incepto.local",
+  );
 });

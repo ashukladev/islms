@@ -9,20 +9,27 @@ const loginRoles: Array<{
   label: string;
   email: string;
 }> = [
+  { value: "admin", label: "Admin", email: "admin@incepto.local" },
   { value: "student", label: "Student", email: "student@incepto.local" },
   { value: "mentor", label: "Mentor", email: "mentor@incepto.local" },
-  { value: "admin", label: "Admin", email: "admin@incepto.local" },
 ];
 
 export function LoginForm() {
-  const [role, setRole] = useState<LoginRole>("student");
-  const [email, setEmail] = useState("student@incepto.local");
+  const [role, setRole] = useState<LoginRole>("admin");
+  const [email, setEmail] = useState("admin@incepto.local");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
   const activeRoleLabel =
     role === "admin" ? "Admin" : role === "mentor" ? "Mentor" : "Student";
+  const activeRoleCopy =
+    role === "admin"
+      ? "Restricted administrator entry. TOTP verification is required."
+      : role === "mentor"
+        ? "Mentor entry for assigned cohorts and scholars."
+        : "Student entry for learning resources and submissions.";
+  const submitLabel = role === "admin" ? "Verify 2FA & Sign In" : "Sign In";
 
   function selectRole(loginRole: (typeof loginRoles)[number]) {
     setRole(loginRole.value);
@@ -116,9 +123,10 @@ export function LoginForm() {
         ))}
       </div>
       <h2 className="login-role-title">{activeRoleLabel} Login</h2>
+      <p className="login-role-subtitle">{activeRoleCopy}</p>
       <form className="auth-form" onSubmit={submit}>
         <label>
-          Email
+          {activeRoleLabel} Email Address
           <input
             type="email"
             value={email}
@@ -128,7 +136,7 @@ export function LoginForm() {
           />
         </label>
         <label>
-          Password
+          Password (min 12 characters)
           <input
             type="password"
             value={password}
@@ -147,7 +155,7 @@ export function LoginForm() {
           type="submit"
           disabled={loading}
         >
-          {loading ? "Signing in..." : "Sign in"}
+          {loading ? "Signing in..." : submitLabel}
         </button>
         <div className="demo-credentials">
           <strong>Local demo</strong>
