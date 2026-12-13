@@ -81,6 +81,29 @@ bun run dev
 
 The web development server uses port 3000 and the API uses `API_PORT` (3001 in the example). `SITE_URL` must be an absolute HTTP(S) URL; set it for the target environment when building, and rebuild if it changes. Both apps validate their required settings at startup; never commit `.env` or secrets. Run `bun run lint`, `bun run typecheck`, `bun run test`, `bun run test:integration`, `bun run test:e2e`, and `bun run build` for the currently available checks. Integration and end-to-end suites cover the current scaffold and will expand alongside implemented features and approved dependencies.
 
+### Local Docker Compose
+
+From the repository root, copy the environment template and start the local foundation stack:
+
+```sh
+cp .env.example .env
+docker compose up --build -d
+```
+
+The stack uses these container names:
+
+- `incepto-web` — Next.js on host port `3000`
+- `incepto-api` — NestJS on host port `3001`
+- `incepto-db` — PostgreSQL 18 on the private Compose network
+
+Stop the stack with `docker compose down`. PostgreSQL data and local upload storage are retained in the `pg_data` and `uploads_data` named volumes.
+
+Health endpoints:
+
+- Web: `http://localhost:3000/`
+- API: `http://localhost:3001/health`
+- Database: use `docker exec incepto-db pg_isready -U incepto -d incepto`
+
 ---
 
 ## System Architecture

@@ -24,5 +24,10 @@
     "unit": "vitest.config.mjs",
     "integration": "vitest.integration.config.mjs",
     "e2e": "playwright.config.ts"
+  },
+  "docker": {
+    "compose": "compose.yaml",
+    "containers": ["incepto-web", "incepto-api", "incepto-db"],
+    "volumes": ["pg_data", "uploads_data"]
   }
 }

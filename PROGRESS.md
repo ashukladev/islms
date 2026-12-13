@@ -45,6 +45,10 @@
 
 # COMPLETED TASKS
 
+- [x] Add an API `GET /health` response and Supertest/unit coverage.
+- [x] Add non-root multi-stage Dockerfiles for the Next.js web app and NestJS API.
+- [x] Add root `compose.yaml` with `incepto-web`, `incepto-api`, and `incepto-db`, named volumes, ports, and health checks.
+- [x] Verify the local Compose stack with PostgreSQL 18, web HTTP 200, and API health HTTP 200.
 - [x] Add Vitest unit/MSW, Supertest/Testcontainers PostgreSQL 18, and Playwright test runners with a passing scaffold smoke suite.
 - [x] Obtain approval for the Phase 1 implementation plan and separate approval for the foundation dependencies and shared environment validation.
 - [x] Document the project overview, target stack, architecture, and planned workspace in `README.md`.
