@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CompareProgrammesTable } from "../../components/compare-programmes-table";
 import { MarketingShell } from "../../components/marketing-shell";
 
 export const metadata: Metadata = { title: "Compare Programmes" };
@@ -6,34 +7,21 @@ export const metadata: Metadata = { title: "Compare Programmes" };
 export default function CompareProgrammesPage() {
   return (
     <MarketingShell>
-      <section className="page-hero">
-        <p className="eyebrow">Programme options</p>
-        <h1>Compare all programmes</h1>
-        <p>
-          Choose the learning pathway that best matches the scholar&apos;s
-          stage, goals, and support needs.
-        </p>
-      </section>
-      <section className="content-section">
-        <table className="comparison-table" aria-label="Programme comparison">
-          <thead>
-            <tr className="comparison-row comparison-heading">
-              <th scope="col">Programme</th>
-              <th scope="col">Focus</th>
-              <th scope="col">Format</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr className="comparison-row">
-              <th scope="row">IS Climb</th>
-              <td>Leadership foundations</td>
-              <td>Mentored learning pathway</td>
-            </tr>
-          </tbody>
-        </table>
-        <p className="muted">
-          Additional programme options will appear here when they are approved.
-        </p>
+      <section className="section-pad">
+        <div className="page-wrap">
+          <div className="max-w-3xl">
+            <p className="eyebrow">PROGRAMME COMPARISON</p>
+            <h1 className="text-4xl font-bold leading-tight tracking-tight text-[var(--brand-navy)] sm:text-5xl">
+              Find the programme that fits your journey.
+            </h1>
+            <p className="mt-4 text-lg leading-relaxed text-[var(--ink-secondary)]">
+              Same mentor credentials across all programmes. What changes is
+              depth, scope, and duration.
+            </p>
+          </div>
+
+          <CompareProgrammesTable />
+        </div>
       </section>
     </MarketingShell>
   );
