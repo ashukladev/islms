@@ -51,6 +51,7 @@ These rules apply to **every** AI agent and sub-agent operating in this reposito
 8. **Sub-Agent Separation of Duties:** When delegating work to sub-agents, keep research/review sub-agents read-only and scope implementation sub-agents to explicit files/modules. Always verify sub-agent output before committing.
 9. **No Video Streaming Scope Creep:** Incepto Scholars is a document/data-centric LMS (PDF & structured data uploads). Do not introduce video transcoding, HLS/DASH streaming pipelines, or media CDN infrastructure.
 10. **Secrets & PII Safety:** Never hardcode, commit, echo, or log credentials, API keys, session tokens, or student PII.
+11. **Progress History:** Maintain `PROGRESS.md` with exactly two major sections: `TODO's` for remaining work and `COMPLETED TASKS` for implemented work. Keep TODO items unchecked (`[ ]`) and move completed items out of TODOs into the completed section as checked items (`[x]`). Do not retain completed work in the TODO section.
 
 ---
 
