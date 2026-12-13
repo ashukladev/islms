@@ -1,28 +1,39 @@
 import Link from "next/link";
 import { MarketingShell } from "./components/marketing-shell";
+import { PenIcon, type PenIconName } from "./components/pen-icon";
 import { ProgrammesStrip } from "./components/programmes-strip";
 
-const trustBadges = [
-  "Mentors with PhDs from Cranfield & MDI",
-  "Structured 7-Phase PhD Journey Framework",
-  "Candidates placed at UK, Australian & Indian universities",
-  "1-on-1 Live Mentoring — Not Recorded Courses",
-  "Prismpoint Consulting Pvt. Ltd. · CIN U70200UP2025PTC226754",
+const trustBadges: Array<{ icon: PenIconName; label: string }> = [
+  { icon: "school", label: "Mentors with PhDs from Cranfield & MDI" },
+  { icon: "route", label: "Structured 7-Phase PhD Journey Framework" },
+  {
+    icon: "public",
+    label: "Candidates placed at UK, Australian & Indian universities",
+  },
+  { icon: "person", label: "1-on-1 Live Mentoring — Not Recorded Courses" },
+  {
+    icon: "verified_user",
+    label: "Prismpoint Consulting Pvt. Ltd. · CIN U70200UP2025PTC226754",
+  },
 ];
 
-const approachCards = [
+const approachCards: Array<{
+  icon: PenIconName;
+  title: string;
+  body: string;
+}> = [
   {
-    icon: "◈",
+    icon: "explore",
     title: "Structured, Not Generic",
     body: "Our 7-phase PhD Journey Framework gives you a GPS-style roadmap — from choosing your research topic to submitting your application. No confusion. No guesswork.",
   },
   {
-    icon: "✦",
+    icon: "school",
     title: "Mentor-Led, Not Automated",
     body: "Every session is live, 1-on-1, and led by a mentor with a real doctoral degree from a world-ranked university. Your progress is personal — not algorithmically managed.",
   },
   {
-    icon: "◷",
+    icon: "calendar_today",
     title: "Built for the Long Game",
     body: "Whether you're starting from zero or already mid-application, we meet you where you are. Our programmes run from 4 months to 2 years — designed around your life, not a fixed cohort calendar.",
   },
@@ -56,32 +67,50 @@ const processSteps = [
   },
 ];
 
-const inclusions = [
+const inclusionsLeft: Array<{
+  icon: PenIconName;
+  title: string;
+  body: string;
+}> = [
   {
+    icon: "school",
     title: "A mentor who has been exactly where you are",
     body: "Live 1-on-1 sessions with a doctoral scholar from a world-ranked university — not a chatbot, not a recorded course.",
   },
   {
+    icon: "edit_note",
     title: "Feedback that actually moves your work forward",
     body: "Written comments on your chapters and proposals — specific, actionable, never vague.",
   },
   {
+    icon: "bolt",
     title: "Tools to keep momentum between sessions",
     body: "A student dashboard built for the way doctoral scholars actually work — focus, accountability, and progress visibility in one place.",
   },
   {
+    icon: "workspace_premium",
     title: "An enrichment layer that keeps you growing",
     body: "Masterclasses, expert sessions, and a scholar community — available as an annual add-on for those who want more.",
   },
+];
+
+const inclusionsRight: Array<{
+  icon: PenIconName;
+  title: string;
+  body: string;
+}> = [
   {
+    icon: "explore",
     title: "A clear path, not a pile of materials",
     body: "A personalised milestone plan so you always know what to do next — and why.",
   },
   {
+    icon: "menu_book",
     title: "A curated resource library, not a content dump",
     body: "Handpicked guides, templates, and references selected for your research — gated for enrolled students only.",
   },
   {
+    icon: "chat",
     title: "You're never stuck alone between calls",
     body: "Direct mentor access for quick unblocks — because doctoral crises don't wait for your next session.",
   },
@@ -149,13 +178,13 @@ export default function Home() {
         <div className="page-wrap grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {trustBadges.map((badge) => (
             <div
-              key={badge}
+              key={badge.label}
               className="flex items-start gap-2.5 text-xs font-semibold leading-snug text-[var(--ink-secondary)]"
             >
-              <span aria-hidden="true" className="text-[var(--brand-gold)]">
-                ✦
+              <span className="mt-0.5 flex-none text-[var(--brand-gold)]">
+                <PenIcon name={badge.icon} className="h-4 w-4" />
               </span>
-              <span>{badge}</span>
+              <span>{badge.label}</span>
             </div>
           ))}
         </div>
@@ -179,8 +208,8 @@ export default function Home() {
           <div className="grid-3 mt-12">
             {approachCards.map((card) => (
               <article key={card.title} className="warm-card card-top-gold">
-                <span className="approach-icon" aria-hidden="true">
-                  {card.icon}
+                <span className="approach-icon">
+                  <PenIcon name={card.icon} className="h-5 w-5" />
                 </span>
                 <h3 className="text-xl font-bold text-[var(--brand-navy)]">
                   {card.title}
@@ -307,25 +336,47 @@ export default function Home() {
               Everything You Need. Nothing You Don&apos;t.
             </h2>
           </div>
-          <div className="grid-2 mt-12">
-            {inclusions.map((item) => (
-              <article
-                key={item.title}
-                className="warm-card flex items-start gap-4"
-              >
-                <span className="included-icon" aria-hidden="true">
-                  ✓
-                </span>
-                <div>
-                  <h3 className="text-lg font-bold text-[var(--brand-navy)]">
-                    {item.title}
-                  </h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
-                    {item.body}
-                  </p>
-                </div>
-              </article>
-            ))}
+          <div className="grid-2 mt-12 items-start">
+            <div className="grid gap-6">
+              {inclusionsLeft.map((item) => (
+                <article
+                  key={item.title}
+                  className="warm-card flex items-start gap-4"
+                >
+                  <span className="included-icon">
+                    <PenIcon name={item.icon} className="h-5 w-5" />
+                  </span>
+                  <div>
+                    <h3 className="text-lg font-bold text-[var(--brand-navy)]">
+                      {item.title}
+                    </h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                      {item.body}
+                    </p>
+                  </div>
+                </article>
+              ))}
+            </div>
+            <div className="grid gap-6">
+              {inclusionsRight.map((item) => (
+                <article
+                  key={item.title}
+                  className="warm-card flex items-start gap-4"
+                >
+                  <span className="included-icon">
+                    <PenIcon name={item.icon} className="h-5 w-5" />
+                  </span>
+                  <div>
+                    <h3 className="text-lg font-bold text-[var(--brand-navy)]">
+                      {item.title}
+                    </h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                      {item.body}
+                    </p>
+                  </div>
+                </article>
+              ))}
+            </div>
           </div>
         </div>
       </section>

@@ -405,12 +405,10 @@ canvas {
   justify-content: center;
   width: 44px;
   height: 44px;
-  border: 1px solid var(--brand-gold);
-  border-radius: 999px;
-  background: var(--gold-soft);
-  color: var(--brand-navy);
-  font-size: 1rem;
-  font-weight: 700;
+  border: 1px solid var(--brand-teal);
+  border-radius: 10px;
+  background: var(--teal-soft);
+  color: var(--brand-teal);
   margin-bottom: 18px;
 }
 
