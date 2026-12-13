@@ -2,10 +2,11 @@ import Image from "next/image";
 import Link from "next/link";
 
 const navigation = [
-  { href: "/about", label: "About Us" },
-  { href: "/programmes/is-climb", label: "IS Climb" },
-  { href: "/programmes/compare", label: "Compare" },
+  { href: "/", label: "Home" },
+  { href: "/programmes/compare", label: "Programmes" },
   { href: "/how-it-works", label: "How It Works" },
+  { href: "/about", label: "About Us" },
+  { href: "/login", label: "Student Login" },
   { href: "/contact", label: "Contact" },
 ];
 
@@ -32,23 +33,25 @@ export function BrandHeader() {
               {item.label}
             </Link>
           ))}
-          <Link className="nav-login" href="/login">
-            Login
-          </Link>
           <Link className="nav-apply" href="/programmes/is-climb">
             Apply Now →
           </Link>
         </nav>
         <details className="mobile-nav">
           <summary aria-label="Open navigation">Menu</summary>
-          <nav aria-label="Mobile navigation">
+          <nav className="mobile-nav-list" aria-label="Mobile navigation">
             {navigation.map((item) => (
-              <Link key={item.href} href={item.href}>
+              <Link
+                className="mobile-nav-link"
+                key={item.href}
+                href={item.href}
+              >
                 {item.label}
               </Link>
             ))}
-            <Link href="/login">Login</Link>
-            <Link href="/programmes/is-climb">Apply Now →</Link>
+            <Link className="mobile-nav-link" href="/programmes/is-climb">
+              Apply Now →
+            </Link>
           </nav>
         </details>
       </div>

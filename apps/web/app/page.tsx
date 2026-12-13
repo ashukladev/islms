@@ -1,62 +1,377 @@
 import Link from "next/link";
 import { MarketingShell } from "./components/marketing-shell";
+import { ProgrammesStrip } from "./components/programmes-strip";
+
+const trustBadges = [
+  "Mentors with PhDs from Cranfield & MDI",
+  "Structured 7-Phase PhD Journey Framework",
+  "Candidates placed at UK, Australian & Indian universities",
+  "1-on-1 Live Mentoring — Not Recorded Courses",
+  "Prismpoint Consulting Pvt. Ltd. · CIN U70200UP2025PTC226754",
+];
+
+const approachCards = [
+  {
+    title: "Structured, Not Generic",
+    body: "Our 7-phase PhD Journey Framework gives you a GPS-style roadmap — from choosing your research topic to submitting your application. No confusion. No guesswork.",
+  },
+  {
+    title: "Mentor-Led, Not Automated",
+    body: "Every session is live, 1-on-1, and led by a mentor with a real doctoral degree from a world-ranked university. Your progress is personal — not algorithmically managed.",
+  },
+  {
+    title: "Built for the Long Game",
+    body: "Whether you're starting from zero or already mid-application, we meet you where you are. Our programmes run from 4 months to 2 years — designed around your life, not a fixed cohort calendar.",
+  },
+];
+
+const processSteps = [
+  {
+    num: "1",
+    title: "Apply & Be Assessed",
+    body: "You complete a short application. We review your profile and research interests to confirm you're a strong fit for the programme.",
+  },
+  {
+    num: "2",
+    title: "Meet Your Mentor",
+    body: "We match you with the mentor best suited to your research area. Your first session is a deep-dive orientation — no templates, no scripts.",
+  },
+  {
+    num: "3",
+    title: "Follow the Framework",
+    body: "We work through Incepto's 7-phase PhD Journey Framework together — one phase at a time, at a pace that works for your schedule.",
+  },
+  {
+    num: "4",
+    title: "Build Your Application",
+    body: "Research proposal, personal statement, supervisor outreach, university shortlist — all crafted with your mentor, not by them.",
+  },
+  {
+    num: "5",
+    title: "Submit & Succeed",
+    body: "You submit with confidence. We celebrate your offer — and stay with you through enrolment if you're on the Soar programme.",
+  },
+];
+
+const inclusions = [
+  {
+    title: "A mentor who has been exactly where you are",
+    body: "Live 1-on-1 sessions with a doctoral scholar from a world-ranked university — not a chatbot, not a recorded course.",
+  },
+  {
+    title: "Feedback that actually moves your work forward",
+    body: "Written comments on your chapters and proposals — specific, actionable, never vague.",
+  },
+  {
+    title: "Tools to keep momentum between sessions",
+    body: "A student dashboard built for the way doctoral scholars actually work — focus, accountability, and progress visibility in one place.",
+  },
+  {
+    title: "An enrichment layer that keeps you growing",
+    body: "Masterclasses, expert sessions, and a scholar community — available as an annual add-on for those who want more.",
+  },
+  {
+    title: "A clear path, not a pile of materials",
+    body: "A personalised milestone plan so you always know what to do next — and why.",
+  },
+  {
+    title: "A curated resource library, not a content dump",
+    body: "Handpicked guides, templates, and references selected for your research — gated for enrolled students only.",
+  },
+  {
+    title: "You're never stuck alone between calls",
+    body: "Direct mentor access for quick unblocks — because doctoral crises don't wait for your next session.",
+  },
+];
+
+const testimonials = [
+  {
+    quote:
+      "“I had been applying to PhD programmes for two years with no success. My Incepto mentor helped me understand what supervisors actually look for — and I received three offers within six months.”",
+    author: "— [Name withheld]",
+    offer: "PhD offer: University of Edinburgh",
+  },
+  {
+    quote:
+      "“The structure is what sets Incepto apart. I always knew exactly where I was in the process and what I needed to do next. It removed the anxiety completely.”",
+    author: "— [Name withheld]",
+    offer: "DBA offer: Henley Business School",
+  },
+  {
+    quote:
+      "“My mentor didn't write my proposal for me — she helped me discover what I actually wanted to research. That's a completely different thing.”",
+    author: "— [Name withheld]",
+    offer: "PhD offer: University of Melbourne",
+  },
+];
 
 export default function Home() {
   return (
     <MarketingShell>
-      <section className="hero">
-        <div className="hero-copy">
-          <p className="eyebrow">Learning for purposeful growth</p>
-          <h1>Incepto Scholars</h1>
-          <p className="hero-lead">
-            Structured programmes for young people to develop confidence,
-            character, communication, and practical leadership skills.
-          </p>
-          <div className="hero-actions">
-            <Link className="button button-primary" href="/programmes/is-climb">
-              Explore IS Climb
-            </Link>
-            <Link
-              className="button button-secondary"
-              href="/programmes/compare"
-            >
-              Compare programmes
-            </Link>
+      <section className="section-navy py-20 sm:py-24">
+        <div className="page-wrap">
+          <div className="max-w-3xl">
+            <p className="eyebrow">PREMIUM PHD &amp; DBA MENTORING</p>
+            <h1 className="text-4xl font-bold leading-tight tracking-tight text-[var(--on-dark)] sm:text-6xl">
+              Your doctorate. Done right.
+            </h1>
+            <p className="mt-6 text-lg leading-relaxed text-[var(--on-dark-muted)]">
+              Incepto Scholars pairs serious PhD and DBA candidates with mentors
+              who hold doctorates from the world&apos;s leading research
+              universities — giving you the structure, strategy, and insight to
+              succeed where most applicants fail.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-4">
+              <Link className="button button-gold" href="/how-it-works">
+                Check My PhD Readiness →
+              </Link>
+              <Link
+                className="button button-outline-light"
+                href="/programmes/compare"
+              >
+                Explore Programmes ↓
+              </Link>
+            </div>
+            <p className="mt-8 text-sm font-medium text-[var(--brand-gold)]">
+              ★★★★★{" "}
+              <span className="ml-2 text-[var(--on-dark-muted)]">
+                Trusted by doctoral candidates across India, the UK, and beyond.
+              </span>
+            </p>
           </div>
-        </div>
-        <div className="hero-panel">
-          <p>Designed around</p>
-          <ul>
-            <li>Reflective learning</li>
-            <li>Real-world practice</li>
-            <li>Mentored progress</li>
-          </ul>
         </div>
       </section>
 
-      <section className="content-section">
-        <p className="eyebrow">A guided learning experience</p>
-        <h2>From understanding to application</h2>
-        <div className="card-grid">
-          <article className="feature-card">
-            <span>01</span>
-            <h3>Learn</h3>
-            <p>Build knowledge through clear, structured learning themes.</p>
-          </article>
-          <article className="feature-card">
-            <span>02</span>
-            <h3>Practise</h3>
-            <p>
-              Turn ideas into action through guided exercises and reflection.
+      <section className="border-b border-[var(--border-subtle)] bg-[var(--brand-background)] py-5">
+        <div className="page-wrap grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          {trustBadges.map((badge) => (
+            <div
+              key={badge}
+              className="flex items-start gap-2.5 text-xs font-semibold leading-snug text-[var(--ink-secondary)]"
+            >
+              <span aria-hidden="true" className="text-[var(--brand-gold)]">
+                ✦
+              </span>
+              <span>{badge}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="section-white section-pad">
+        <div className="page-wrap">
+          <div className="max-w-3xl">
+            <p className="eyebrow">OUR APPROACH</p>
+            <h2 className="text-3xl font-bold tracking-tight text-[var(--brand-navy)] sm:text-4xl">
+              Not a Course. Not a Coach. A Mentor Who&apos;s Done It.
+            </h2>
+            <p className="mt-4 text-base leading-relaxed text-[var(--ink-secondary)]">
+              Most PhD preparation programmes hand you videos, templates, and a
+              WhatsApp group. Incepto Scholars gives you something different: a
+              dedicated mentor with their own doctoral degree, a structured
+              framework for every phase of your journey, and 1-on-1 live
+              sessions built around your research — not a generic syllabus.
             </p>
-          </article>
-          <article className="feature-card">
-            <span>03</span>
-            <h3>Grow</h3>
-            <p>
-              Track progress with mentors and continue beyond the programme.
+          </div>
+          <div className="grid-3 mt-10">
+            {approachCards.map((card) => (
+              <article key={card.title} className="warm-card">
+                <h3 className="text-xl font-bold text-[var(--brand-navy)]">
+                  {card.title}
+                </h3>
+                <p className="mt-3 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                  {card.body}
+                </p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <ProgrammesStrip />
+
+      <section className="section-white section-pad">
+        <div className="page-wrap">
+          <div className="max-w-3xl">
+            <p className="eyebrow">YOUR MENTORS</p>
+            <h2 className="text-3xl font-bold tracking-tight text-[var(--brand-navy)] sm:text-4xl">
+              Guided by Scholars Who&apos;ve Done It.
+            </h2>
+            <p className="mt-3 text-base leading-relaxed text-[var(--ink-secondary)]">
+              Every Incepto student is mentored by a doctoral scholar with a PhD
+              from a world-ranked research university — not a consultant, not a
+              coach, not a course creator.
             </p>
-          </article>
+          </div>
+
+          <div className="grid-2 mt-10">
+            <article className="warm-card">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-2xl font-bold text-[var(--brand-navy)]">
+                  Senior Doctoral Scholar
+                </h3>
+                <span className="rounded-full bg-[var(--brand-surface)] px-3 py-1 text-xs font-extrabold tracking-wider text-[var(--brand-navy)]">
+                  ANONYMISED STAGING
+                </span>
+              </div>
+              <ul className="mt-4 grid list-none gap-2 pl-0 text-sm font-semibold text-[var(--brand-teal)]">
+                <li>✦ PhD — Cranfield University, UK</li>
+                <li>
+                  ✦ Specialisation: Leadership &amp; Organisational Change
+                </li>
+                <li>
+                  ✦ 12+ years international teaching experience — India, UK,
+                  United States
+                </li>
+                <li>✦ Former faculty: UK higher education institutions</li>
+              </ul>
+              <p className="mt-4 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                A scholar whose doctoral research sits at the intersection of
+                leadership, organisational behaviour, and institutional
+                governance. With over a decade of teaching and research
+                experience across three continents, she brings a rare
+                combination of academic rigour and real-world insight to every
+                mentoring relationship.
+              </p>
+            </article>
+
+            <article className="warm-card">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-2xl font-bold text-[var(--brand-navy)]">
+                  Senior Doctoral Scholar
+                </h3>
+                <span className="rounded-full bg-[var(--brand-surface)] px-3 py-1 text-xs font-extrabold tracking-wider text-[var(--brand-navy)]">
+                  ANONYMISED STAGING
+                </span>
+              </div>
+              <ul className="mt-4 grid list-none gap-2 pl-0 text-sm font-semibold text-[var(--brand-teal)]">
+                <li>✦ FPM (Fellow Programme in Management) — MDI Gurgaon</li>
+                <li>
+                  ✦ Specialisation: Management &amp; Organisational Studies
+                </li>
+                <li>✦ Academic experience: IIM Ahmedabad, ISB</li>
+                <li>✦ Associate Professor — Management discipline</li>
+              </ul>
+              <p className="mt-4 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                A management scholar with a Fellow Programme degree from one of
+                India&apos;s most respected business schools and experience
+                across premier institutions including IIM Ahmedabad and ISB. He
+                brings deep knowledge of doctoral research methodology and the
+                Indian and global DBA landscape.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section className="section-pad">
+        <div className="page-wrap">
+          <div className="max-w-2xl">
+            <p className="eyebrow">THE PROCESS</p>
+            <h2 className="text-3xl font-bold tracking-tight text-[var(--brand-navy)] sm:text-4xl">
+              From Your First Enquiry to Your Acceptance Letter.
+            </h2>
+          </div>
+          <div className="grid-5 mt-10">
+            {processSteps.map((step) => (
+              <article key={step.num} className="surface-card">
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[var(--brand-navy)] text-xs font-extrabold text-[var(--brand-gold)]">
+                  {step.num}
+                </span>
+                <h3 className="mt-4 text-lg font-bold text-[var(--brand-navy)]">
+                  {step.title}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                  {step.body}
+                </p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="section-white section-pad">
+        <div className="page-wrap">
+          <div className="max-w-2xl">
+            <p className="eyebrow">EVERY PROGRAMME INCLUDES</p>
+            <h2 className="text-3xl font-bold tracking-tight text-[var(--brand-navy)] sm:text-4xl">
+              Everything You Need. Nothing You Don&apos;t.
+            </h2>
+          </div>
+          <div className="grid-2 mt-10">
+            {inclusions.map((item) => (
+              <article key={item.title} className="warm-card flex gap-4">
+                <span
+                  aria-hidden="true"
+                  className="mt-0.5 text-base font-extrabold text-[var(--brand-teal)]"
+                >
+                  ✓
+                </span>
+                <div>
+                  <h3 className="text-lg font-bold text-[var(--brand-navy)]">
+                    {item.title}
+                  </h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                    {item.body}
+                  </p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="section-navy section-pad">
+        <div className="page-wrap">
+          <p className="eyebrow">SCHOLAR EXPERIENCES</p>
+          <h2 className="text-3xl font-bold tracking-tight text-[var(--on-dark)] sm:text-4xl">
+            What Our Scholars Say.
+          </h2>
+          <div className="grid-3 mt-10">
+            {testimonials.map((item) => (
+              <article
+                key={item.offer}
+                className="navy-card flex flex-col justify-between"
+              >
+                <div>
+                  <p className="text-sm text-[var(--brand-gold)]">★★★★★</p>
+                  <p className="mt-4 text-sm leading-relaxed text-[var(--on-dark)]">
+                    {item.quote}
+                  </p>
+                </div>
+                <div className="mt-6 border-t border-[var(--on-dark-muted)]/20 pt-4 text-xs">
+                  <p className="font-bold text-[var(--on-dark)]">
+                    {item.author}
+                  </p>
+                  <p className="mt-1 text-[var(--brand-gold)]">{item.offer}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="section-navy-deep section-pad">
+        <div className="page-wrap max-w-3xl">
+          <div className="gold-rule" />
+          <h2 className="text-3xl font-bold tracking-tight text-[var(--on-dark)] sm:text-4xl">
+            Ready to Begin Your Doctoral Journey?
+          </h2>
+          <p className="mt-3 text-base text-[var(--on-dark-muted)]">
+            Applications are reviewed on a rolling basis. Cohort places are
+            limited.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-4">
+            <Link className="button button-gold" href="/programmes/is-climb">
+              Apply Now →
+            </Link>
+            <Link
+              className="button button-outline-light"
+              href="/programmes/compare"
+            >
+              Download the Programme Guide
+            </Link>
+          </div>
         </div>
       </section>
     </MarketingShell>
