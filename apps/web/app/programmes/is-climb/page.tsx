@@ -169,7 +169,7 @@ export default function IsClimbPage() {
       {/* Deliverables */}
       <section className="section-surface section-pad">
         <div className="page-wrap">
-          <div className="max-w-3xl">
+          <div className="section-header-center">
             <p className="eyebrow">WHAT YOU WALK AWAY WITH</p>
             <h2 className="text-3xl font-bold text-[var(--brand-navy)] sm:text-4xl">
               What You Will Have at the End
@@ -180,7 +180,7 @@ export default function IsClimbPage() {
               went it alone.
             </p>
           </div>
-          <div className="grid-2 mt-8">
+          <div className="grid-2 mt-10">
             {deliverables.map((item) => (
               <div
                 key={item}
@@ -204,12 +204,14 @@ export default function IsClimbPage() {
       {/* Find Your Fit */}
       <section className="section-pad">
         <div className="page-wrap">
-          <p className="eyebrow">IS THIS FOR YOU?</p>
-          <h2 className="text-3xl font-bold text-[var(--brand-navy)] sm:text-4xl">
-            Find Your Fit
-          </h2>
-          <div className="grid-2 mt-8">
-            <article className="surface-card">
+          <div className="section-header-center">
+            <p className="eyebrow">IS THIS FOR YOU?</p>
+            <h2 className="text-3xl font-bold text-[var(--brand-navy)] sm:text-4xl">
+              Find Your Fit
+            </h2>
+          </div>
+          <div className="grid-2 mt-10">
+            <article className="surface-card border-2 border-[var(--brand-teal)]">
               <h3 className="text-xl font-bold text-[var(--brand-navy)]">
                 This programme is right for you if:
               </h3>
@@ -271,14 +273,16 @@ export default function IsClimbPage() {
       {/* Investment */}
       <section className="section-surface section-pad">
         <div className="page-wrap max-w-3xl">
-          <p className="eyebrow">TRANSPARENT TUITION</p>
-          <h2 className="text-3xl font-bold text-[var(--brand-navy)] sm:text-4xl">
-            Your Investment
-          </h2>
-          <p className="mt-2 text-base text-[var(--ink-secondary)]">
-            No hidden charges. Payment is issued at offer stage — not at
-            application.
-          </p>
+          <div className="section-header-center">
+            <p className="eyebrow">TRANSPARENT TUITION</p>
+            <h2 className="text-3xl font-bold text-[var(--brand-navy)] sm:text-4xl">
+              Your Investment
+            </h2>
+            <p className="mt-2 text-base text-[var(--ink-secondary)]">
+              No hidden charges. Payment is issued at offer stage — not at
+              application.
+            </p>
+          </div>
 
           <div className="surface-card mt-8">
             <p className="font-display text-4xl font-bold text-[var(--brand-navy)]">
@@ -323,18 +327,20 @@ export default function IsClimbPage() {
       {/* Enhancement Bundles */}
       <section id="enhancements" className="section-pad">
         <div className="page-wrap">
-          <p className="eyebrow">
-            OPTIONAL ADD-ONS · ENROLLED PhD SCHOLARS ONLY
-          </p>
-          <h2 className="text-3xl font-bold text-[var(--brand-navy)] sm:text-4xl">
-            Enhancement Bundles
-          </h2>
-          <p className="mt-2 text-base text-[var(--ink-secondary)]">
-            Available during your active programme. Purchased separately — not
-            part of the core fee.
-          </p>
+          <div className="section-header-center">
+            <p className="eyebrow">
+              OPTIONAL ADD-ONS · ENROLLED PhD SCHOLARS ONLY
+            </p>
+            <h2 className="text-3xl font-bold text-[var(--brand-navy)] sm:text-4xl">
+              Enhancement Bundles
+            </h2>
+            <p className="mt-2 text-base text-[var(--ink-secondary)]">
+              Available during your active programme. Purchased separately — not
+              part of the core fee.
+            </p>
+          </div>
 
-          <div className="grid-3 mt-8">
+          <div className="grid-3 mt-10">
             {bundles.map((bundle) => (
               <article
                 key={bundle.name}
@@ -364,7 +370,7 @@ export default function IsClimbPage() {
               </article>
             ))}
           </div>
-          <p className="mt-6 text-sm text-[var(--ink-muted)]">
+          <p className="mt-6 text-center text-sm text-[var(--ink-muted)]">
             Individual courses also available from ₹5,000. See Scholar Vault for
             full catalogue.
           </p>
@@ -373,30 +379,32 @@ export default function IsClimbPage() {
 
       {/* Apply Banner */}
       <section className="section-navy-deep section-pad">
-        <div className="page-wrap max-w-3xl">
-          <div className="gold-rule" />
-          <h2 className="text-3xl font-bold text-[var(--on-dark)] sm:text-4xl">
-            Ready to arrive at your university prepared?
-          </h2>
-          <p className="mt-3 text-base text-[var(--on-dark-muted)]">
-            Join scholars accepted to leading doctoral programmes across the UK,
-            US, Europe, and India.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-4">
-            <Link className="button button-gold" href="/contact">
-              Apply for IS Climb →
-            </Link>
-            <Link
-              className="button button-outline-light"
-              href="/programmes/compare"
-            >
-              Compare All Programmes
-            </Link>
+        <div className="page-wrap">
+          <div className="section-header-center">
+            <div className="gold-rule" />
+            <h2 className="text-3xl font-bold text-[var(--on-dark)] sm:text-4xl">
+              Ready to arrive at your university prepared?
+            </h2>
+            <p className="mt-3 text-base text-[var(--on-dark-muted)]">
+              Join scholars accepted to leading doctoral programmes across the
+              UK, US, Europe, and India.
+            </p>
+            <div className="mt-8 flex flex-wrap justify-center gap-4">
+              <Link className="button button-gold" href="/contact">
+                Apply for IS Climb →
+              </Link>
+              <Link
+                className="button button-outline-light"
+                href="/programmes/compare"
+              >
+                Compare All Programmes
+              </Link>
+            </div>
+            <p className="mt-5 text-xs text-[var(--on-dark-muted)]">
+              Every applicant has an admissions conversation with a senior
+              Incepto mentor before choosing.
+            </p>
           </div>
-          <p className="mt-5 text-xs text-[var(--on-dark-muted)]">
-            Every applicant has an admissions conversation with a senior Incepto
-            mentor before choosing.
-          </p>
         </div>
       </section>
     </MarketingShell>

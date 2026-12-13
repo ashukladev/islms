@@ -131,40 +131,42 @@ export function CompareProgrammesTable() {
 
   return (
     <>
-      <div
-        className="mt-8 inline-flex rounded-lg bg-[var(--brand-surface)] p-1"
-        role="tablist"
-        aria-label="Compare programme tracks"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={track === "phd"}
-          onClick={() => setTrack("phd")}
-          className={`cursor-pointer rounded-md px-5 py-2.5 text-sm font-bold transition-colors ${
-            track === "phd"
-              ? "bg-[var(--brand-navy)] text-[var(--on-dark)]"
-              : "text-[var(--ink-secondary)]"
-          }`}
+      <div className="mt-8 flex justify-center">
+        <div
+          className="inline-flex rounded-lg bg-[var(--brand-surface)] p-1"
+          role="tablist"
+          aria-label="Compare programme tracks"
         >
-          PhD Programmes (4)
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={track === "dba"}
-          onClick={() => setTrack("dba")}
-          className={`cursor-pointer rounded-md px-5 py-2.5 text-sm font-bold transition-colors ${
-            track === "dba"
-              ? "bg-[var(--brand-navy)] text-[var(--on-dark)]"
-              : "text-[var(--ink-secondary)]"
-          }`}
-        >
-          DBA Programmes (2)
-        </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={track === "phd"}
+            onClick={() => setTrack("phd")}
+            className={`cursor-pointer rounded-md px-5 py-2.5 text-sm font-bold transition-colors ${
+              track === "phd"
+                ? "bg-[var(--brand-navy)] text-[var(--on-dark)]"
+                : "text-[var(--ink-secondary)]"
+            }`}
+          >
+            PhD Programmes (4)
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={track === "dba"}
+            onClick={() => setTrack("dba")}
+            className={`cursor-pointer rounded-md px-5 py-2.5 text-sm font-bold transition-colors ${
+              track === "dba"
+                ? "bg-[var(--brand-navy)] text-[var(--on-dark)]"
+                : "text-[var(--ink-secondary)]"
+            }`}
+          >
+            DBA Programmes (2)
+          </button>
+        </div>
       </div>
 
-      <p className="mt-4 rounded-lg border border-[var(--border-subtle)] bg-[var(--card-white)] px-4 py-3 text-sm text-[var(--ink-secondary)]">
+      <p className="mx-auto mt-4 max-w-2xl rounded-lg border border-[var(--border-subtle)] bg-[var(--card-white)] px-4 py-3 text-center text-sm text-[var(--ink-secondary)]">
         All prices shown after the Merit Award — a recognition applied to every
         accepted scholar, not a promotional discount.
       </p>
@@ -300,7 +302,7 @@ export function CompareProgrammesTable() {
         )}
       </div>
 
-      <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--card-white)] p-6">
+      <div className="mt-10 flex flex-col items-center gap-4 text-center">
         <p className="m-0 max-w-2xl text-sm text-[var(--ink-secondary)]">
           Not sure which programme fits? Every applicant has an admissions
           conversation with a senior Incepto mentor before choosing.

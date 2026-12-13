@@ -32,17 +32,19 @@ export default function ContactPage() {
     <MarketingShell>
       {/* Hero */}
       <section className="section-pad">
-        <div className="page-wrap max-w-3xl">
-          <p className="eyebrow-pill">GET IN TOUCH</p>
-          <h1 className="text-4xl font-bold leading-tight tracking-tight text-[var(--brand-navy)] sm:text-5xl">
-            Speak Directly with an Academic Mentor.
-          </h1>
-          <p className="mt-5 text-lg leading-relaxed text-[var(--ink-secondary)]">
-            Whether you have questions about PhD readiness, DBA eligibility, or
-            our mentoring frameworks, we respond with scholarly rigor. No sales
-            pressure. No automated bots.
-          </p>
-          <div className="gold-rule mt-8" />
+        <div className="page-wrap">
+          <div className="section-header-center">
+            <p className="eyebrow-pill">GET IN TOUCH</p>
+            <h1 className="text-4xl font-bold leading-tight tracking-tight text-[var(--brand-navy)] sm:text-5xl">
+              Speak Directly with an Academic Mentor.
+            </h1>
+            <p className="mt-5 text-lg leading-relaxed text-[var(--ink-secondary)]">
+              Whether you have questions about PhD readiness, DBA eligibility,
+              or our mentoring frameworks, we respond with scholarly rigor. No
+              sales pressure. No automated bots.
+            </p>
+            <div className="gold-rule" />
+          </div>
         </div>
       </section>
 
@@ -143,16 +145,18 @@ export default function ContactPage() {
       {/* FAQ */}
       <section className="section-white section-pad">
         <div className="page-wrap max-w-4xl">
-          <p className="eyebrow-pill">BEFORE YOU WRITE TO US</p>
-          <h2 className="text-3xl font-bold text-[var(--brand-navy)] sm:text-4xl">
-            Frequently Answered Questions
-          </h2>
-          <p className="mt-2 text-base text-[var(--ink-secondary)]">
-            Many common questions regarding eligibility, timelines, and costs
-            are answered below.
-          </p>
+          <div className="section-header-center">
+            <p className="eyebrow-pill">BEFORE YOU WRITE TO US</p>
+            <h2 className="text-3xl font-bold text-[var(--brand-navy)] sm:text-4xl">
+              Frequently Answered Questions
+            </h2>
+            <p className="mt-2 text-base text-[var(--ink-secondary)]">
+              Many common questions regarding eligibility, timelines, and costs
+              are answered below.
+            </p>
+          </div>
 
-          <div className="mt-8 grid gap-4">
+          <div className="mt-10 grid gap-4">
             {faqs.map((faq) => (
               <article key={faq.q} className="warm-card">
                 {faq.badge ? (

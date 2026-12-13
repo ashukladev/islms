@@ -75,7 +75,7 @@ export function ProgrammesStrip() {
   return (
     <section id="programmes" className="section-pad">
       <div className="page-wrap">
-        <div className="max-w-2xl">
+        <div className="section-header-center">
           <p className="eyebrow">OUR PROGRAMMES</p>
           <h2 className="text-3xl font-bold tracking-tight text-[var(--brand-navy)] sm:text-4xl">
             Find the Programme That Fits Your Stage.
@@ -86,37 +86,39 @@ export function ProgrammesStrip() {
           </p>
         </div>
 
-        <div
-          className="mt-8 inline-flex rounded-lg bg-[var(--brand-surface)] p-1"
-          role="tablist"
-          aria-label="Programme tracks"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={track === "phd"}
-            onClick={() => setTrack("phd")}
-            className={`cursor-pointer rounded-md px-5 py-2.5 text-sm font-bold transition-colors ${
-              track === "phd"
-                ? "bg-[var(--brand-navy)] text-[var(--on-dark)]"
-                : "text-[var(--ink-secondary)]"
-            }`}
+        <div className="mt-8 flex justify-center">
+          <div
+            className="inline-flex rounded-md bg-[var(--brand-surface)] p-1"
+            role="tablist"
+            aria-label="Programme tracks"
           >
-            PhD Programmes
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={track === "dba"}
-            onClick={() => setTrack("dba")}
-            className={`cursor-pointer rounded-md px-5 py-2.5 text-sm font-bold transition-colors ${
-              track === "dba"
-                ? "bg-[var(--brand-navy)] text-[var(--on-dark)]"
-                : "text-[var(--ink-secondary)]"
-            }`}
-          >
-            DBA Programmes
-          </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={track === "phd"}
+              onClick={() => setTrack("phd")}
+              className={`cursor-pointer rounded-md px-5 py-2.5 text-sm font-bold transition-colors ${
+                track === "phd"
+                  ? "bg-[var(--brand-navy)] text-[var(--on-dark)]"
+                  : "text-[var(--ink-secondary)]"
+              }`}
+            >
+              PhD Programmes
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={track === "dba"}
+              onClick={() => setTrack("dba")}
+              className={`cursor-pointer rounded-md px-5 py-2.5 text-sm font-bold transition-colors ${
+                track === "dba"
+                  ? "bg-[var(--brand-navy)] text-[var(--on-dark)]"
+                  : "text-[var(--ink-secondary)]"
+              }`}
+            >
+              DBA Programmes
+            </button>
+          </div>
         </div>
 
         {track === "phd" ? (
@@ -202,7 +204,7 @@ export function ProgrammesStrip() {
           </div>
         )}
 
-        <p className="mt-8 text-sm font-medium text-[var(--ink-secondary)]">
+        <p className="mt-8 text-center text-sm font-medium text-[var(--ink-secondary)]">
           Looking for Enhancement Modules or à la carte sessions?{" "}
           <Link
             href="/programmes/is-climb#enhancements"

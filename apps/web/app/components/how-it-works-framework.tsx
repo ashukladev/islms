@@ -55,37 +55,39 @@ export function HowItWorksFramework() {
 
   return (
     <>
-      <div
-        className="mt-6 inline-flex rounded-lg bg-[var(--brand-surface)] p-1"
-        role="tablist"
-        aria-label="Doctoral track architecture"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={track === "phd"}
-          onClick={() => setTrack("phd")}
-          className={`cursor-pointer rounded-md px-5 py-2.5 text-sm font-bold transition-colors ${
-            track === "phd"
-              ? "bg-[var(--card-white)] text-[var(--brand-navy)] shadow-xs"
-              : "text-[var(--ink-secondary)]"
-          }`}
+      <div className="mt-6 flex justify-center">
+        <div
+          className="inline-flex rounded-full bg-[var(--brand-surface)] p-1"
+          role="tablist"
+          aria-label="Doctoral track architecture"
         >
-          PhD Track (Rise · Climb · Crest · Soar)
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={track === "dba"}
-          onClick={() => setTrack("dba")}
-          className={`cursor-pointer rounded-md px-5 py-2.5 text-sm font-bold transition-colors ${
-            track === "dba"
-              ? "bg-[var(--card-white)] text-[var(--brand-navy)] shadow-xs"
-              : "text-[var(--ink-secondary)]"
-          }`}
-        >
-          Executive DBA Track (Focus · Comp)
-        </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={track === "phd"}
+            onClick={() => setTrack("phd")}
+            className={`cursor-pointer rounded-md px-5 py-2.5 text-sm font-bold transition-colors ${
+              track === "phd"
+                ? "bg-[var(--card-white)] text-[var(--brand-navy)] shadow-xs"
+                : "text-[var(--ink-secondary)]"
+            }`}
+          >
+            PhD Track (Rise · Climb · Crest · Soar)
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={track === "dba"}
+            onClick={() => setTrack("dba")}
+            className={`cursor-pointer rounded-md px-5 py-2.5 text-sm font-bold transition-colors ${
+              track === "dba"
+                ? "bg-[var(--card-white)] text-[var(--brand-navy)] shadow-xs"
+                : "text-[var(--ink-secondary)]"
+            }`}
+          >
+            Executive DBA Track (Focus · Comp)
+          </button>
+        </div>
       </div>
 
       <div className="mt-8 grid gap-5">

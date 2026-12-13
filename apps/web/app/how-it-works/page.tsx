@@ -110,28 +110,30 @@ export default function HowItWorksPage() {
     <MarketingShell>
       {/* Hero */}
       <section className="section-pad">
-        <div className="page-wrap max-w-4xl">
-          <p className="eyebrow-pill">THE INCEPTO METHODOLOGY</p>
-          <h1 className="text-4xl font-bold leading-tight tracking-tight text-[var(--brand-navy)] sm:text-5xl">
-            From First Enquiry to Doctoral Candidacy. Transparent, Rigorous,
-            1-on-1.
-          </h1>
-          <p className="mt-5 text-lg leading-relaxed text-[var(--ink-secondary)]">
-            Doctoral research cannot be outsourced or automated. We guide
-            ambitious scholars through a proven 5-phase research
-            architecture—pairing you with doctoral mentors who have already
-            walked the path.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-4">
-            <a className="button button-navy" href="#admissions-journey">
-              1. The Admissions Journey ↓
-            </a>
-            <a
-              className="button button-outline-navy"
-              href="#mentoring-framework"
-            >
-              2. The Mentoring Framework ↓
-            </a>
+        <div className="page-wrap">
+          <div className="section-header-center">
+            <p className="eyebrow-pill">THE INCEPTO METHODOLOGY</p>
+            <h1 className="text-4xl font-bold leading-tight tracking-tight text-[var(--brand-navy)] sm:text-5xl">
+              From First Enquiry to Doctoral Candidacy. Transparent, Rigorous,
+              1-on-1.
+            </h1>
+            <p className="mt-5 text-lg leading-relaxed text-[var(--ink-secondary)]">
+              Doctoral research cannot be outsourced or automated. We guide
+              ambitious scholars through a proven 5-phase research
+              architecture—pairing you with doctoral mentors who have already
+              walked the path.
+            </p>
+            <div className="mt-8 flex flex-wrap justify-center gap-4">
+              <a className="button button-navy" href="#admissions-journey">
+                1. The Admissions Journey ↓
+              </a>
+              <a
+                className="button button-outline-navy"
+                href="#mentoring-framework"
+              >
+                2. The Mentoring Framework ↓
+              </a>
+            </div>
           </div>
         </div>
       </section>
@@ -139,7 +141,7 @@ export default function HowItWorksPage() {
       {/* Stage 1: Admissions Journey */}
       <section id="admissions-journey" className="section-white section-pad">
         <div className="page-wrap">
-          <div className="max-w-3xl">
+          <div className="section-header-center">
             <p className="eyebrow">STAGE 1 — HOW YOU JOIN</p>
             <h2 className="text-3xl font-bold text-[var(--brand-navy)] sm:text-4xl">
               A Transparent Path Built on Academic Fit, Not Sales Pitches
@@ -150,7 +152,7 @@ export default function HowItWorksPage() {
               proposal.
             </p>
           </div>
-          <div className="grid-5 mt-8">
+          <div className="grid-5 mt-10">
             {admissionsSteps.map((step) => (
               <article key={step.num} className="warm-card flex flex-col">
                 <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[var(--brand-navy)] text-xs font-extrabold text-[var(--brand-gold)]">
@@ -179,7 +181,7 @@ export default function HowItWorksPage() {
       {/* Stage 2: 5-Phase Doctoral Research Architecture */}
       <section id="mentoring-framework" className="section-pad">
         <div className="page-wrap">
-          <div className="max-w-3xl">
+          <div className="section-header-center">
             <p className="eyebrow">STAGE 2 — HOW WE MENTOR</p>
             <h2 className="text-3xl font-bold text-[var(--brand-navy)] sm:text-4xl">
               The 5-Phase Doctoral Research Architecture
@@ -197,7 +199,7 @@ export default function HowItWorksPage() {
       {/* Session Mechanics */}
       <section className="section-white section-pad">
         <div className="page-wrap">
-          <div className="max-w-3xl">
+          <div className="section-header-center">
             <p className="eyebrow">PEDAGOGICAL RIGOR</p>
             <h2 className="text-3xl font-bold text-[var(--brand-navy)] sm:text-4xl">
               How 1-on-1 Mentoring Runs in Practice
@@ -207,7 +209,7 @@ export default function HowItWorksPage() {
               intensive 60-minute scholarly consultation.
             </p>
           </div>
-          <div className="grid-3 mt-8">
+          <div className="grid-3 mt-10">
             <article className="warm-card">
               <p className="text-xs font-extrabold tracking-widest text-[var(--brand-teal)]">
                 STEP 1 · 48H PRIOR
@@ -292,7 +294,7 @@ export default function HowItWorksPage() {
       {/* Ethics & Inclusions */}
       <section className="section-pad">
         <div className="page-wrap">
-          <div className="max-w-3xl">
+          <div className="section-header-center">
             <p className="eyebrow">ETHICAL CODE &amp; STANDARDS</p>
             <h2 className="text-3xl font-bold text-[var(--brand-navy)] sm:text-4xl">
               What Every Programme Includes. And What We Never Do.
@@ -302,8 +304,8 @@ export default function HowItWorksPage() {
               establish clear boundaries from day one.
             </p>
           </div>
-          <div className="grid-2 mt-8">
-            <article className="surface-card">
+          <div className="grid-2 mt-10">
+            <article className="surface-card border-[var(--brand-teal)]">
               <h3 className="text-lg font-bold text-[var(--brand-navy)]">
                 EVERY INCEPTO PROGRAMME INCLUDES
               </h3>
@@ -355,31 +357,33 @@ export default function HowItWorksPage() {
       {/* Closing CTA */}
       <section className="section-pad">
         <div className="page-wrap">
-          <div className="section-navy rounded-2xl p-10 sm:p-14">
-            <p className="eyebrow">READY TO BEGIN?</p>
-            <h2 className="max-w-2xl text-3xl font-bold text-[var(--on-dark)] sm:text-4xl">
-              Not Sure If You&apos;re Ready for a PhD or DBA? You&apos;re
-              Probably Closer Than You Think.
-            </h2>
-            <p className="mt-3 max-w-2xl text-base text-[var(--on-dark-muted)]">
-              Reach out to our academic office to discuss your background,
-              what&apos;s working in your favor, and what to work on next.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-4">
-              <Link className="button button-gold" href="/contact">
-                → Check My PhD / DBA Readiness
-              </Link>
-              <Link
-                className="button button-outline-light"
-                href="/programmes/compare"
-              >
-                Compare All Programmes
-              </Link>
-            </div>
-            <div className="mt-6 flex flex-wrap gap-6 text-xs font-semibold text-[var(--brand-gold)]">
-              <span>✓ 4-Minute Diagnostic</span>
-              <span>✓ No Application Fee</span>
-              <span>✓ Zero Commitment or Judgment</span>
+          <div className="section-navy rounded-2xl border border-[var(--brand-gold)] p-10 sm:p-14">
+            <div className="section-header-center">
+              <p className="eyebrow">READY TO BEGIN?</p>
+              <h2 className="text-3xl font-bold text-[var(--on-dark)] sm:text-4xl">
+                Not Sure If You&apos;re Ready for a PhD or DBA? You&apos;re
+                Probably Closer Than You Think.
+              </h2>
+              <p className="mt-3 text-base text-[var(--on-dark-muted)]">
+                Reach out to our academic office to discuss your background,
+                what&apos;s working in your favor, and what to work on next.
+              </p>
+              <div className="mt-8 flex flex-wrap justify-center gap-4">
+                <Link className="button button-gold" href="/contact">
+                  → Check My PhD / DBA Readiness
+                </Link>
+                <Link
+                  className="button button-outline-light"
+                  href="/programmes/compare"
+                >
+                  Compare All Programmes
+                </Link>
+              </div>
+              <div className="mt-6 flex flex-wrap justify-center gap-6 text-xs font-semibold text-[var(--brand-gold)]">
+                <span>✓ 4-Minute Diagnostic</span>
+                <span>✓ No Application Fee</span>
+                <span>✓ Zero Commitment or Judgment</span>
+              </div>
             </div>
           </div>
         </div>

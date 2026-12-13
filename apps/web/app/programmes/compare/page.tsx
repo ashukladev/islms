@@ -9,7 +9,7 @@ export default function CompareProgrammesPage() {
     <MarketingShell>
       <section className="section-pad">
         <div className="page-wrap">
-          <div className="max-w-3xl">
+          <div className="section-header-center">
             <p className="eyebrow">PROGRAMME COMPARISON</p>
             <h1 className="text-4xl font-bold leading-tight tracking-tight text-[var(--brand-navy)] sm:text-5xl">
               Find the programme that fits your journey.

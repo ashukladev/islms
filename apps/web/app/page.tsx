@@ -160,7 +160,7 @@ export default function Home() {
 
       <section className="section-white section-pad">
         <div className="page-wrap">
-          <div className="max-w-3xl">
+          <div className="section-header-center">
             <p className="eyebrow">OUR APPROACH</p>
             <h2 className="text-3xl font-bold tracking-tight text-[var(--brand-navy)] sm:text-4xl">
               Not a Course. Not a Coach. A Mentor Who&apos;s Done It.
@@ -173,9 +173,9 @@ export default function Home() {
               sessions built around your research — not a generic syllabus.
             </p>
           </div>
-          <div className="grid-3 mt-10">
+          <div className="grid-3 mt-12">
             {approachCards.map((card) => (
-              <article key={card.title} className="warm-card">
+              <article key={card.title} className="warm-card card-top-gold">
                 <h3 className="text-xl font-bold text-[var(--brand-navy)]">
                   {card.title}
                 </h3>
@@ -192,7 +192,7 @@ export default function Home() {
 
       <section className="section-white section-pad">
         <div className="page-wrap">
-          <div className="max-w-3xl">
+          <div className="section-header-center">
             <p className="eyebrow">YOUR MENTORS</p>
             <h2 className="text-3xl font-bold tracking-tight text-[var(--brand-navy)] sm:text-4xl">
               Guided by Scholars Who&apos;ve Done It.
@@ -204,8 +204,8 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="grid-2 mt-10">
-            <article className="warm-card">
+          <div className="grid-2 mt-12">
+            <article className="warm-card card-top-navy">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-2xl font-bold text-[var(--brand-navy)]">
                   Senior Doctoral Scholar
@@ -235,7 +235,7 @@ export default function Home() {
               </p>
             </article>
 
-            <article className="warm-card">
+            <article className="warm-card card-top-navy">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-2xl font-bold text-[var(--brand-navy)]">
                   Senior Doctoral Scholar
@@ -266,13 +266,13 @@ export default function Home() {
 
       <section className="section-pad">
         <div className="page-wrap">
-          <div className="max-w-2xl">
+          <div className="section-header-center">
             <p className="eyebrow">THE PROCESS</p>
             <h2 className="text-3xl font-bold tracking-tight text-[var(--brand-navy)] sm:text-4xl">
               From Your First Enquiry to Your Acceptance Letter.
             </h2>
           </div>
-          <div className="grid-5 mt-10">
+          <div className="grid-5 mt-12">
             {processSteps.map((step) => (
               <article key={step.num} className="surface-card">
                 <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[var(--brand-navy)] text-xs font-extrabold text-[var(--brand-gold)]">
@@ -292,13 +292,13 @@ export default function Home() {
 
       <section className="section-white section-pad">
         <div className="page-wrap">
-          <div className="max-w-2xl">
+          <div className="section-header-center">
             <p className="eyebrow">EVERY PROGRAMME INCLUDES</p>
             <h2 className="text-3xl font-bold tracking-tight text-[var(--brand-navy)] sm:text-4xl">
               Everything You Need. Nothing You Don&apos;t.
             </h2>
           </div>
-          <div className="grid-2 mt-10">
+          <div className="grid-2 mt-12">
             {inclusions.map((item) => (
               <article key={item.title} className="warm-card flex gap-4">
                 <span
@@ -323,11 +323,13 @@ export default function Home() {
 
       <section className="section-navy section-pad">
         <div className="page-wrap">
-          <p className="eyebrow">SCHOLAR EXPERIENCES</p>
-          <h2 className="text-3xl font-bold tracking-tight text-[var(--on-dark)] sm:text-4xl">
-            What Our Scholars Say.
-          </h2>
-          <div className="grid-3 mt-10">
+          <div className="section-header-center">
+            <p className="eyebrow">SCHOLAR EXPERIENCES</p>
+            <h2 className="text-3xl font-bold tracking-tight text-[var(--on-dark)] sm:text-4xl">
+              What Our Scholars Say.
+            </h2>
+          </div>
+          <div className="grid-3 mt-12">
             {testimonials.map((item) => (
               <article
                 key={item.offer}
@@ -352,25 +354,27 @@ export default function Home() {
       </section>
 
       <section className="section-navy-deep section-pad">
-        <div className="page-wrap max-w-3xl">
-          <div className="gold-rule" />
-          <h2 className="text-3xl font-bold tracking-tight text-[var(--on-dark)] sm:text-4xl">
-            Ready to Begin Your Doctoral Journey?
-          </h2>
-          <p className="mt-3 text-base text-[var(--on-dark-muted)]">
-            Applications are reviewed on a rolling basis. Cohort places are
-            limited.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-4">
-            <Link className="button button-gold" href="/programmes/is-climb">
-              Apply Now →
-            </Link>
-            <Link
-              className="button button-outline-light"
-              href="/programmes/compare"
-            >
-              Download the Programme Guide
-            </Link>
+        <div className="page-wrap">
+          <div className="section-header-center">
+            <div className="gold-rule" />
+            <h2 className="text-3xl font-bold tracking-tight text-[var(--on-dark)] sm:text-4xl">
+              Ready to Begin Your Doctoral Journey?
+            </h2>
+            <p className="mt-3 text-base text-[var(--on-dark-muted)]">
+              Applications are reviewed on a rolling basis. Cohort places are
+              limited.
+            </p>
+            <div className="mt-8 flex flex-wrap justify-center gap-4">
+              <Link className="button button-gold" href="/programmes/is-climb">
+                Apply Now →
+              </Link>
+              <Link
+                className="button button-outline-light"
+                href="/programmes/compare"
+              >
+                Download the Programme Guide
+              </Link>
+            </div>
           </div>
         </div>
       </section>

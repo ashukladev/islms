@@ -58,17 +58,19 @@ export default function AboutPage() {
   return (
     <MarketingShell>
       <section className="section-pad">
-        <div className="page-wrap max-w-3xl">
-          <p className="eyebrow">ABOUT INCEPTO SCHOLARS</p>
-          <h1 className="text-4xl font-bold leading-tight tracking-tight text-[var(--brand-navy)] sm:text-5xl">
-            We Exist Because Someone Should Have Done This Sooner.
-          </h1>
-          <p className="mt-5 text-lg leading-relaxed text-[var(--ink-secondary)]">
-            Incepto Scholars was built by doctoral scholars who went through
-            exactly what you&apos;re facing — and who know how much difference
-            the right guidance makes.
-          </p>
-          <div className="gold-rule mt-8" />
+        <div className="page-wrap">
+          <div className="section-header-center">
+            <p className="eyebrow">ABOUT INCEPTO SCHOLARS</p>
+            <h1 className="text-4xl font-bold leading-tight tracking-tight text-[var(--brand-navy)] sm:text-5xl">
+              We Exist Because Someone Should Have Done This Sooner.
+            </h1>
+            <p className="mt-5 text-lg leading-relaxed text-[var(--ink-secondary)]">
+              Incepto Scholars was built by doctoral scholars who went through
+              exactly what you&apos;re facing — and who know how much difference
+              the right guidance makes.
+            </p>
+            <div className="gold-rule" />
+          </div>
         </div>
       </section>
 
@@ -141,15 +143,17 @@ export default function AboutPage() {
 
       <section className="section-pad">
         <div className="page-wrap">
-          <p className="eyebrow">THE PROBLEM</p>
-          <h2 className="text-3xl font-bold text-[var(--brand-navy)] sm:text-4xl">
-            The PhD Application Market Is Broken.
-          </h2>
-          <p className="mt-2 text-base text-[var(--ink-secondary)]">
-            Here&apos;s what most candidates are working with — and why it
-            isn&apos;t enough.
-          </p>
-          <div className="grid-3 mt-8">
+          <div className="section-header-center">
+            <p className="eyebrow">THE PROBLEM</p>
+            <h2 className="text-3xl font-bold text-[var(--brand-navy)] sm:text-4xl">
+              The PhD Application Market Is Broken.
+            </h2>
+            <p className="mt-2 text-base text-[var(--ink-secondary)]">
+              Here&apos;s what most candidates are working with — and why it
+              isn&apos;t enough.
+            </p>
+          </div>
+          <div className="grid-3 mt-10">
             {problemCards.map((card) => (
               <article
                 key={card.trap}
@@ -182,11 +186,13 @@ export default function AboutPage() {
 
       <section className="section-white section-pad">
         <div className="page-wrap">
-          <p className="eyebrow">HOW WE THINK</p>
-          <h2 className="text-3xl font-bold text-[var(--brand-navy)] sm:text-4xl">
-            Four Beliefs That Shape Everything We Do.
-          </h2>
-          <div className="grid-2 mt-8">
+          <div className="section-header-center">
+            <p className="eyebrow">HOW WE THINK</p>
+            <h2 className="text-3xl font-bold text-[var(--brand-navy)] sm:text-4xl">
+              Four Beliefs That Shape Everything We Do.
+            </h2>
+          </div>
+          <div className="grid-2 mt-10">
             {beliefs.map((belief) => (
               <article key={belief.num} className="warm-card">
                 <span className="text-xs font-extrabold tracking-widest text-[var(--brand-teal)]">
@@ -206,7 +212,7 @@ export default function AboutPage() {
 
       <section className="section-pad">
         <div className="page-wrap">
-          <div className="max-w-3xl">
+          <div className="section-header-center">
             <p className="eyebrow">YOUR MENTORS</p>
             <h2 className="text-3xl font-bold text-[var(--brand-navy)] sm:text-4xl">
               Guided by Scholars Who Have Been Exactly Where You Are.
@@ -216,7 +222,7 @@ export default function AboutPage() {
               from world-ranked research universities.
             </p>
           </div>
-          <div className="grid-2 mt-8">
+          <div className="grid-2 mt-10">
             <article className="surface-card">
               <p className="text-xs font-extrabold tracking-widest text-[var(--brand-teal)]">
                 SENIOR DOCTORAL SCHOLAR · CRANFIELD UNIVERSITY
@@ -288,13 +294,15 @@ export default function AboutPage() {
 
       <section className="section-white section-pad">
         <div className="page-wrap">
-          <p className="eyebrow">INCEPTO BY THE NUMBERS</p>
-          <blockquote className="m-0 max-w-3xl font-display text-xl font-semibold leading-relaxed text-[var(--brand-navy)]">
-            &ldquo;Incepto Scholars is a boutique doctoral mentoring practice —
-            small by design, because personal mentorship only works at scale
-            when quality is protected.&rdquo;
-          </blockquote>
-          <div className="grid-3 mt-8">
+          <div className="section-header-center">
+            <p className="eyebrow">INCEPTO BY THE NUMBERS</p>
+            <blockquote className="m-0 font-display text-xl font-semibold leading-relaxed text-[var(--brand-navy)]">
+              &ldquo;Incepto Scholars is a boutique doctoral mentoring practice
+              — small by design, because personal mentorship only works at scale
+              when quality is protected.&rdquo;
+            </blockquote>
+          </div>
+          <div className="grid-3 mt-10 text-center">
             <article className="warm-card">
               <p className="font-display text-4xl font-bold text-[var(--brand-navy)]">
                 7 Phases
@@ -324,8 +332,8 @@ export default function AboutPage() {
       </section>
 
       <section className="section-surface section-pad">
-        <div className="page-wrap">
-          <div className="surface-card max-w-3xl">
+        <div className="page-wrap flex justify-center">
+          <div className="surface-card max-w-3xl text-center">
             <p className="eyebrow">ABOUT INCEPTO SCHOLARS</p>
             <h2 className="text-2xl font-bold text-[var(--brand-navy)] sm:text-3xl">
               A Registered Consulting Practice. Built for the Long Term.
@@ -344,26 +352,28 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="section-navy section-pad">
-        <div className="page-wrap max-w-3xl">
-          <div className="gold-rule" />
-          <h2 className="text-3xl font-bold text-[var(--on-dark)] sm:text-4xl">
-            Ready to Start Your Doctoral Journey?
-          </h2>
-          <p className="mt-3 text-base text-[var(--on-dark-muted)]">
-            Explore our programmes, or book a free discovery call to speak with
-            one of our mentors.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-4">
-            <Link className="button button-gold" href="/how-it-works">
-              Check My PhD Readiness →
-            </Link>
-            <Link
-              className="button button-outline-light"
-              href="/programmes/compare"
-            >
-              Explore Programmes
-            </Link>
+      <section className="section-navy section-pad border-t-2 border-[var(--brand-gold)]">
+        <div className="page-wrap">
+          <div className="section-header-center">
+            <div className="gold-rule" />
+            <h2 className="text-3xl font-bold text-[var(--on-dark)] sm:text-4xl">
+              Ready to Start Your Doctoral Journey?
+            </h2>
+            <p className="mt-3 text-base text-[var(--on-dark-muted)]">
+              Explore our programmes, or book a free discovery call to speak
+              with one of our mentors.
+            </p>
+            <div className="mt-8 flex flex-wrap justify-center gap-4">
+              <Link className="button button-gold" href="/how-it-works">
+                Check My PhD Readiness →
+              </Link>
+              <Link
+                className="button button-outline-light"
+                href="/programmes/compare"
+              >
+                Explore Programmes
+              </Link>
+            </div>
           </div>
         </div>
       </section>
