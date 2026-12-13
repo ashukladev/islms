@@ -8,12 +8,6 @@
 
 ### Planning and foundations
 
-- [ ] Obtain separate approval for each later applicable dependency, schema/migration, auth/security, environment, ops/CI, specification/ADR, and push/PR change before acting.
-- [ ] Adapt the desktop-only marketing and admin designs for tablet and mobile while preserving content and accessibility; validate responsive behavior when the pages are implemented.
-- [ ] Add later slice-specific modules and contracts as needed, preserving the API module write boundaries and obtaining database or migration approval before any schema change.
-- [ ] Select and justify auth, database, storage, or operations dependencies only when needed and obtain approval before modifying manifests or installing them.
-- [ ] Extend integration and end-to-end suites alongside implemented auth, marketing, and admin features. Extend environment validation and `.env.example` only after approval for each new setting.
-
 ### Authentication, authorization, and security
 
 - [ ] Design and obtain approval for Better Auth integration, PostgreSQL/Drizzle schemas and migration SQL, session routing, role assignments, and safe operator-run account provisioning and recovery. Present schema and migration changes before applying them.
@@ -26,6 +20,8 @@
 
 ### Marketing and authenticated pages
 
+- [ ] Adapt the desktop-only marketing and admin designs for tablet and mobile while preserving content and accessibility; validate responsive behavior on the implemented pages.
+- [ ] Add later marketing and admin feature modules and contracts as needed, preserving API module write boundaries and obtaining database or migration approval before any schema change.
 - [ ] Build the static Homepage from the design, including responsive layout and accessible navigation.
 - [ ] Build the static About Us page from the design.
 - [ ] Build the static Programme — IS Climb page from the design.
@@ -37,6 +33,7 @@
 
 ### Verification and production
 
+- [ ] Extend integration and end-to-end suites alongside implemented auth, marketing, and admin features. Extend environment validation and `.env.example` only after approval for each new setting.
 - [ ] Add focused unit tests, PostgreSQL 18 Testcontainers/Supertest integration tests, MSW frontend tests, and Playwright critical-flow tests. Cover login/logout, session revocation, role isolation, admin TOTP setup and denial before verification, bot/rate-limit enforcement, audit events, and marketing rendering.
 - [ ] At each micro-commit, pass typecheck, Biome lint/format, and affected Vitest tests. Before requesting push or a draft PR, pass the full monorepo build, Vitest, Supertest/Testcontainers, MSW, and Playwright gates.
 - [ ] With explicit ops approval, configure non-root multi-stage containers, PostgreSQL 18, same-site reverse proxy with TLS and edge rate limits, health checks, and CI/CD for the VPS. Obtain domains, production accounts, and service configuration securely; never commit secrets.
@@ -45,6 +42,10 @@
 
 # COMPLETED TASKS
 
+- [x] Establish separate approval gates for later dependencies, schemas/migrations, auth/security, environment, ops/CI, specifications/ADRs, and push/PR actions.
+- [x] Establish the no-unapproved-install guard for dependencies and browser/system tooling.
+- [x] Establish the shared module and Zod contract pattern with a tested API health module.
+- [x] Add responsive viewport metadata, mobile-safe base CSS, and mobile/desktop overflow smoke coverage.
 - [x] Add an API `GET /health` response and Supertest/unit coverage.
 - [x] Add non-root multi-stage Dockerfiles for the Next.js web app and NestJS API.
 - [x] Add root `compose.yaml` with `incepto-web`, `incepto-api`, and `incepto-db`, named volumes, ports, and health checks.

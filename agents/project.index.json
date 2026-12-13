@@ -9,7 +9,7 @@
       "path": "apps/api",
       "framework": "NestJS",
       "modules": ["AppModule", "HealthModule"],
-      "routes": []
+      "routes": ["/health"]
     }
   },
   "packages": {
@@ -18,7 +18,7 @@
     "ui": "packages/ui"
   },
   "tables": [],
-  "contracts": [],
+  "contracts": ["HealthResponse"],
   "adrs": ["ADR-001", "ADR-002", "ADR-003", "ADR-004", "ADR-005"],
   "testing": {
     "unit": "vitest.config.mjs",
