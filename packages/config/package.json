@@ -2,8 +2,20 @@
   "name": "@incepto/config",
   "version": "0.0.0",
   "private": true,
+  "type": "module",
   "exports": {
     "./tsconfig.json": "./tsconfig.json",
-    "./biome-base.json": "./biome-base.json"
+    "./biome-base.json": "./biome-base.json",
+    "./env": {
+      "types": "./dist/env.d.ts",
+      "default": "./dist/env.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.check.json --noEmit"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
   }
 }

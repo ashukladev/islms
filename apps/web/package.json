@@ -3,12 +3,13 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "node --import ./validate-env.mjs ./node_modules/next/dist/bin/next dev",
     "build": "next build",
-    "start": "next start",
+    "start": "node --import ./validate-env.mjs ./node_modules/next/dist/bin/next start",
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
+    "@incepto/config": "workspace:*",
     "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"

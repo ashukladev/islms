@@ -19,6 +19,7 @@
       "name": "@incepto/api",
       "version": "0.0.0",
       "dependencies": {
+        "@incepto/config": "workspace:*",
         "@nestjs/common": "12.6.3",
         "@nestjs/core": "12.6.3",
         "@nestjs/platform-express": "12.6.3",
@@ -30,6 +31,7 @@
       "name": "@incepto/web",
       "version": "0.0.0",
       "dependencies": {
+        "@incepto/config": "workspace:*",
         "next": "16.5.1",
         "react": "19.3.1",
         "react-dom": "19.3.1",
@@ -45,6 +47,9 @@
     "packages/config": {
       "name": "@incepto/config",
       "version": "0.0.0",
+      "dependencies": {
+        "zod": "4.6.7",
+      },
     },
     "packages/contracts": {
       "name": "@incepto/contracts",
