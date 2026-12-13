@@ -8,10 +8,13 @@
 
 ### Planning and foundations
 
-- [ ] Obtain approval for a Phase 1 implementation plan and for each applicable dependency, schema/migration, auth/security, environment, ops/CI, specification/ADR, and push/PR change before acting. Record architectural decisions in the canonical specs or an ADR with explicit approval.
+- [x] Obtain approval for the Phase 1 implementation plan and separate approval for the foundation dependencies and shared environment validation before implementation.
+- [ ] Obtain separate approval for each later applicable dependency, schema/migration, auth/security, environment, ops/CI, specification/ADR, and push/PR change before acting.
 - [ ] Adapt the desktop-only marketing and admin designs for tablet and mobile while preserving content and accessibility; validate responsive behavior when the pages are implemented.
-- [ ] Add further slice-specific packages, modules, and contracts as needed, updating `agents/project.index.json` and preserving the API module write boundaries. Obtain the applicable approvals before database schema or migration changes.
-- [ ] Select and justify remaining dependencies only when needed, including license and runtime/bundle impact; obtain approval before modifying manifests or installing them.
+- [x] Scaffold shared config, contracts, UI, Next.js, NestJS, and the project index while preserving the dependency boundaries.
+- [ ] Add later slice-specific modules and contracts as needed, preserving the API module write boundaries and obtaining database or migration approval before any schema change.
+- [x] Select and obtain approval for the foundation dependencies, including license, engine, bundle, and runtime impact.
+- [ ] Select and justify later dependencies only when needed and obtain approval before modifying manifests or installing them.
 - [ ] Add integration and end-to-end test commands and suites alongside their corresponding features, with dependency approval. Extend environment validation and `.env.example` only after approval for each new setting.
 
 ### Authentication, authorization, and security
