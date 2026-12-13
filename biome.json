@@ -2,7 +2,15 @@
   "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
   "extends": ["./packages/config/biome-base.json"],
   "files": {
-    "includes": ["**", "!**/*.md", "!**/.next", "!**/dist", "!**/.turbo"]
+    "includes": [
+      "**",
+      "!**/*.md",
+      "!**/.next",
+      "!**/dist",
+      "!**/.turbo",
+      "!**/test-results",
+      "!**/playwright-report"
+    ]
   },
   "overrides": [
     {
