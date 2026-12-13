@@ -1,0 +1,22 @@
+{
+  "apps": {
+    "web": {
+      "path": "apps/web",
+      "framework": "Next.js",
+      "routes": ["/"]
+    },
+    "api": {
+      "path": "apps/api",
+      "framework": "NestJS",
+      "modules": ["AppModule"],
+      "routes": []
+    }
+  },
+  "packages": {
+    "config": "packages/config",
+    "contracts": "packages/contracts"
+  },
+  "tables": [],
+  "contracts": [],
+  "adrs": ["ADR-001", "ADR-002", "ADR-003", "ADR-004", "ADR-005"]
+}

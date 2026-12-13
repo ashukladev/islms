@@ -67,7 +67,18 @@ incepto_scholars/
 └── README.md               # Project overview, tech stack, and architecture
 ```
 
-> *Note: The repository is currently in its foundational specification & setup phase; `apps/`, `packages/`, and the extended `agents/` sub-directories will be scaffolded on dedicated branches following the guardrails in [`agents/specs.md`](./agents/specs.md).*
+> The workspace is in early scaffolding: the web homepage is a placeholder and the API has no business routes or authentication yet. Do not deploy the scaffold as the finished product. Remaining packages and extended agent directories will be added when needed.
+
+### Local development
+
+Use Bun 1.4.2 and Node.js 22.12 or newer (Node 24 recommended):
+
+```sh
+bun install
+bun run dev
+```
+
+The web development server uses port 3000 and the API uses port 3001. Run `bun run lint`, `bun run typecheck`, `bun run test`, and `bun run build` for the currently available checks. Integration and end-to-end suites will be added with their corresponding features. Environment validation and production configuration are not implemented yet.
 
 ---
 

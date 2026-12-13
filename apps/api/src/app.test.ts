@@ -1,0 +1,19 @@
+import "reflect-metadata";
+import { NestFactory } from "@nestjs/core";
+import { afterEach, describe, expect, it } from "vitest";
+import { AppModule } from "./app.module.js";
+
+describe("API scaffold", () => {
+  let app: Awaited<ReturnType<typeof NestFactory.create>> | undefined;
+
+  afterEach(async () => {
+    await app?.close();
+  });
+
+  it("does not expose unfinished admin routes", async () => {
+    app = await NestFactory.create(AppModule, { logger: false });
+    await app.listen(0, "127.0.0.1");
+    const response = await fetch(`${await app.getUrl()}/admin`);
+    expect(response.status).toBe(404);
+  });
+});
