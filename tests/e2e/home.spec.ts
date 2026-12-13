@@ -43,9 +43,7 @@ test("has no horizontal overflow at mobile and desktop widths", async ({
 test("renders all 6 marketing routes and Screen A1 login", async ({ page }) => {
   await page.goto("/");
   const header = page.getByRole("banner");
-  await expect(
-    header.getByRole("link", { name: "Student Login" }),
-  ).toBeVisible();
+  await expect(header.getByRole("link", { name: "Login" })).toBeVisible();
   await expect(header.getByRole("link", { name: "Apply Now →" })).toBeVisible();
 
   const routeHeadings: Array<[string, string | RegExp]> = [
