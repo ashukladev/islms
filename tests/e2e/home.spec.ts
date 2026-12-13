@@ -9,15 +9,24 @@ test("renders Pen homepage and design tokens", async ({ page }) => {
   const styles = await page.evaluate(() => {
     const body = getComputedStyle(document.body);
     const h1 = document.querySelector("h1");
+    const approachCard = document.querySelector(".card-top-gold");
     return {
       backgroundColor: body.backgroundColor,
       bodyFont: body.fontFamily,
       headingFont: h1 ? getComputedStyle(h1).fontFamily : "",
+      cardTopWidth: approachCard
+        ? getComputedStyle(approachCard).borderTopWidth
+        : "",
+      cardTopColor: approachCard
+        ? getComputedStyle(approachCard).borderTopColor
+        : "",
     };
   });
   expect(styles.backgroundColor).toBe("rgb(250, 250, 248)");
   expect(styles.bodyFont.toLowerCase()).toContain("inter");
   expect(styles.headingFont.toLowerCase()).toContain("playfair");
+  expect(styles.cardTopWidth).toBe("4px");
+  expect(styles.cardTopColor).toBe("rgb(201, 168, 76)");
 });
 
 test("has no horizontal overflow at mobile and desktop widths", async ({

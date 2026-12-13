@@ -340,14 +340,6 @@ canvas {
   margin: 24px auto 0;
 }
 
-.card-top-gold {
-  border-top: 4px solid var(--brand-gold);
-}
-
-.card-top-navy {
-  border-top: 4px solid var(--brand-navy);
-}
-
 /* Marketing layout utilities */
 .grid-2 {
   display: grid;
@@ -393,6 +385,33 @@ canvas {
   background: var(--navy-deep);
   padding: 26px;
   color: var(--on-dark);
+}
+
+.card-top-gold {
+  border: 1px solid var(--brand-gold);
+  border-top-width: 4px;
+  border-radius: 8px;
+}
+
+.card-top-navy {
+  border: 1px solid var(--brand-navy);
+  border-top-width: 4px;
+  border-radius: 8px;
+}
+
+.approach-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--brand-gold);
+  border-radius: 999px;
+  background: var(--gold-soft);
+  color: var(--brand-navy);
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 18px;
 }
 
 /* Comparison table */

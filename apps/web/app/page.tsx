@@ -12,14 +12,17 @@ const trustBadges = [
 
 const approachCards = [
   {
+    icon: "◈",
     title: "Structured, Not Generic",
     body: "Our 7-phase PhD Journey Framework gives you a GPS-style roadmap — from choosing your research topic to submitting your application. No confusion. No guesswork.",
   },
   {
+    icon: "✦",
     title: "Mentor-Led, Not Automated",
     body: "Every session is live, 1-on-1, and led by a mentor with a real doctoral degree from a world-ranked university. Your progress is personal — not algorithmically managed.",
   },
   {
+    icon: "◷",
     title: "Built for the Long Game",
     body: "Whether you're starting from zero or already mid-application, we meet you where you are. Our programmes run from 4 months to 2 years — designed around your life, not a fixed cohort calendar.",
   },
@@ -176,6 +179,9 @@ export default function Home() {
           <div className="grid-3 mt-12">
             {approachCards.map((card) => (
               <article key={card.title} className="warm-card card-top-gold">
+                <span className="approach-icon" aria-hidden="true">
+                  {card.icon}
+                </span>
                 <h3 className="text-xl font-bold text-[var(--brand-navy)]">
                   {card.title}
                 </h3>
