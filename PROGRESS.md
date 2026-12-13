@@ -8,9 +8,8 @@
 
 ### Planning and foundations
 
-- [ ] After a human integrates this documentation into `develop` as appropriate, create a new typed phase branch from `develop` (for example, `feat/phase-1-vertical-slice`). Keep each subtask in separate green Conventional micro-commits.
 - [ ] Obtain approval for a Phase 1 implementation plan and for each applicable dependency, schema/migration, auth/security, environment, ops/CI, specification/ADR, and push/PR change before acting. Record architectural decisions in the canonical specs or an ADR with explicit approval.
-- [ ] Review the six marketing designs and admin login/dashboard in `incepto.pen`, including responsive behavior and assets. Resolve access to the currently untracked design and assets for the phase branch without silently adding them to the documentation branch.
+- [ ] Review the six marketing designs and admin login/dashboard in `incepto.pen`, including responsive behavior and assets. The design and logo are tracked; define and validate responsive behavior not covered by the desktop frames.
 - [ ] Scaffold the Bun/Turborepo workspace, Next.js web app, NestJS API, and shared packages needed by the slice. Enforce the package dependency boundaries and update `agents/project.index.json` as structures are added.
 - [ ] Select and justify only the dependencies needed for the slice and required quality gates, including license and runtime/bundle impact; obtain approval before modifying manifests or installing them.
 - [ ] Set up TypeScript, shared Zod contracts and environment validation, Biome, Lefthook/commitlint, and the required test commands. Document required configuration in `.env.example` without committing secrets; obtain environment and dependency approvals first.
@@ -49,3 +48,4 @@
 - [x] Document the project overview, target stack, architecture, and planned workspace in `README.md`.
 - [x] Establish the root agent guardrails and canonical specifications, including security, testing, deployment, and architecture decisions.
 - [x] Update the canonical specifications to require a new phase-named branch per phase and separate micro-commits for its subtasks.
+- [x] Create `feat/phase-1-vertical-slice` from the updated `develop` branch.
