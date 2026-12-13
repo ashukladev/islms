@@ -7,6 +7,7 @@ const apiUrl = (process.env.API_PROXY_URL ?? "http://127.0.0.1:3001").replace(
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  allowedDevOrigins: ["127.0.0.1", "localhost"],
   async rewrites() {
     return [
       {

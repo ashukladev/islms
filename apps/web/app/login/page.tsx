@@ -25,8 +25,7 @@ export default async function LoginPage() {
       <main className="auth-main">
         <section className="auth-card" aria-labelledby="login-heading">
           <p className="eyebrow">Incepto Scholars</p>
-          <h1 id="login-heading">Welcome back</h1>
-          <p className="auth-intro">Sign in to continue to your workspace.</p>
+          <h1 id="login-heading">Portal Login</h1>
           <LoginForm />
         </section>
       </main>

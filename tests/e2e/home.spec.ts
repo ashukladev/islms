@@ -26,6 +26,11 @@ test("has no horizontal overflow at mobile and desktop widths", async ({
 });
 
 test("renders marketing routes and login", async ({ page }) => {
+  await page.goto("/");
+  const header = page.getByRole("banner");
+  await expect(header.getByRole("link", { name: "Login" })).toBeVisible();
+  await expect(header.getByRole("link", { name: "Apply Now →" })).toBeVisible();
+
   for (const route of [
     "/",
     "/about",
@@ -41,9 +46,19 @@ test("renders marketing routes and login", async ({ page }) => {
 
   await page.goto("/login");
   await expect(
-    page.getByRole("heading", { name: "Welcome back" }),
+    page.getByRole("heading", { name: "Portal Login" }),
   ).toBeVisible();
-  await expect(page.getByText("student@incepto.local")).toBeVisible();
-  await expect(page.getByText("mentor@incepto.local")).toBeVisible();
-  await expect(page.getByText("admin@incepto.local")).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Student" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await expect(page.getByRole("tab", { name: "Mentor" })).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Admin" })).toBeVisible();
+  await expect(page.getByLabel("Email")).toHaveValue("student@incepto.local");
+
+  await page.getByRole("tab", { name: "Admin" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Admin Login" }),
+  ).toBeVisible();
+  await expect(page.getByLabel("Email")).toHaveValue("admin@incepto.local");
 });

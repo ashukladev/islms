@@ -2,11 +2,33 @@
 
 import { type FormEvent, useState } from "react";
 
+type LoginRole = "student" | "mentor" | "admin";
+
+const loginRoles: Array<{
+  value: LoginRole;
+  label: string;
+  email: string;
+}> = [
+  { value: "student", label: "Student", email: "student@incepto.local" },
+  { value: "mentor", label: "Mentor", email: "mentor@incepto.local" },
+  { value: "admin", label: "Admin", email: "admin@incepto.local" },
+];
+
 export function LoginForm() {
-  const [email, setEmail] = useState("");
+  const [role, setRole] = useState<LoginRole>("student");
+  const [email, setEmail] = useState("student@incepto.local");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
+  const activeRoleLabel =
+    role === "admin" ? "Admin" : role === "mentor" ? "Mentor" : "Student";
+
+  function selectRole(loginRole: (typeof loginRoles)[number]) {
+    setRole(loginRole.value);
+    setEmail(loginRole.email);
+    setError("");
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -78,46 +100,63 @@ export function LoginForm() {
   }
 
   return (
-    <form className="auth-form" onSubmit={submit}>
-      <label>
-        Email
-        <input
-          type="email"
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-          autoComplete="email"
-          required
-        />
-      </label>
-      <label>
-        Password
-        <input
-          type="password"
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-          autoComplete="current-password"
-          required
-        />
-      </label>
-      {error ? (
-        <p className="form-error" role="alert">
-          {error}
-        </p>
-      ) : null}
-      <button
-        className="button button-primary"
-        type="submit"
-        disabled={loading}
-      >
-        {loading ? "Signing in..." : "Sign in"}
-      </button>
-      <div className="demo-credentials">
-        <strong>Local demo</strong>
-        <span>student@incepto.local</span>
-        <span>mentor@incepto.local</span>
-        <span>admin@incepto.local</span>
-        <span>Password: InceptoDemo123!</span>
+    <>
+      <div className="login-role-tabs" role="tablist" aria-label="Login role">
+        {loginRoles.map((loginRole) => (
+          <button
+            key={loginRole.value}
+            className={role === loginRole.value ? "active" : ""}
+            type="button"
+            role="tab"
+            aria-selected={role === loginRole.value}
+            onClick={() => selectRole(loginRole)}
+          >
+            {loginRole.label}
+          </button>
+        ))}
       </div>
-    </form>
+      <h2 className="login-role-title">{activeRoleLabel} Login</h2>
+      <form className="auth-form" onSubmit={submit}>
+        <label>
+          Email
+          <input
+            type="email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            autoComplete="email"
+            required
+          />
+        </label>
+        <label>
+          Password
+          <input
+            type="password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            autoComplete="current-password"
+            required
+          />
+        </label>
+        {error ? (
+          <p className="form-error" role="alert">
+            {error}
+          </p>
+        ) : null}
+        <button
+          className="button button-primary"
+          type="submit"
+          disabled={loading}
+        >
+          {loading ? "Signing in..." : "Sign in"}
+        </button>
+        <div className="demo-credentials">
+          <strong>Local demo</strong>
+          <span>Student: student@incepto.local</span>
+          <span>Mentor: mentor@incepto.local</span>
+          <span>Admin: admin@incepto.local</span>
+          <span>Password: InceptoDemo123!</span>
+        </div>
+      </form>
+    </>
   );
 }

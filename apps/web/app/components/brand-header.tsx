@@ -33,7 +33,10 @@ export function BrandHeader() {
             </Link>
           ))}
           <Link className="nav-login" href="/login">
-            Log in
+            Login
+          </Link>
+          <Link className="nav-apply" href="/programmes/is-climb">
+            Apply Now →
           </Link>
         </nav>
         <details className="mobile-nav">
@@ -44,7 +47,8 @@ export function BrandHeader() {
                 {item.label}
               </Link>
             ))}
-            <Link href="/login">Log in</Link>
+            <Link href="/login">Login</Link>
+            <Link href="/programmes/is-climb">Apply Now →</Link>
           </nav>
         </details>
       </div>

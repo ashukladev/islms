@@ -121,6 +121,14 @@ textarea {
   color: var(--green);
 }
 
+.desktop-nav .nav-apply {
+  border: 1px solid #c9a84c;
+  border-radius: 4px;
+  background: #c9a84c;
+  padding: 10px 18px;
+  color: #1b2a4a;
+}
+
 .mobile-nav {
   display: none;
   position: relative;
@@ -489,6 +497,46 @@ textarea {
 
 .auth-card h1 {
   font-size: clamp(2.2rem, 7vw, 3.6rem);
+}
+
+.login-role-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  border-bottom: 1px solid var(--line);
+  margin-top: 22px;
+}
+
+.login-role-tabs button {
+  position: relative;
+  border: 0;
+  border-radius: 8px 8px 0 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 12px 8px;
+  font-weight: 900;
+}
+
+.login-role-tabs button.active {
+  color: var(--ink);
+}
+
+.login-role-tabs button.active::after {
+  position: absolute;
+  right: 8px;
+  bottom: -1px;
+  left: 8px;
+  height: 3px;
+  border-radius: 999px;
+  background: #c9a84c;
+  content: "";
+}
+
+.login-role-title {
+  margin: 22px 0 0;
+  color: #1b2a4a;
+  font-size: 1.35rem;
 }
 
 .auth-intro {
