@@ -23,6 +23,11 @@ export const metadata: Metadata = {
     template: "%s | Incepto Scholars",
   },
   description: "Incepto Scholars learning and leadership programmes.",
+  icons: {
+    icon: "/incepto_icon.png",
+    shortcut: "/incepto_icon.png",
+    apple: "/incepto_icon.png",
+  },
 };
 
 export const viewport: Viewport = {
