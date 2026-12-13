@@ -8,7 +8,8 @@
     "build": "tsc -p tsconfig.build.json",
     "start": "node dist/main.js",
     "typecheck": "tsc --noEmit",
-    "operator:account": "bun src/scripts/operator-account.ts"
+    "operator:account": "bun src/scripts/operator-account.ts",
+    "seed:local": "bun src/scripts/seed-local-accounts.ts"
   },
   "dependencies": {
     "@better-auth/drizzle-adapter": "1.7.30",

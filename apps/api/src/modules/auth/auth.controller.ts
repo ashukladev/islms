@@ -81,11 +81,13 @@ export class AuthController {
     }
 
     try {
+      const signInBody = {
+        email: parsed.data.email,
+        password: parsed.data.password,
+        turnstileToken: parsed.data.turnstileToken,
+      };
       const result = await this.auth.api.signInEmail({
-        body: {
-          email: parsed.data.email,
-          password: parsed.data.password,
-        },
+        body: signInBody,
         headers: nodeHeaders(request),
         returnHeaders: true,
       });

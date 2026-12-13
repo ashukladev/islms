@@ -17,6 +17,7 @@
     "test": "vitest run --config vitest.config.mjs",
     "test:integration": "vitest run --config vitest.integration.config.mjs",
     "test:e2e": "playwright test",
+    "seed:local": "bun --env-file=.env --cwd apps/api run seed:local",
     "prepare": "lefthook install"
   },
   "devDependencies": {

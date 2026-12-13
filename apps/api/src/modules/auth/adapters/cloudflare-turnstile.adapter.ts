@@ -4,11 +4,19 @@ export class CloudflareTurnstileAdapter implements TurnstilePort {
   constructor(
     private readonly secretKey: string,
     private readonly siteVerifyUrl = "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+    private readonly localBypass = false,
   ) {}
 
   async verify(token: string, remoteIp?: string): Promise<boolean> {
     if (!token) {
       return false;
+    }
+    if (
+      this.localBypass &&
+      process.env.NODE_ENV !== "production" &&
+      token === "local-development-bypass"
+    ) {
+      return true;
     }
 
     const body = new URLSearchParams({

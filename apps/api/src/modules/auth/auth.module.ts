@@ -68,10 +68,14 @@ import { accountKey, forwardedIp } from "./rate-limit.js";
     },
     {
       provide: TURNSTILE_PORT,
-      useFactory: () =>
-        new CloudflareTurnstileAdapter(
-          parseApiEnv(process.env).TURNSTILE_SECRET_KEY,
-        ),
+      useFactory: () => {
+        const env = parseApiEnv(process.env);
+        return new CloudflareTurnstileAdapter(
+          env.TURNSTILE_SECRET_KEY,
+          "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+          env.LOCAL_TURNSTILE_BYPASS === "1",
+        );
+      },
     },
     AuditRepository,
     AuditService,

@@ -20,7 +20,7 @@ describe("environment validation", () => {
   });
 
   it("requires an absolute HTTP(S) site URL", () => {
-    const webEnv = { TURNSTILE_SITE_KEY: "test-turnstile-site" };
+    const webEnv = {};
     expect(
       parseWebEnv({
         ...webEnv,
@@ -43,5 +43,15 @@ describe("environment validation", () => {
     expect(() =>
       parseApiEnv({ ...apiEnv, TURNSTILE_SECRET_KEY: "" }),
     ).toThrow();
+  });
+
+  it("defaults local Turnstile bypass off and validates API proxy URL", () => {
+    expect(parseApiEnv(apiEnv).LOCAL_TURNSTILE_BYPASS).toBe("0");
+    expect(
+      parseWebEnv({
+        SITE_URL: "http://localhost:3000",
+        API_PROXY_URL: "http://127.0.0.1:3001",
+      }).API_PROXY_URL,
+    ).toBe("http://127.0.0.1:3001");
   });
 });

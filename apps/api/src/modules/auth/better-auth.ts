@@ -18,6 +18,7 @@ export interface BetterAuthEnvironment {
   BETTER_AUTH_SECRET: string;
   BETTER_AUTH_URL: string;
   SITE_URL: string;
+  LOCAL_TURNSTILE_BYPASS: "0" | "1";
   AUTH_SESSION_EXPIRES_SECONDS: number;
   AUTH_COOKIE_CACHE_MAX_AGE_SECONDS: number;
 }

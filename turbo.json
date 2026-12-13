@@ -1,5 +1,6 @@
 {
   "$schema": "https://turborepo.dev/schema.json",
+  "globalEnv": ["PLAYWRIGHT_BASE_URL"],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],

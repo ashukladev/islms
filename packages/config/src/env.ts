@@ -12,6 +12,7 @@ const apiEnvSchema = z.object({
   BETTER_AUTH_URL: z.url({ protocol: /^https?$/ }),
   TURNSTILE_SECRET_KEY: z.string().min(1),
   TURNSTILE_SITE_KEY: z.string().min(1),
+  LOCAL_TURNSTILE_BYPASS: z.enum(["0", "1"]).default("0"),
   OPERATOR_MODE: z.enum(["0", "1"]).default("0"),
   AUTH_SESSION_EXPIRES_SECONDS: z
     .string()
@@ -59,7 +60,9 @@ const apiEnvSchema = z.object({
 
 const webEnvSchema = z.object({
   SITE_URL: z.url({ protocol: /^https?$/ }),
-  TURNSTILE_SITE_KEY: z.string().min(1),
+  API_PROXY_URL: z
+    .url({ protocol: /^https?$/ })
+    .default("http://127.0.0.1:3001"),
 });
 
 export function parseApiEnv(env: Record<string, string | undefined>) {
