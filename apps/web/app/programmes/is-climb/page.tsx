@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MarketingShell } from "../../components/marketing-shell";
+import { PenIcon } from "../../components/pen-icon";
 
 export const metadata: Metadata = { title: "IS Climb" };
 
@@ -88,22 +89,22 @@ export default function IsClimbPage() {
   return (
     <MarketingShell>
       {/* Hero */}
-      <section className="section-navy py-16 sm:py-20">
+      <section className="section-navy py-16 sm:py-24">
         <div className="page-wrap">
           <div className="flex flex-wrap items-center gap-3">
-            <span className="rounded-full bg-[var(--brand-gold)] px-3.5 py-1 text-xs font-extrabold tracking-wider text-[var(--brand-navy)]">
+            <span className="rounded-full bg-[var(--brand-gold)] px-4 py-1.5 text-[11px] font-bold tracking-wider text-[var(--brand-navy)]">
               ★ MOST POPULAR · RECOMMENDED
             </span>
-            <span className="rounded-full border border-[var(--on-dark-muted)]/40 px-3.5 py-1 text-xs font-bold tracking-wider text-[var(--on-dark)]">
+            <span className="rounded-full border border-[var(--on-dark)] px-4 py-1.5 text-[11px] font-semibold tracking-wider text-[var(--on-dark)]">
               PhD PROGRAMME
             </span>
           </div>
 
-          <div className="mt-6 max-w-3xl">
+          <div className="mt-7 max-w-3xl">
             <h1 className="text-4xl font-bold text-[var(--on-dark)] sm:text-6xl">
               IS Climb
             </h1>
-            <p className="mt-3 font-display text-2xl font-semibold text-[var(--brand-gold)]">
+            <p className="mt-4 font-display text-2xl font-semibold text-[var(--brand-gold)]">
               Go further. Arrive ready — not just admitted.
             </p>
             <p className="mt-4 text-base leading-relaxed text-[var(--on-dark-muted)]">
@@ -116,34 +117,34 @@ export default function IsClimbPage() {
             </p>
           </div>
 
-          <div className="grid-3 mt-10 rounded-xl border border-[var(--on-dark-muted)]/20 bg-[var(--navy-deep)] p-6">
-            <div>
-              <p className="text-xs font-extrabold tracking-widest text-[var(--brand-gold)]">
+          <div className="mt-9 grid max-w-4xl gap-6 rounded-xl border border-[var(--on-dark-muted)]/20 bg-[var(--navy-deep)] px-8 py-7 sm:grid-cols-3 sm:divide-x sm:divide-[var(--on-dark-muted)]/20">
+            <div className="text-center">
+              <p className="m-0 text-[11px] font-bold tracking-widest text-[var(--on-dark-muted)]">
                 SESSIONS
               </p>
-              <p className="mt-1 font-display text-2xl font-bold text-[var(--on-dark)]">
+              <p className="mt-1 font-display text-3xl font-bold text-[var(--on-dark)]">
                 18 sessions
               </p>
               <p className="mt-1 text-xs text-[var(--on-dark-muted)]">
                 1-on-1, 60 min each
               </p>
             </div>
-            <div>
-              <p className="text-xs font-extrabold tracking-widest text-[var(--brand-gold)]">
+            <div className="text-center sm:pl-6">
+              <p className="m-0 text-[11px] font-bold tracking-widest text-[var(--on-dark-muted)]">
                 DURATION
               </p>
-              <p className="mt-1 font-display text-2xl font-bold text-[var(--on-dark)]">
+              <p className="mt-1 font-display text-3xl font-bold text-[var(--on-dark)]">
                 5–7 months
               </p>
               <p className="mt-1 text-xs text-[var(--on-dark-muted)]">
                 Milestone-paced
               </p>
             </div>
-            <div>
-              <p className="text-xs font-extrabold tracking-widest text-[var(--brand-gold)]">
+            <div className="text-center sm:pl-6">
+              <p className="m-0 text-[11px] font-bold tracking-widest text-[var(--brand-gold)]">
                 INVESTMENT
               </p>
-              <p className="mt-1 font-display text-2xl font-bold text-[var(--on-dark)]">
+              <p className="mt-1 font-display text-3xl font-bold text-[var(--on-dark)]">
                 ₹1,10,000
               </p>
               <p className="mt-1 text-xs text-[var(--on-dark-muted)]">
@@ -180,29 +181,27 @@ export default function IsClimbPage() {
               went it alone.
             </p>
           </div>
-          <div className="grid-2 mt-10">
+          <ul className="mx-auto mt-10 grid max-w-4xl list-none gap-4 pl-0">
             {deliverables.map((item) => (
-              <div
+              <li
                 key={item}
-                className="surface-card flex items-start gap-3 py-4"
+                className="flex items-start gap-4 text-[15px] leading-relaxed text-[var(--ink-primary)]"
               >
                 <span
                   aria-hidden="true"
-                  className="font-bold text-[var(--brand-gold)]"
+                  className="mt-0.5 font-bold text-[var(--brand-gold)]"
                 >
                   ✦
                 </span>
-                <p className="m-0 text-sm font-medium leading-relaxed text-[var(--ink-primary)]">
-                  {item}
-                </p>
-              </div>
+                <span>{item}</span>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       </section>
 
       {/* Find Your Fit */}
-      <section className="section-pad">
+      <section className="section-surface pb-20">
         <div className="page-wrap">
           <div className="section-header-center">
             <p className="eyebrow">IS THIS FOR YOU?</p>
@@ -210,15 +209,15 @@ export default function IsClimbPage() {
               Find Your Fit
             </h2>
           </div>
-          <div className="grid-2 mt-10">
-            <article className="surface-card border-2 border-[var(--brand-teal)]">
-              <h3 className="text-xl font-bold text-[var(--brand-navy)]">
+          <div className="mx-auto mt-10 grid max-w-5xl gap-7 md:grid-cols-2">
+            <article className="rounded-lg border-2 border-[var(--brand-teal)] bg-[var(--card-white)] p-8">
+              <h3 className="text-xl font-bold text-[var(--brand-teal)]">
                 This programme is right for you if:
               </h3>
-              <ul className="mt-4 grid list-none gap-3 pl-0 text-sm text-[var(--ink-secondary)]">
+              <ul className="mt-6 grid list-none gap-3.5 pl-0 text-[15px] leading-relaxed text-[var(--ink-primary)]">
                 {rightFit.map((item) => (
-                  <li key={item} className="flex gap-2.5">
-                    <span className="font-extrabold text-[var(--brand-teal)]">
+                  <li key={item} className="flex gap-3">
+                    <span className="font-bold text-[var(--brand-teal)]">
                       ✓
                     </span>
                     <span>{item}</span>
@@ -226,53 +225,65 @@ export default function IsClimbPage() {
                 ))}
               </ul>
             </article>
-            <article className="warm-card">
-              <h3 className="text-xl font-bold text-[var(--brand-navy)]">
+            <article className="rounded-lg border border-[var(--border-subtle)] bg-[var(--brand-background)] p-8">
+              <h3 className="text-xl font-bold text-[var(--ink-muted)]">
                 This is not the right fit if:
               </h3>
-              <ul className="mt-4 grid list-none gap-3 pl-0 text-sm text-[var(--ink-secondary)]">
+              <ul className="mt-6 grid list-none gap-3.5 pl-0 text-sm leading-relaxed text-[var(--ink-muted)]">
                 {notRightFit.map((item) => (
-                  <li key={item} className="flex gap-2.5">
-                    <span className="font-extrabold text-[var(--dba-comp)]">
-                      ✕
-                    </span>
+                  <li key={item} className="flex gap-3">
+                    <span className="font-semibold">✕</span>
                     <span>{item}</span>
                   </li>
                 ))}
               </ul>
             </article>
           </div>
+        </div>
+      </section>
 
-          {/* Parent & Sponsor + Academic Integrity */}
-          <div className="mt-8 grid gap-5">
-            <div className="rounded-xl border border-[var(--brand-gold)] bg-[var(--gold-soft)] p-6">
-              <p className="text-sm font-bold text-[var(--brand-navy)]">
-                ℹ For parents and sponsors:
-              </p>
-              <p className="mt-2 text-sm leading-relaxed text-[var(--ink-primary)]">
+      {/* Trust Block */}
+      <section className="bg-[var(--brand-background)] py-14">
+        <div className="page-wrap mx-auto grid max-w-5xl gap-6">
+          <div className="flex items-start gap-4 rounded-lg border border-[var(--brand-gold)] border-l-[5px] bg-[var(--gold-soft)] px-8 py-7">
+            <span
+              aria-hidden="true"
+              className="text-xl font-bold text-[var(--brand-gold)]"
+            >
+              ℹ
+            </span>
+            <div>
+              <h3 className="m-0 text-lg font-bold text-[var(--brand-navy)]">
+                For parents and sponsors:
+              </h3>
+              <p className="mt-2 mb-0 text-[15px] leading-relaxed text-[var(--ink-secondary)]">
                 The ₹35,000 difference between Rise and Climb buys 5 additional
                 methodology sessions. For a self-funded student, one lost year
                 at a UK or Australian university costs ₹25–40 lakhs in fees and
                 living costs. Climb is insurance against that loss.
               </p>
             </div>
-            <div className="surface-card border-l-4 border-l-[var(--brand-navy)]">
-              <h3 className="text-lg font-bold text-[var(--brand-navy)]">
+          </div>
+
+          <div className="rounded-lg border border-[var(--dba-comp)] bg-[color-mix(in_srgb,var(--dba-comp)_6%,var(--brand-background))] px-8 py-7">
+            <div className="flex items-center gap-3 text-[var(--dba-comp)]">
+              <PenIcon name="verified_user" className="h-5 w-5" />
+              <h3 className="m-0 text-xl font-bold">
                 Academic Integrity — What We Do Not Do
               </h3>
-              <ul className="mt-3 grid gap-2 pl-5 text-sm leading-relaxed text-[var(--ink-secondary)]">
-                {integrityRedLines.map((line) => (
-                  <li key={line}>{line}</li>
-                ))}
-              </ul>
             </div>
+            <ul className="mt-4 grid gap-2.5 pl-5 text-sm leading-relaxed text-[var(--ink-primary)]">
+              {integrityRedLines.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>
 
       {/* Investment */}
       <section className="section-surface section-pad">
-        <div className="page-wrap max-w-3xl">
+        <div className="page-wrap">
           <div className="section-header-center">
             <p className="eyebrow">TRANSPARENT TUITION</p>
             <h2 className="text-3xl font-bold text-[var(--brand-navy)] sm:text-4xl">
@@ -284,39 +295,41 @@ export default function IsClimbPage() {
             </p>
           </div>
 
-          <div className="surface-card mt-8">
-            <p className="font-display text-4xl font-bold text-[var(--brand-navy)]">
-              ₹1,10,000
-            </p>
-            <p className="mt-2 text-sm font-semibold text-[var(--brand-teal)]">
-              List price ₹1,25,000 · Merit Award −₹15,000
-            </p>
-            <p className="mt-1 text-xs text-[var(--ink-muted)]">
-              + GST as applicable (18% exclusive)
-            </p>
+          <div className="mx-auto mt-10 max-w-[600px] rounded-xl border-2 border-[var(--brand-gold)] bg-[var(--card-white)] p-10">
+            <div className="text-center">
+              <p className="m-0 font-display text-5xl font-bold text-[var(--brand-navy)]">
+                ₹1,10,000
+              </p>
+              <p className="mt-2 text-sm text-[var(--ink-muted)]">
+                List price ₹1,25,000 · Merit Award −₹15,000
+              </p>
+              <p className="mt-1 text-xs text-[var(--ink-muted)]">
+                + GST as applicable (18% exclusive)
+              </p>
+            </div>
 
-            <ul className="mt-6 grid list-none gap-3 border-t border-[var(--border-subtle)] pt-6 pl-0 text-sm text-[var(--ink-secondary)]">
+            <div className="my-6 h-px w-full bg-[var(--border-subtle)]" />
+
+            <ul className="grid list-none gap-3 pl-0 text-[15px] text-[var(--ink-primary)]">
               {tuitionInclusions.map((inc) => (
-                <li key={inc} className="flex gap-2.5">
-                  <span className="font-extrabold text-[var(--brand-teal)]">
-                    ✓
-                  </span>
+                <li key={inc} className="flex gap-3">
+                  <span className="font-bold text-[var(--brand-teal)]">✓</span>
                   <span>{inc}</span>
                 </li>
               ))}
             </ul>
 
-            <div className="mt-6 border-t border-[var(--border-subtle)] pt-6">
-              <Link className="button button-gold w-full" href="/contact">
-                Apply for IS Climb →
-              </Link>
-              <p className="mt-3 text-center text-xs text-[var(--ink-muted)]">
-                Payment at offer stage only — not at application.
-              </p>
-            </div>
+            <div className="my-6 h-px w-full bg-[var(--border-subtle)]" />
+
+            <Link className="button button-gold w-full" href="/contact">
+              Apply for IS Climb →
+            </Link>
+            <p className="mt-4 mb-0 text-center text-xs text-[var(--ink-muted)]">
+              Payment at offer stage only — not at application.
+            </p>
           </div>
 
-          <p className="mt-5 text-sm leading-relaxed text-[var(--ink-secondary)]">
+          <p className="mx-auto mt-8 max-w-3xl text-center text-sm leading-relaxed text-[var(--ink-muted)]">
             Already enrolled in IS Rise? Upgrade to Climb for just ₹35,000 — the
             full price difference. Sessions already completed count towards the
             new programme.
@@ -340,32 +353,41 @@ export default function IsClimbPage() {
             </p>
           </div>
 
-          <div className="grid-3 mt-10">
+          <div className="mx-auto mt-10 grid max-w-5xl gap-6 md:grid-cols-3">
             {bundles.map((bundle) => (
               <article
                 key={bundle.name}
-                className="surface-card flex flex-col justify-between"
+                className="surface-card flex flex-col justify-between rounded-lg px-6 py-7"
               >
                 <div>
-                  <h3 className="text-xl font-bold text-[var(--brand-navy)]">
+                  <h3 className="text-lg font-bold text-[var(--brand-navy)]">
                     {bundle.name}
                   </h3>
-                  <p className="mt-2 text-sm text-[var(--ink-secondary)]">
+                  <p className="mt-1.5 text-xs text-[var(--ink-secondary)]">
                     {bundle.desc}
                   </p>
-                  <ul className="mt-4 grid gap-2 pl-4 text-xs font-medium text-[var(--ink-primary)]">
+                  <div className="my-4 h-px w-full bg-[var(--border-subtle)]" />
+                  <ul className="grid list-none gap-2.5 pl-0 text-xs text-[var(--ink-secondary)]">
                     {bundle.items.map((item) => (
-                      <li key={item}>{item}</li>
+                      <li key={item} className="flex items-start gap-2">
+                        <span className="font-bold text-[var(--brand-teal)]">
+                          ·
+                        </span>
+                        <span>{item}</span>
+                      </li>
                     ))}
                   </ul>
                 </div>
-                <div className="mt-6 flex items-baseline justify-between border-t border-[var(--border-subtle)] pt-4">
-                  <span className="font-display text-2xl font-bold text-[var(--brand-navy)]">
-                    {bundle.price}
-                  </span>
-                  <span className="rounded-full bg-[var(--gold-soft)] px-2.5 py-1 text-xs font-bold text-[var(--brand-navy)]">
-                    {bundle.save}
-                  </span>
+                <div>
+                  <div className="my-4 h-px w-full bg-[var(--border-subtle)]" />
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="font-display text-2xl font-bold text-[var(--brand-navy)]">
+                      {bundle.price}
+                    </span>
+                    <span className="rounded-full bg-[var(--teal-soft)] px-3 py-1 text-xs font-bold text-[var(--brand-teal)]">
+                      {bundle.save}
+                    </span>
+                  </div>
                 </div>
               </article>
             ))}

@@ -6,7 +6,11 @@ import { usePathname } from "next/navigation";
 
 const navigation = [
   { href: "/", label: "Home" },
-  { href: "/programmes/compare", label: "Programmes" },
+  {
+    href: "/programmes/is-climb",
+    label: "Programmes",
+    matchPrefix: "/programmes",
+  },
   { href: "/how-it-works", label: "How It Works" },
   { href: "/about", label: "About Us" },
   { href: "/contact", label: "Contact" },
@@ -36,7 +40,7 @@ export function BrandHeader() {
             const active =
               item.href === "/"
                 ? pathname === "/"
-                : pathname.startsWith(item.href);
+                : pathname.startsWith(item.matchPrefix ?? item.href);
             return (
               <Link
                 key={item.href}
