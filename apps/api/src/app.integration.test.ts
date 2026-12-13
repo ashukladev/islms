@@ -34,6 +34,12 @@ describe("API integration scaffold", () => {
     await request(app.getHttpServer()).get("/admin").expect(404);
   });
 
+  it("returns the lightweight health response", async () => {
+    await request(app.getHttpServer())
+      .get("/health")
+      .expect(200, { status: "ok" });
+  });
+
   it.runIf(dockerAvailable())(
     "starts PostgreSQL 18 with Testcontainers",
     async () => {

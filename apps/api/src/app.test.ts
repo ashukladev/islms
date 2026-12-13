@@ -16,4 +16,12 @@ describe("API scaffold", () => {
     const response = await fetch(`${await app.getUrl()}/admin`);
     expect(response.status).toBe(404);
   });
+
+  it("reports container health", async () => {
+    app = await NestFactory.create(AppModule, { logger: false });
+    await app.listen(0, "127.0.0.1");
+    const response = await fetch(`${await app.getUrl()}/health`);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ status: "ok" });
+  });
 });
