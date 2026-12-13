@@ -49,7 +49,12 @@ export function BrandHeader() {
           })}
         </nav>
         <div className="header-actions">
-          <Link className="nav-login" href="/login">
+          <Link
+            className="nav-login"
+            href="/login"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             Login
           </Link>
           <Link className="nav-apply" href="/programmes/is-climb">
@@ -67,7 +72,12 @@ export function BrandHeader() {
                   {item.label}
                 </Link>
               ))}
-              <Link className="mobile-nav-link" href="/login">
+              <Link
+                className="mobile-nav-link"
+                href="/login"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 Login
               </Link>
               <Link className="mobile-nav-link" href="/programmes/is-climb">

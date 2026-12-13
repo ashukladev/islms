@@ -24,7 +24,9 @@ export function BrandFooter() {
               <Link href="/programmes/compare">Programmes</Link>
               <Link href="/how-it-works">How It Works</Link>
               <Link href="/about">About Us</Link>
-              <Link href="/login">Scholar Vault</Link>
+              <Link href="/login" target="_blank" rel="noopener noreferrer">
+                Scholar Vault
+              </Link>
               <Link href="/programmes/is-climb">Apply Now</Link>
               <Link href="/contact">Contact Us</Link>
             </nav>

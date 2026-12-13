@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getAuthSession } from "../../lib/auth-server";
 import { LoginForm } from "../components/login-form";
@@ -22,7 +23,11 @@ export default async function LoginPage() {
     <main className="pen-login-shell">
       <aside className="pen-login-left">
         <div className="pen-login-brand-block">
-          <div className="pen-login-logo-plate">
+          <Link
+            href="/"
+            className="pen-login-logo-plate"
+            aria-label="Back to Incepto Scholars home"
+          >
             <Image
               src="/Incepto_Logo_Attached.png"
               alt="Incepto Scholars"
@@ -30,7 +35,7 @@ export default async function LoginPage() {
               height={60}
               priority
             />
-          </div>
+          </Link>
           <p className="pen-login-overline">
             INTERNAL OPERATIONS CONSOLE · ROUTE /INCEPTO-ADMIN
           </p>
