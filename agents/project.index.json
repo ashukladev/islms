@@ -14,7 +14,8 @@
   },
   "packages": {
     "config": "packages/config",
-    "contracts": "packages/contracts"
+    "contracts": "packages/contracts",
+    "ui": "packages/ui"
   },
   "tables": [],
   "contracts": [],

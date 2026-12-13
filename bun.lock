@@ -58,6 +58,10 @@
         "zod": "4.6.7",
       },
     },
+    "packages/ui": {
+      "name": "@incepto/ui",
+      "version": "0.0.0",
+    },
   },
   "packages": {
     "@alloc/quick-lru": ["@alloc/quick-lru@5.3.0", "", {}, "sha512-U4+70Pc5ZS9osnCBCE5Jha/ciHM+Yp+CNMNC/7HvYbNRk1Ldd+f7qO65W5qfhu/TCv+/ozljlXXe9Nj8419DMA=="],
@@ -189,6 +193,8 @@
     "@incepto/config": ["@incepto/config@workspace:packages/config"],
 
     "@incepto/contracts": ["@incepto/contracts@workspace:packages/contracts"],
+
+    "@incepto/ui": ["@incepto/ui@workspace:packages/ui"],
 
     "@incepto/web": ["@incepto/web@workspace:apps/web"],
 
