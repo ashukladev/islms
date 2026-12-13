@@ -79,7 +79,7 @@ cp .env.example .env
 bun run dev
 ```
 
-The web development server uses port 3000 and the API uses `API_PORT` (3001 in the example). `SITE_URL` must be an absolute HTTP(S) URL; set it for the target environment when building, and rebuild if it changes. Both apps validate their required settings at startup; never commit `.env` or secrets. Run `bun run lint`, `bun run typecheck`, `bun run test`, and `bun run build` for the currently available checks. Integration and end-to-end suites and production configuration will be added later.
+The web development server uses port 3000 and the API uses `API_PORT` (3001 in the example). `SITE_URL` must be an absolute HTTP(S) URL; set it for the target environment when building, and rebuild if it changes. Both apps validate their required settings at startup; never commit `.env` or secrets. Run `bun run lint`, `bun run typecheck`, `bun run test`, `bun run test:integration`, `bun run test:e2e`, and `bun run build` for the currently available checks. Integration and end-to-end suites cover the current scaffold and will expand alongside implemented features and approved dependencies.
 
 ---
 

@@ -11,8 +11,8 @@
 - [ ] Obtain separate approval for each later applicable dependency, schema/migration, auth/security, environment, ops/CI, specification/ADR, and push/PR change before acting.
 - [ ] Adapt the desktop-only marketing and admin designs for tablet and mobile while preserving content and accessibility; validate responsive behavior when the pages are implemented.
 - [ ] Add later slice-specific modules and contracts as needed, preserving the API module write boundaries and obtaining database or migration approval before any schema change.
-- [ ] Select and justify later dependencies only when needed and obtain approval before modifying manifests or installing them.
-- [ ] Add integration and end-to-end test commands and suites alongside their corresponding features, with dependency approval. Extend environment validation and `.env.example` only after approval for each new setting.
+- [ ] Select and justify auth, database, storage, or operations dependencies only when needed and obtain approval before modifying manifests or installing them.
+- [ ] Extend integration and end-to-end suites alongside implemented auth, marketing, and admin features. Extend environment validation and `.env.example` only after approval for each new setting.
 
 ### Authentication, authorization, and security
 
@@ -45,6 +45,7 @@
 
 # COMPLETED TASKS
 
+- [x] Add Vitest unit/MSW, Supertest/Testcontainers PostgreSQL 18, and Playwright test runners with a passing scaffold smoke suite.
 - [x] Obtain approval for the Phase 1 implementation plan and separate approval for the foundation dependencies and shared environment validation.
 - [x] Document the project overview, target stack, architecture, and planned workspace in `README.md`.
 - [x] Establish the root agent guardrails and canonical specifications, including security, testing, deployment, and architecture decisions.
