@@ -1,7 +1,7 @@
 import "reflect-metadata";
 import { parseApiEnv } from "@incepto/config/env";
-import { createDatabase, users } from "@incepto/db";
-import { eq } from "drizzle-orm";
+import { accounts, createDatabase, users } from "@incepto/db";
+import { and, eq } from "drizzle-orm";
 import { CloudflareTurnstileAdapter } from "../modules/auth/adapters/cloudflare-turnstile.adapter.js";
 import { AuditRepository } from "../modules/auth/audit/audit.repository.js";
 import { AuditService } from "../modules/auth/audit/audit.service.js";
@@ -66,9 +66,17 @@ async function main(): Promise<void> {
           updatedAt: new Date(),
         })
         .where(eq(users.id, existing.id));
-      await auth.api.setUserPassword({
-        body: { userId: existing.id, newPassword: DEMO_PASSWORD },
-      });
+      const authContext = await auth.$context;
+      const passwordHash = await authContext.password.hash(DEMO_PASSWORD);
+      await database.db
+        .update(accounts)
+        .set({ password: passwordHash, updatedAt: new Date() })
+        .where(
+          and(
+            eq(accounts.userId, existing.id),
+            eq(accounts.providerId, "credential"),
+          ),
+        );
       process.stdout.write(`Verified ${account.role}: ${account.email}\n`);
       continue;
     }
@@ -90,7 +98,9 @@ async function main(): Promise<void> {
 
 void main().catch((error) => {
   const message =
-    error instanceof Error ? error.message : "Local account seeding failed";
+    error instanceof Error && error.message
+      ? error.message
+      : String(error || "Local account seeding failed");
   process.stderr.write(`${message}\n`);
   process.exitCode = 1;
 });
