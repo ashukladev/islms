@@ -279,15 +279,18 @@ export default function Home() {
             </h2>
           </div>
           <div className="grid-5 mt-12">
-            {processSteps.map((step) => (
-              <article key={step.num} className="surface-card">
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[var(--brand-navy)] text-xs font-extrabold text-[var(--brand-gold)]">
-                  {step.num}
-                </span>
-                <h3 className="mt-4 text-lg font-bold text-[var(--brand-navy)]">
+            {processSteps.map((step, index) => (
+              <article key={step.num} className="flex flex-col gap-4">
+                <div className="process-step-head">
+                  <span className="process-step-circle">{step.num}</span>
+                  {index < processSteps.length - 1 ? (
+                    <span className="process-step-line" aria-hidden="true" />
+                  ) : null}
+                </div>
+                <h3 className="text-lg font-bold text-[var(--brand-navy)]">
                   {step.title}
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                <p className="m-0 text-sm leading-relaxed text-[var(--ink-secondary)]">
                   {step.body}
                 </p>
               </article>
@@ -306,11 +309,11 @@ export default function Home() {
           </div>
           <div className="grid-2 mt-12">
             {inclusions.map((item) => (
-              <article key={item.title} className="warm-card flex gap-4">
-                <span
-                  aria-hidden="true"
-                  className="mt-0.5 text-base font-extrabold text-[var(--brand-teal)]"
-                >
+              <article
+                key={item.title}
+                className="warm-card flex items-start gap-4"
+              >
+                <span className="included-icon" aria-hidden="true">
                   ✓
                 </span>
                 <div>

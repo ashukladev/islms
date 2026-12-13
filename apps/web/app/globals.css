@@ -414,6 +414,47 @@ canvas {
   margin-bottom: 18px;
 }
 
+.process-step-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.process-step-circle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  background: var(--brand-gold);
+  color: var(--brand-navy);
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.process-step-line {
+  flex: 1;
+  height: 2px;
+  background: var(--border-subtle);
+}
+
+.included-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  background: var(--teal-soft);
+  color: var(--brand-teal);
+  font-size: 1rem;
+  font-weight: 800;
+}
+
 /* Comparison table */
 .table-scroll {
   overflow-x: auto;
