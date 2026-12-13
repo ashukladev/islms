@@ -42,12 +42,12 @@ Every human engineer and AI coding agent MUST respect the canonical source of tr
 These rules apply to **every** AI agent and sub-agent operating in this repository without exception:
 
 1. **Plan First — Strict HITL Before Any Code:** Before modifying any repository file on any task, read `AGENTS.md`, `agents/specs.md`, and `agents/project.index.json` (once present), present a clear written implementation plan, and wait for **explicit human approval**.
-2. **Branch First — Never Touch `main` or `develop` Directly:** Before starting **any** feature, fix, chore, docs update, refactor, or test change, create a dedicated GitFlow branch off `develop` (or `hotfix/*` off `main` for urgent production fixes).
-3. **Atomic Micro-Commits:** Commit work in small, single-concern, compilable/green increments using **Conventional Commits**. Never bundle unrelated changes into a single commit.
+2. **Branch First — Never Touch `main` or `develop` Directly:** Before starting each phase, create a new phase-named GitFlow branch off `develop`. Perform its subtasks on that branch. Independent work outside a phase requires its own branch off `develop` (or `hotfix/*` off `main` for urgent production fixes).
+3. **Atomic Micro-Commits:** Commit each phase subtask in small, single-concern, compilable/green increments using **Conventional Commits**. Never bundle unrelated changes into a single commit.
 4. **Pause at Approval Gates:** Never execute any action in the **Mandatory Human Approval** tier (Section 4) — including DB migrations, adding dependencies, auth/security changes, or `git push` — without explicit approval.
 5. **Respect Verification Gates:** Never claim a task is done, commit broken code, or open a draft PR while typecheck, Biome lint/format, or required test tiers are failing.
 6. **Zero Bypass / Zero Suppression:** Never use `--no-verify`, `git push --force`, `any`, `@ts-ignore`, `@ts-expect-error`, or lint-disable comments without an explicit, justified comment or ADR approved by a human.
-7. **Scope Discipline:** One branch = one cohesive task. Do not perform unrequested drive-by refactors, dependency upgrades, or formatting sweeps outside the task's scope.
+7. **Scope Discipline:** One branch = one phase or one cohesive independent task. Do not perform unrequested drive-by refactors, dependency upgrades, or formatting sweeps outside the approved scope.
 8. **Sub-Agent Separation of Duties:** When delegating work to sub-agents, keep research/review sub-agents read-only and scope implementation sub-agents to explicit files/modules. Always verify sub-agent output before committing.
 9. **No Video Streaming Scope Creep:** Incepto Scholars is a document/data-centric LMS (PDF & structured data uploads). Do not introduce video transcoding, HLS/DASH streaming pipelines, or media CDN infrastructure.
 10. **Secrets & PII Safety:** Never hardcode, commit, echo, or log credentials, API keys, session tokens, or student PII.
@@ -79,7 +79,9 @@ flowchart LR
 - **Long-lived protected branches:**
   - `main`: Production-ready state. Pushes/merges trigger Milesweb VPS deployment via GitHub Actions.
   - `develop`: Active integration branch. All regular development branches cut from and target `develop`.
-- **Mandatory pre-work check:** Before editing any file, verify the active branch with `git branch --show-current`. If on `main` or `develop`, **stop and create a new branch first**.
+- **Phase branches:** Before beginning each new phase, create a new typed branch named for that phase from `develop` (for example, `feat/phase-1-vertical-slice`). Complete its approved subtasks on that branch, with separate micro-commits for each subtask; do not create subtask branches. A later phase starts on a new branch from `develop` after the preceding work has been integrated as appropriate.
+- **Independent work:** For a feature, fix, chore, documentation update, refactor, or test change outside a phase, create a dedicated typed branch from `develop`. Urgent production fixes use a `hotfix/*` branch from `main`.
+- **Mandatory pre-work check:** Before editing any file, verify the active branch with `git branch --show-current`. If on `main` or `develop`, **stop and create the appropriate branch first**.
 - **Branch naming convention:** `<type>/<short-kebab-description>`
   - `feat/<name>` — new user-facing capability or module
   - `fix/<name>` — bug fix on `develop`
@@ -91,7 +93,7 @@ flowchart LR
 
 ### Atomic Micro-Commit Discipline
 
-- **Commit early, commit small:** Each commit should represent **one logical, reviewable step** (e.g., adding a Zod contract, adding a Drizzle table, implementing a service method + its unit tests, adding a UI component).
+- **Commit early, commit small:** Each phase subtask must have its own micro-commit or sequence of micro-commits. Each commit should represent **one logical, reviewable step** (e.g., adding a Zod contract, adding a Drizzle table, implementing a service method + its unit tests, adding a UI component).
 - **Always green per commit:** Once the monorepo is scaffolded, every micro-commit MUST pass `typecheck`, `lint` (Biome), and affected unit tests (Vitest) before committing.
 - **Conventional Commits format:**
   ```text
@@ -121,7 +123,7 @@ This repository operates under a **Strict HITL** governance model:
 | Reading codebase, searching docs, inspecting git history/status | **Autonomous** | None |
 | Writing/editing scoped application, UI, test, or doc files | **After Plan Approval** | Written plan explicitly approved by human before first edit |
 | Running local checks (`typecheck`, `biome`, `vitest`, `playwright`) | **Autonomous** | Keep commands sandboxed when possible |
-| Creating local feature branch & atomic local micro-commits | **After Plan Approval** | Must branch off `develop`; never commit on `main`/`develop` |
+| Creating local phase or independent-work branch & atomic local micro-commits | **After Plan Approval** | Phase and regular work branches start from `develop`; urgent `hotfix/*` branches start from `main`; never commit on `main`/`develop` |
 | Database schema edits (`packages/db`) or generating/running Drizzle migrations | **Human Approval Required** | Present exact schema diff & migration SQL before executing |
 | Adding, removing, or upgrading dependencies (`bun add` / `package.json`) | **Human Approval Required** | Justify package necessity, license, and bundle/runtime impact |
 | Modifying Auth (Better Auth), RBAC guards, Turnstile, or upload security | **Human Approval Required** | Explicit security review of the diff before finalizing |
@@ -353,5 +355,5 @@ New architectural decisions MUST be appended here (or in `agents/adrs/` if the l
 ### ADR-005: Biome + Lefthook + GitFlow + Strict HITL Agentic Workflow
 - **Status:** Accepted
 - **Context:** AI-assisted development accelerates output but introduces risks of drift, broken commits, unintended schema/dependency changes, and direct mutations on protected branches.
-- **Decision:** Standardize on GitFlow (`main` + `develop` + typed feature branches), atomic Conventional micro-commits, Strict HITL plan-first and approval gates, tiered verification gates (Vitest/Testcontainers/Supertest/MSW/Playwright), Biome linting/formatting, and Lefthook local git hooks.
+- **Decision:** Standardize on GitFlow (`main` + `develop` + typed phase or independent-work branches), a new phase-named branch per phase, atomic Conventional micro-commits for each phase subtask, Strict HITL plan-first and approval gates, tiered verification gates (Vitest/Testcontainers/Supertest/MSW/Playwright), Biome linting/formatting, and Lefthook local git hooks.
 - **Consequences:** Predictable, auditable, reversible changes with high human oversight on all high-blast-radius operations.
