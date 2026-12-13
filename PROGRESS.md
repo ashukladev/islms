@@ -9,10 +9,10 @@
 ### Planning and foundations
 
 - [ ] Obtain approval for a Phase 1 implementation plan and for each applicable dependency, schema/migration, auth/security, environment, ops/CI, specification/ADR, and push/PR change before acting. Record architectural decisions in the canonical specs or an ADR with explicit approval.
-- [ ] Review the six marketing designs and admin login/dashboard in `incepto.pen`, including responsive behavior and assets. The design and logo are tracked; define and validate responsive behavior not covered by the desktop frames.
-- [ ] Scaffold the Bun/Turborepo workspace, Next.js web app, NestJS API, and shared packages needed by the slice. Enforce the package dependency boundaries and update `agents/project.index.json` as structures are added.
-- [ ] Select and justify only the dependencies needed for the slice and required quality gates, including license and runtime/bundle impact; obtain approval before modifying manifests or installing them.
-- [ ] Set up TypeScript, shared Zod contracts and environment validation, Biome, Lefthook/commitlint, and the required test commands. Document required configuration in `.env.example` without committing secrets; obtain environment and dependency approvals first.
+- [ ] Adapt the desktop-only marketing and admin designs for tablet and mobile while preserving content and accessibility; validate responsive behavior when the pages are implemented.
+- [ ] Add further slice-specific packages, modules, and contracts as needed, updating `agents/project.index.json` and preserving the API module write boundaries. Obtain the applicable approvals before database schema or migration changes.
+- [ ] Select and justify remaining dependencies only when needed, including license and runtime/bundle impact; obtain approval before modifying manifests or installing them.
+- [ ] Add integration and end-to-end test commands and suites alongside their corresponding features, with dependency approval. Extend environment validation and `.env.example` only after approval for each new setting.
 
 ### Authentication, authorization, and security
 
@@ -49,3 +49,7 @@
 - [x] Establish the root agent guardrails and canonical specifications, including security, testing, deployment, and architecture decisions.
 - [x] Update the canonical specifications to require a new phase-named branch per phase and separate micro-commits for its subtasks.
 - [x] Create `feat/phase-1-vertical-slice` from the updated `develop` branch.
+- [x] Inventory the six marketing screens and admin login/dashboard designs and confirm the design and logo are tracked. The supplied frames are desktop-only.
+- [x] Scaffold Bun/Turborepo, Next.js, NestJS, and shared config, contracts, and UI workspaces; add the project index and initial web/database and contracts import guards.
+- [x] Select and install the approved foundation dependencies; configure TypeScript, Biome, Lefthook/commitlint, and Vitest.
+- [x] Add approved `API_PORT` and `SITE_URL` validation and a secret-free `.env.example`; verify invalid or missing settings fail at startup.
