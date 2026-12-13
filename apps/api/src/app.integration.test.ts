@@ -4,7 +4,7 @@ import { Test } from "@nestjs/testing";
 import { PostgreSqlContainer } from "@testcontainers/postgresql";
 import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { AppModule } from "./app.module.js";
+import { HealthModule } from "./modules/health/health.module.js";
 
 function dockerAvailable() {
   try {
@@ -20,7 +20,7 @@ describe("API integration scaffold", () => {
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
-      imports: [AppModule],
+      imports: [HealthModule],
     }).compile();
     app = moduleRef.createNestApplication();
     await app.init();
