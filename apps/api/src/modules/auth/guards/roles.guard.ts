@@ -3,16 +3,17 @@ import {
   type CanActivate,
   type ExecutionContext,
   ForbiddenException,
+  Inject,
   Injectable,
 } from "@nestjs/common";
-import type { Reflector } from "@nestjs/core";
+import { Reflector } from "@nestjs/core";
 import type { AuthenticatedRequest } from "../auth.types.js";
 import { ADMIN_TWO_FACTOR_SETUP_KEY } from "../decorators/admin-two-factor-setup.decorator.js";
 import { ROLES_KEY } from "../decorators/roles.decorator.js";
 
 @Injectable()
 export class RolesGuard implements CanActivate {
-  constructor(private readonly reflector: Reflector) {}
+  constructor(@Inject(Reflector) private readonly reflector: Reflector) {}
 
   canActivate(context: ExecutionContext): boolean {
     const requiredRoles =

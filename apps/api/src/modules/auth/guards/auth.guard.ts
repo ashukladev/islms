@@ -5,7 +5,7 @@ import {
   Injectable,
   UnauthorizedException,
 } from "@nestjs/common";
-import type { Reflector } from "@nestjs/core";
+import { Reflector } from "@nestjs/core";
 import type { AuthenticatedRequest, AuthPrincipal } from "../auth.types.js";
 import type { BetterAuthInstance } from "../better-auth.js";
 import { PUBLIC_ROUTE_KEY } from "../decorators/public.decorator.js";
@@ -15,7 +15,7 @@ export const BETTER_AUTH = Symbol("BETTER_AUTH");
 @Injectable()
 export class AuthGuard implements CanActivate {
   constructor(
-    private readonly reflector: Reflector,
+    @Inject(Reflector) private readonly reflector: Reflector,
     @Inject(BETTER_AUTH) private readonly auth: BetterAuthInstance,
   ) {}
 

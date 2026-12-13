@@ -1,12 +1,14 @@
 import type { UserRole } from "@incepto/contracts";
-import { Injectable } from "@nestjs/common";
-import type { AuditRepository } from "./audit.repository.js";
+import { Inject, Injectable } from "@nestjs/common";
+import { AuditRepository } from "./audit.repository.js";
 
 type AuditMetadata = Record<string, string | number | boolean | null>;
 
 @Injectable()
 export class AuditService {
-  constructor(private readonly repository: AuditRepository) {}
+  constructor(
+    @Inject(AuditRepository) private readonly repository: AuditRepository,
+  ) {}
 
   async record(input: {
     actorId?: string | undefined;

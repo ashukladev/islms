@@ -97,6 +97,7 @@ import { accountKey, forwardedIp } from "./rate-limit.js";
     AuthService,
     AuthGuard,
     RolesGuard,
+    ThrottlerGuard,
     { provide: APP_GUARD, useExisting: AuthGuard },
     { provide: APP_GUARD, useExisting: RolesGuard },
     { provide: APP_GUARD, useExisting: ThrottlerGuard },

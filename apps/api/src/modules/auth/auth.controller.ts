@@ -15,7 +15,7 @@ import {
   Res,
 } from "@nestjs/common";
 import { Throttle } from "@nestjs/throttler";
-import type { AuditService } from "./audit/audit.service.js";
+import { AuditService } from "./audit/audit.service.js";
 import type { AuthenticatedRequest } from "./auth.types.js";
 import type { BetterAuthInstance } from "./better-auth.js";
 import { AdminTwoFactorSetup } from "./decorators/admin-two-factor-setup.decorator.js";
@@ -52,7 +52,7 @@ export class AuthController {
   constructor(
     @Inject(BETTER_AUTH) private readonly auth: BetterAuthInstance,
     @Inject(TURNSTILE_PORT) private readonly turnstile: TurnstilePort,
-    private readonly audit: AuditService,
+    @Inject(AuditService) private readonly audit: AuditService,
   ) {}
 
   @Public()

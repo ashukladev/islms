@@ -2,7 +2,7 @@ import type { UserRole } from "@incepto/contracts";
 import { type Database, sessions, twoFactors, users } from "@incepto/db";
 import { BadRequestException, Inject, Injectable } from "@nestjs/common";
 import { eq } from "drizzle-orm";
-import type { AuditService } from "./audit/audit.service.js";
+import { AuditService } from "./audit/audit.service.js";
 import type { BetterAuthInstance } from "./better-auth.js";
 import { AUTH_DATABASE } from "./database.token.js";
 import { BETTER_AUTH } from "./guards/auth.guard.js";
@@ -12,7 +12,7 @@ export class AuthService {
   constructor(
     @Inject(AUTH_DATABASE) private readonly db: Database,
     @Inject(BETTER_AUTH) private readonly auth: BetterAuthInstance,
-    private readonly audit: AuditService,
+    @Inject(AuditService) private readonly audit: AuditService,
   ) {}
 
   async provisionAccount(input: {
