@@ -13,42 +13,7 @@ import { AUTH_DATABASE } from "./database.token.js";
 import { AuthGuard, BETTER_AUTH } from "./guards/auth.guard.js";
 import { RolesGuard } from "./guards/roles.guard.js";
 import { TURNSTILE_PORT } from "./ports/turnstile.port.js";
-
-function forwardedIp(req: Record<string, unknown>): string {
-  const headers = req.headers as
-    | Record<string, string | string[] | undefined>
-    | undefined;
-  const forwarded = headers?.["x-forwarded-for"];
-  if (typeof forwarded === "string") {
-    return forwarded.split(",")[0]?.trim() || "unknown";
-  }
-  if (typeof headers?.["x-real-ip"] === "string") {
-    return headers["x-real-ip"];
-  }
-  return typeof req.ip === "string" ? req.ip : "unknown";
-}
-
-function accountKey(
-  req: Record<string, unknown>,
-  cookieHashName: string,
-): string {
-  const body = req.body as Record<string, unknown> | undefined;
-  if (typeof body?.email === "string") {
-    return `account:${body.email.trim().toLowerCase()}`;
-  }
-  const headers = req.headers as
-    | Record<string, string | string[] | undefined>
-    | undefined;
-  const cookie = headers?.cookie;
-  if (typeof cookie === "string") {
-    let hash = 0;
-    for (let index = 0; index < cookie.length; index += 1) {
-      hash = (hash * 31 + cookie.charCodeAt(index)) | 0;
-    }
-    return `${cookieHashName}:${hash}`;
-  }
-  return `${cookieHashName}:unknown`;
-}
+import { accountKey, forwardedIp } from "./rate-limit.js";
 
 @Module({
   imports: [
