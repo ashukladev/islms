@@ -399,6 +399,43 @@ canvas {
   border-radius: 8px;
 }
 
+.problem-trap-block {
+  background: color-mix(in srgb, var(--dba-comp) 6%, var(--brand-background));
+  border-left: 4px solid var(--dba-comp);
+  padding: 24px 22px;
+}
+
+.problem-answer-block {
+  background: var(--card-white);
+  border-left: 4px solid var(--brand-teal);
+  padding: 24px 22px;
+}
+
+.mentor-avatar-circle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 68px;
+  height: 68px;
+  border: 2px solid var(--brand-gold);
+  border-radius: 999px;
+  background: var(--brand-navy);
+  color: var(--brand-gold);
+}
+
+.entity-shield-circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border: 1.5px solid var(--brand-gold);
+  border-radius: 999px;
+  background: var(--brand-background);
+  color: var(--brand-teal);
+}
+
 .approach-icon {
   display: inline-flex;
   align-items: center;
