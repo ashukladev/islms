@@ -3,7 +3,20 @@
     "web": {
       "path": "apps/web",
       "framework": "Next.js",
-      "routes": ["/"]
+      "routes": [
+        "/",
+        "/about",
+        "/programmes/is-climb",
+        "/programmes/compare",
+        "/how-it-works",
+        "/contact",
+        "/login",
+        "/setup-2fa",
+        "/verify-2fa",
+        "/scholars",
+        "/admin",
+        "/admin/mentor"
+      ]
     },
     "api": {
       "path": "apps/api",

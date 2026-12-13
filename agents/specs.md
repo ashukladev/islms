@@ -359,3 +359,16 @@ New architectural decisions MUST be appended here (or in `agents/adrs/` if the l
 - **Context:** AI-assisted development accelerates output but introduces risks of drift, broken commits, unintended schema/dependency changes, and direct mutations on protected branches.
 - **Decision:** Standardize on GitFlow (`main` + `develop` + typed phase or independent-work branches), a new phase-named branch per phase, atomic Conventional micro-commits for each phase subtask, Strict HITL plan-first and approval gates, tiered verification gates (Vitest/Testcontainers/Supertest/MSW/Playwright), Biome linting/formatting, and Lefthook local git hooks.
 - **Consequences:** Predictable, auditable, reversible changes with high human oversight on all high-blast-radius operations.
+
+## 10. Brand Assets
+
+The approved Incepto Scholars brand assets are stored locally in `apps/web/public/` and must not be replaced or renamed without a documented brand update.
+
+| Asset | Source Size | Intended Future Use |
+|---|---|---|
+| `Incepto_Logo.png` | 1436 x 736 PNG | Primary full logo for light, broad marketing layouts and header areas |
+| `Incepto_Logo_Attached.png` | 1436 x 736 PNG | Alternate attached full-logo lockup for placements requiring the compact brand treatment |
+| `Incepto_Logo_Grid.png` | 1355 x 657 PNG | Grid or showcase presentation of the full brand mark |
+| `incepto_icon.png` | 527 x 531 PNG | Standalone app icon, favicon source, compact navigation mark, and social metadata |
+
+Use the full logo on marketing surfaces and authenticated headers where horizontal space is available. Use `incepto_icon.png` for compact navigation and metadata. The standalone files remain in source control for future responsive and favicon variants.
