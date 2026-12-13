@@ -10,8 +10,8 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "turbo run dev",
-    "build": "turbo run build",
+    "dev": "bun --env-file=.env ./node_modules/turbo/bin/turbo run dev",
+    "build": "bun --env-file=.env ./node_modules/turbo/bin/turbo run build",
     "lint": "biome check .",
     "typecheck": "turbo run typecheck",
     "test": "vitest run",
