@@ -104,6 +104,39 @@ Health endpoints:
 - API: `http://localhost:3001/health`
 - Database: use `docker exec incepto-db pg_isready -U incepto -d incepto`
 
+### Local Phase 1 demo
+
+The first vertical slice includes public marketing routes, one unified login,
+and role-specific landing shells. Local demo accounts use one shared password:
+
+| Role | Email | Password |
+|---|---|---|
+| Student | `student@incepto.local` | `InceptoDemo123!` |
+| Mentor | `mentor@incepto.local` | `InceptoDemo123!` |
+| Admin | `admin@incepto.local` | `InceptoDemo123!` |
+
+Before seeding, provide a local `.env` and apply the existing auth migration
+with the human-approved database workflow:
+
+```sh
+cp .env.example .env
+cd packages/db
+bun --env-file=../../.env run db:migrate
+cd ../..
+bun run seed:local
+```
+
+Start the app directly:
+
+```sh
+bun run dev
+```
+
+Open `http://localhost:3000/` for marketing pages and
+`http://localhost:3000/login` for demo login. The admin account must complete
+TOTP setup and verification before `/admin` access. This local setup does not
+enable public registration or Nginx/Caddy reverse-proxy configuration.
+
 ---
 
 ## System Architecture

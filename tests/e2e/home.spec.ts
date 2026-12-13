@@ -24,3 +24,26 @@ test("has no horizontal overflow at mobile and desktop widths", async ({
     expect(overflow).toBeLessThanOrEqual(0);
   }
 });
+
+test("renders marketing routes and login", async ({ page }) => {
+  for (const route of [
+    "/",
+    "/about",
+    "/programmes/is-climb",
+    "/programmes/compare",
+    "/how-it-works",
+    "/contact",
+    "/login",
+  ]) {
+    const response = await page.goto(route);
+    expect(response?.ok()).toBe(true);
+  }
+
+  await page.goto("/login");
+  await expect(
+    page.getByRole("heading", { name: "Welcome back" }),
+  ).toBeVisible();
+  await expect(page.getByText("student@incepto.local")).toBeVisible();
+  await expect(page.getByText("mentor@incepto.local")).toBeVisible();
+  await expect(page.getByText("admin@incepto.local")).toBeVisible();
+});

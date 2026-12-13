@@ -5,6 +5,11 @@ import type { ReactNode } from "react";
 
 export const metadata: Metadata = {
   metadataBase: new URL(parseWebEnv(process.env).SITE_URL),
+  title: {
+    default: "Incepto Scholars",
+    template: "%s | Incepto Scholars",
+  },
+  description: "Incepto Scholars learning and leadership programmes.",
 };
 
 export const viewport: Viewport = {

@@ -14,16 +14,7 @@
 
 ### Marketing and authenticated pages
 
-- [ ] Adapt the desktop-only marketing and admin designs for tablet and mobile while preserving content and accessibility; validate responsive behavior on the implemented pages.
 - [ ] Add later marketing and admin feature modules and contracts as needed, preserving API module write boundaries and obtaining database or migration approval before any schema change.
-- [ ] Build the static Homepage from the design, including responsive layout and accessible navigation.
-- [ ] Build the static About Us page from the design.
-- [ ] Build the static Programme — IS Climb page from the design.
-- [ ] Build the static Compare All Programmes page from the design.
-- [ ] Build the static How It Works page from the design.
-- [ ] Build the static Contact Us page with contact information or an email link; do not expose an inquiry submission form.
-- [ ] Build the admin login and designed dashboard landing shell. Show honest empty or unavailable states rather than fabricated data; do not expose unfinished admin workflows.
-- [ ] Build empty, role-protected landing pages for students and mentors. All three roles can log out; full dashboards remain deferred.
 
 ### Verification and production
 
@@ -36,6 +27,11 @@
 
 # COMPLETED TASKS
 
+- [x] Build responsive static marketing routes for the homepage, About Us, IS Climb, programme comparison, How It Works, and Contact Us.
+- [x] Build unified role login, role-aware redirects, logout, mandatory admin TOTP setup/verification, and role-protected student, mentor, and admin landing shells with honest empty states.
+- [x] Add an idempotent local seed command for student, mentor, and admin demo accounts with the shared local password `InceptoDemo123!`.
+- [x] Document and track the supplied Incepto logo assets in `agents/specs.md` and preserve all four files in `apps/web/public/`.
+- [x] Document local Bun setup, demo credentials, migration, seeding, start, and browser testing commands.
 - [x] Design Better Auth integration, PostgreSQL/Drizzle schemas and migration SQL, session routing, role assignments, and safe operator-run account provisioning/recovery with separate approvals.
 - [x] Provision student, mentor, and admin accounts through a protected operator-run command using Better Auth APIs without exposing secrets in Git, logs, command history, or process arguments.
 - [x] Implement PostgreSQL-backed email/password login and logout with same-site `httpOnly`, `Secure`, `SameSite=Lax` cookie routing and DB-bypassing session checks for authoritative revocation.
