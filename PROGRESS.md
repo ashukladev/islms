@@ -31,11 +31,11 @@
 
 ### Phase 2A: Programmes, PhD Phases / DBA Blocks & Cohort Management (§20A, §21A, §20D)
 
-- [ ] **(HITL Schema Gate)** Design and migrate core academic tables in `packages/db`: `programmes` (PhD Rise/Climb/Crest/Soar + DBA Focus/Comprehensive), `phases` (`programme_type` `'phd'|'dba'`, `block_code` `D, B1..B6, AUDIT, C1..C5`, `session_count`), `cohorts` (`winter|spring|summer|autumn`, `year`, `capacity`, `status`), `students` (`ISC-YYYY-NNNN` sequence, `user_id` link, `source`), `enrolments` (`programme_type`, `dba_tier`, `mentor_id`, `payment_plan`, lifecycle `status` enum), `phase_assignments`, `phase_audit_log`, `enrolment_events`, and `dims_responses`.
-- [ ] Add Zod contracts in `packages/contracts` for programmes, PhD phases / DBA blocks, and cohort CRUD/analytics DTOs.
-- [ ] Build NestJS `ProgrammesModule` and `CohortsModule` (`controllers/`, `services/`, `repositories/`) with deterministic phase/block seed data, auto `{Season} {Year}` cohort naming, capacity soft-warnings, cohort avg progress queries, bulk mentor assignment, CSV export, and `audit_logs` tracking.
-- [ ] Build `/admin/programmes` (PhD P0–P8 & DBA D/B1–B6/★Audit/C1–C5 reference matrices) and `/admin/cohorts` (Cohort list, Create Cohort modal, bulk actions).
-- [ ] Add Vitest unit tests, Testcontainers/Supertest integration tests, MSW mocks, and Playwright smoke tests for programmes & cohorts.
+- [x] **(HITL Schema Gate)** Design and migrate core academic tables in `packages/db`: `programmes` (PhD Rise/Climb/Crest/Soar + DBA Focus/Comprehensive), `phases` (`programme_type` `'phd'|'dba'`, `block_code` `D, B1..B6, AUDIT, C1..C5`, `session_count`), `cohorts` (`winter|spring|summer|autumn`, `year`, `capacity`, `status`), `students` (`ISC-YYYY-NNNN` sequence, `user_id` link, `source`), `enrolments` (`programme_type`, `dba_tier`, `mentor_id`, `payment_plan`, lifecycle `status` enum), `phase_assignments`, `phase_audit_log`, `enrolment_events`, and `dims_responses`.
+- [x] Add Zod contracts in `packages/contracts` for programmes, PhD phases / DBA blocks, and cohort CRUD/analytics DTOs.
+- [x] Build NestJS `ProgrammesModule` and `CohortsModule` (`controllers/`, `services/`, `repositories/`) with deterministic phase/block seed data, auto `{Season} {Year}` cohort naming, capacity soft-warnings, cohort avg progress queries, bulk mentor assignment, CSV export, and `audit_logs` tracking.
+- [x] Build `/admin/programmes` (PhD P0–P8 & DBA D/B1–B6/★Audit/C1–C5 reference matrices) and `/admin/cohorts` (Cohort list, Create Cohort modal, bulk actions).
+- [x] Add Vitest unit tests, Testcontainers/Supertest integration tests, MSW mocks, and Playwright smoke tests for programmes & cohorts.
 
 ### Phase 2B: Admissions Pipeline, Student Enrolment & Student Detail Lifecycle (§20G MVP, §30A, §30B, §11C)
 

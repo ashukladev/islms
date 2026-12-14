@@ -15,7 +15,9 @@
         "/verify-2fa",
         "/scholars",
         "/admin",
-        "/admin/mentor"
+        "/admin/mentor",
+        "/admin/programmes",
+        "/admin/cohorts"
       ]
     },
     "api": {
@@ -26,7 +28,9 @@
         "HealthModule",
         "AuthModule",
         "AuditRepository",
-        "AuthService"
+        "AuthService",
+        "ProgrammesModule",
+        "CohortsModule"
       ],
       "routes": [
         "/health",
@@ -36,7 +40,13 @@
         "/auth/session",
         "/auth/totp/setup",
         "/auth/totp/verify",
-        "/auth/totp/recovery"
+        "/auth/totp/recovery",
+        "/programmes",
+        "/programmes/:slug",
+        "/cohorts",
+        "/cohorts/:id",
+        "/cohorts/:id/assign-mentor",
+        "/cohorts/:id/export"
       ]
     }
   },
@@ -52,7 +62,16 @@
     "account",
     "verification",
     "twoFactor",
-    "audit_logs"
+    "audit_logs",
+    "programmes",
+    "phases",
+    "cohorts",
+    "students",
+    "enrolments",
+    "phase_assignments",
+    "phase_audit_log",
+    "enrolment_events",
+    "dims_responses"
   ],
   "contracts": [
     "HealthResponse",
@@ -62,7 +81,15 @@
     "TotpVerifyRequest",
     "Principal",
     "SessionResponse",
-    "LogoutResponse"
+    "LogoutResponse",
+    "ProgrammeDto",
+    "PhaseDto",
+    "ProgrammesListResponse",
+    "CohortSummaryDto",
+    "CohortsListResponse",
+    "CreateCohortRequest",
+    "UpdateCohortRequest",
+    "BulkAssignMentorRequest"
   ],
   "adrs": ["ADR-001", "ADR-002", "ADR-003", "ADR-004", "ADR-005"],
   "testing": {
