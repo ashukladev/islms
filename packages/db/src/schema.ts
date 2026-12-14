@@ -178,6 +178,26 @@ export type EnrolmentStatus =
   | "suspended"
   | "archived";
 export type PhaseAssignmentStatus = "locked" | "in_progress" | "completed";
+export type ApplicationStatus =
+  | "received"
+  | "under_review"
+  | "shortlisted"
+  | "interview_scheduled"
+  | "offer_sent"
+  | "enrolled"
+  | "rejected";
+export type PaymentStatus = "pending" | "paid" | "overdue" | "waived";
+export type PaymentMode = "bank_transfer" | "upi" | "card" | "cash" | "other";
+export type NotificationType =
+  | "welcome"
+  | "offer_sent"
+  | "rejection"
+  | "session_upcoming"
+  | "meet_missing"
+  | "payment_due"
+  | "programme_complete"
+  | "phase_reopened"
+  | "admin_manual";
 
 export const programmes = pgTable(
   "programmes",
@@ -343,6 +363,9 @@ export const enrolments = pgTable(
     cohortId: uuid("cohort_id").references(() => cohorts.id, {
       onDelete: "set null",
     }),
+    applicationId: uuid("application_id").references(() => applications.id, {
+      onDelete: "set null",
+    }),
     programmeType: text("programme_type").$type<ProgrammeType>().notNull(),
     dbaTier: text("dba_tier").$type<DbaTier | null>(),
     mentorId: text("mentor_id").references(() => users.id, {
@@ -383,6 +406,7 @@ export const enrolments = pgTable(
       sql`${table.status} in ('active', 'deferred', 'reactivated', 'completed', 'withdrawn', 'suspended', 'archived')`,
     ),
     index("enrolments_cohort_idx").on(table.cohortId),
+    index("enrolments_application_idx").on(table.applicationId),
     index("enrolments_mentor_idx").on(table.mentorId),
     index("enrolments_student_idx").on(table.studentId),
   ],
@@ -517,5 +541,168 @@ export const dimsResponses = pgTable(
   (table) => [
     index("dims_responses_enrolment_idx").on(table.enrolmentId),
     index("dims_responses_student_idx").on(table.studentId),
+  ],
+);
+
+export const applications = pgTable(
+  "applications",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    fullName: text("full_name").notNull(),
+    email: text("email").notNull(),
+    phone: text("phone"),
+    programmeId: uuid("programme_id")
+      .notNull()
+      .references(() => programmes.id, { onDelete: "restrict" }),
+    programmeType: text("programme_type").$type<ProgrammeType>().notNull(),
+    dbaTier: text("dba_tier").$type<DbaTier | null>(),
+    status: text("status")
+      .$type<ApplicationStatus>()
+      .notNull()
+      .default("received"),
+    source: text("source")
+      .$type<StudentSource>()
+      .notNull()
+      .default("application"),
+    researchTopic: text("research_topic"),
+    interviewAt: timestamp("interview_at", { withTimezone: true }),
+    interviewMeetUrl: text("interview_meet_url"),
+    notes: text("notes"),
+    reviewedBy: text("reviewed_by").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    check(
+      "applications_type_check",
+      sql`${table.programmeType} in ('phd', 'dba')`,
+    ),
+    check(
+      "applications_dba_tier_check",
+      sql`${table.dbaTier} is null or ${table.dbaTier} in ('focus', 'comprehensive')`,
+    ),
+    check(
+      "applications_status_check",
+      sql`${table.status} in ('received', 'under_review', 'shortlisted', 'interview_scheduled', 'offer_sent', 'enrolled', 'rejected')`,
+    ),
+    check(
+      "applications_source_check",
+      sql`${table.source} in ('application', 'direct', 'referral', 'import')`,
+    ),
+    uniqueIndex("applications_email_programme_uniq").on(
+      table.email,
+      table.programmeId,
+    ),
+    index("applications_status_created_idx").on(table.status, table.createdAt),
+  ],
+);
+
+export const applicationStatusLog = pgTable(
+  "application_status_log",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    applicationId: uuid("application_id")
+      .notNull()
+      .references(() => applications.id, { onDelete: "cascade" }),
+    fromStatus: text("from_status").$type<ApplicationStatus | null>(),
+    toStatus: text("to_status").$type<ApplicationStatus>().notNull(),
+    reason: text("reason"),
+    actorId: text("actor_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index("application_status_log_app_created_idx").on(
+      table.applicationId,
+      table.createdAt,
+    ),
+  ],
+);
+
+export const paymentRecords = pgTable(
+  "payment_records",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    enrolmentId: uuid("enrolment_id")
+      .notNull()
+      .references(() => enrolments.id, { onDelete: "cascade" }),
+    studentId: uuid("student_id")
+      .notNull()
+      .references(() => students.id, { onDelete: "cascade" }),
+    instalmentNo: integer("instalment_no").notNull(),
+    amountDue: integer("amount_due").notNull(),
+    amountPaid: integer("amount_paid").notNull().default(0),
+    currency: text("currency").notNull().default("INR"),
+    dueDate: date("due_date").notNull(),
+    paidAt: timestamp("paid_at", { withTimezone: true }),
+    status: text("status").$type<PaymentStatus>().notNull().default("pending"),
+    paymentMode: text("payment_mode").$type<PaymentMode | null>(),
+    invoiceNo: text("invoice_no").unique(),
+    notes: text("notes"),
+    recordedBy: text("recorded_by").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    check(
+      "payment_records_status_check",
+      sql`${table.status} in ('pending', 'paid', 'overdue', 'waived')`,
+    ),
+    check(
+      "payment_records_mode_check",
+      sql`${table.paymentMode} is null or ${table.paymentMode} in ('bank_transfer', 'upi', 'card', 'cash', 'other')`,
+    ),
+    uniqueIndex("payment_records_enrolment_instalment_uniq").on(
+      table.enrolmentId,
+      table.instalmentNo,
+    ),
+    index("payment_records_student_idx").on(table.studentId),
+  ],
+);
+
+export const notifications = pgTable(
+  "notifications",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    studentId: uuid("student_id").references(() => students.id, {
+      onDelete: "cascade",
+    }),
+    userId: text("user_id").references(() => users.id, {
+      onDelete: "cascade",
+    }),
+    adminOnly: boolean("admin_only").notNull().default(false),
+    type: text("type").$type<NotificationType>().notNull(),
+    title: text("title").notNull(),
+    body: text("body").notNull(),
+    readAt: timestamp("read_at", { withTimezone: true }),
+    actionUrl: text("action_url"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index("notifications_student_created_idx").on(
+      table.studentId,
+      table.createdAt,
+    ),
+    index("notifications_admin_created_idx").on(
+      table.adminOnly,
+      table.createdAt,
+    ),
   ],
 );
