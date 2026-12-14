@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import type { AchievementsService } from "../achievements/achievements.service.js";
 import type { AuditService } from "../auth/audit/audit.service.js";
 import type { PgBossService } from "../pg-boss/pg-boss.service.js";
 import type { StudentsRepository } from "./students.repository.js";
@@ -26,8 +27,11 @@ describe("StudentsService", () => {
     const pgBoss = {
       registerCron: vi.fn().mockResolvedValue(undefined),
     } as unknown as PgBossService;
+    const achievements = {
+      awardByTrigger: vi.fn().mockResolvedValue(undefined),
+    } as unknown as AchievementsService;
 
-    const service = new StudentsService(repo, audit, pgBoss);
+    const service = new StudentsService(repo, audit, pgBoss, achievements);
     await service.onModuleInit();
     expect(pgBoss.registerCron).toHaveBeenCalledWith(
       "auto_archive",

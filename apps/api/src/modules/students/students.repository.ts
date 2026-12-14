@@ -4,6 +4,8 @@ import type {
   EnrolStudentRequest,
   EnrolStudentResponse,
   PaymentPlan,
+  PhaseManagementResponse,
+  PhaseResumeRevisitRequest,
   Principal,
   ReassignEnrolmentRequest,
   StudentDetailResponse,
@@ -947,5 +949,278 @@ export class StudentsRepository {
 
       return ids.length;
     });
+  }
+
+  async getPhaseManagement(
+    studentId: string,
+    enrolmentId: string,
+    principal: Pick<Principal, "id" | "role">,
+  ): Promise<PhaseManagementResponse> {
+    if (principal.role === "mentor") {
+      await this.getStudentDetail(studentId, principal);
+    }
+
+    const [enrolment] = await this.db
+      .select({ id: enrolments.id, studentId: enrolments.studentId })
+      .from(enrolments)
+      .where(
+        and(
+          eq(enrolments.id, enrolmentId),
+          eq(enrolments.studentId, studentId),
+        ),
+      )
+      .limit(1);
+    if (!enrolment) {
+      throw new NotFoundException(
+        `Enrolment ${enrolmentId} not found for student ${studentId}.`,
+      );
+    }
+
+    const assignmentRows = await this.db
+      .select({
+        id: phaseAssignments.id,
+        enrolmentId: phaseAssignments.enrolmentId,
+        phaseId: phaseAssignments.phaseId,
+        phaseNo: phases.phaseNo,
+        blockCode: phases.blockCode,
+        label: phases.label,
+        programmeType: phases.programmeType,
+        coverageLevel: phases.coverageLevel,
+        status: phaseAssignments.status,
+        startedAt: phaseAssignments.startedAt,
+        completedAt: phaseAssignments.completedAt,
+        resumedAt: phaseAssignments.resumedAt,
+        resumeReason: phaseAssignments.resumeReason,
+      })
+      .from(phaseAssignments)
+      .innerJoin(phases, eq(phaseAssignments.phaseId, phases.id))
+      .where(eq(phaseAssignments.enrolmentId, enrolmentId))
+      .orderBy(asc(phases.phaseNo));
+
+    const assignmentIds = assignmentRows.map((a) => a.id);
+    const auditRows =
+      assignmentIds.length === 0
+        ? []
+        : await this.db
+            .select({
+              id: phaseAuditLog.id,
+              phaseAssignmentId: phaseAuditLog.phaseAssignmentId,
+              studentId: phaseAuditLog.studentId,
+              action: phaseAuditLog.action,
+              fromStatus: phaseAuditLog.fromStatus,
+              toStatus: phaseAuditLog.toStatus,
+              reason: phaseAuditLog.reason,
+              actorId: phaseAuditLog.actorId,
+              actorName: users.name,
+              createdAt: phaseAuditLog.createdAt,
+            })
+            .from(phaseAuditLog)
+            .leftJoin(users, eq(phaseAuditLog.actorId, users.id))
+            .where(inArray(phaseAuditLog.phaseAssignmentId, assignmentIds))
+            .orderBy(desc(phaseAuditLog.createdAt));
+
+    return {
+      enrolmentId,
+      studentId,
+      assignments: assignmentRows.map((row) => ({
+        id: row.id,
+        enrolmentId: row.enrolmentId,
+        phaseId: row.phaseId,
+        phaseNo: row.phaseNo,
+        blockCode: row.blockCode,
+        label: row.label,
+        programmeType: row.programmeType,
+        coverageLevel: row.coverageLevel,
+        status: row.status,
+        startedAt: row.startedAt ? row.startedAt.toISOString() : null,
+        completedAt: row.completedAt ? row.completedAt.toISOString() : null,
+        resumedAt: row.resumedAt ? row.resumedAt.toISOString() : null,
+        resumeReason: row.resumeReason,
+      })),
+      auditLog: auditRows.map((row) => ({
+        id: row.id,
+        phaseAssignmentId: row.phaseAssignmentId,
+        studentId: row.studentId,
+        action: row.action,
+        fromStatus: row.fromStatus,
+        toStatus: row.toStatus,
+        reason: row.reason,
+        actorId: row.actorId,
+        actorName: row.actorName ?? null,
+        createdAt: row.createdAt.toISOString(),
+      })),
+    };
+  }
+
+  async performPhaseAction(
+    studentId: string,
+    enrolmentId: string,
+    input: PhaseResumeRevisitRequest,
+    actor: Pick<Principal, "id" | "role">,
+  ): Promise<PhaseManagementResponse> {
+    if (actor.role !== "admin") {
+      throw new ForbiddenException(
+        "Only administrators can perform phase Resume/Revisit actions.",
+      );
+    }
+
+    const now = new Date();
+
+    await this.db.transaction(async (tx) => {
+      const [enrolment] = await tx
+        .select({
+          id: enrolments.id,
+          studentId: enrolments.studentId,
+          studentUserId: students.userId,
+        })
+        .from(enrolments)
+        .innerJoin(students, eq(enrolments.studentId, students.id))
+        .where(
+          and(
+            eq(enrolments.id, enrolmentId),
+            eq(enrolments.studentId, studentId),
+          ),
+        )
+        .limit(1);
+
+      if (!enrolment) {
+        throw new NotFoundException(
+          `Enrolment ${enrolmentId} not found for student ${studentId}.`,
+        );
+      }
+
+      const assignments = await tx
+        .select({
+          id: phaseAssignments.id,
+          phaseId: phaseAssignments.phaseId,
+          phaseNo: phases.phaseNo,
+          blockCode: phases.blockCode,
+          label: phases.label,
+          status: phaseAssignments.status,
+          startedAt: phaseAssignments.startedAt,
+        })
+        .from(phaseAssignments)
+        .innerJoin(phases, eq(phaseAssignments.phaseId, phases.id))
+        .where(eq(phaseAssignments.enrolmentId, enrolmentId))
+        .orderBy(asc(phases.phaseNo));
+
+      const target = assignments.find((a) => a.phaseId === input.targetPhaseId);
+      if (!target) {
+        throw new NotFoundException(
+          `Target phase ${input.targetPhaseId} not found in enrolment.`,
+        );
+      }
+
+      const currentActive = assignments.find((a) => a.status === "in_progress");
+
+      if (input.action === "revisit") {
+        if (currentActive && currentActive.id !== target.id) {
+          await tx
+            .update(phaseAssignments)
+            .set({ status: "paused", updatedAt: now })
+            .where(eq(phaseAssignments.id, currentActive.id));
+
+          await tx.insert(phaseAuditLog).values({
+            phaseAssignmentId: currentActive.id,
+            studentId,
+            action: "revisit_pause",
+            fromStatus: currentActive.status,
+            toStatus: "paused",
+            reason: input.reason,
+            actorId: actor.id,
+          });
+        }
+
+        await tx
+          .update(phaseAssignments)
+          .set({
+            status: "in_progress",
+            startedAt: target.startedAt ?? now,
+            completedAt: null,
+            resumedBy: actor.id,
+            resumedAt: now,
+            resumeReason: input.reason,
+            updatedAt: now,
+          })
+          .where(eq(phaseAssignments.id, target.id));
+
+        await tx.insert(phaseAuditLog).values({
+          phaseAssignmentId: target.id,
+          studentId,
+          action: "revisit",
+          fromStatus: target.status,
+          toStatus: "in_progress",
+          reason: input.reason,
+          actorId: actor.id,
+        });
+
+        await tx.insert(notifications).values({
+          studentId,
+          userId: enrolment.studentUserId,
+          adminOnly: false,
+          type: "phase_reopened",
+          title: `Phase Revisit: ${target.blockCode}`,
+          body: `Your mentor team has reopened ${target.blockCode} (${target.label}) for additional review.`,
+          actionUrl: "/scholars",
+        });
+      } else {
+        // Resume (advance forward)
+        if (currentActive && currentActive.id !== target.id) {
+          await tx
+            .update(phaseAssignments)
+            .set({
+              status: "completed",
+              completedAt: now,
+              updatedAt: now,
+            })
+            .where(eq(phaseAssignments.id, currentActive.id));
+
+          await tx.insert(phaseAuditLog).values({
+            phaseAssignmentId: currentActive.id,
+            studentId,
+            action: "resume_complete",
+            fromStatus: currentActive.status,
+            toStatus: "completed",
+            reason: input.reason,
+            actorId: actor.id,
+          });
+        }
+
+        await tx
+          .update(phaseAssignments)
+          .set({
+            status: "in_progress",
+            startedAt: target.startedAt ?? now,
+            completedAt: null,
+            resumedBy: actor.id,
+            resumedAt: now,
+            resumeReason: input.reason,
+            updatedAt: now,
+          })
+          .where(eq(phaseAssignments.id, target.id));
+
+        await tx.insert(phaseAuditLog).values({
+          phaseAssignmentId: target.id,
+          studentId,
+          action: "resume",
+          fromStatus: target.status,
+          toStatus: "in_progress",
+          reason: input.reason,
+          actorId: actor.id,
+        });
+
+        await tx.insert(notifications).values({
+          studentId,
+          userId: enrolment.studentUserId,
+          adminOnly: false,
+          type: "phase_reopened",
+          title: `Phase Resumed: ${target.blockCode}`,
+          body: `You have been advanced to ${target.blockCode} (${target.label}).`,
+          actionUrl: "/scholars",
+        });
+      }
+    });
+
+    return this.getPhaseManagement(studentId, enrolmentId, actor);
   }
 }
