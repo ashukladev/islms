@@ -14,7 +14,9 @@ RUN bun install --frozen-lockfile --ignore-scripts
 FROM deps AS build
 
 ARG SITE_URL=http://localhost:3000
+ARG API_PROXY_URL=http://127.0.0.1:3001
 ENV SITE_URL=${SITE_URL}
+ENV API_PROXY_URL=${API_PROXY_URL}
 ENV NEXT_TELEMETRY_DISABLED=1
 
 COPY . .
