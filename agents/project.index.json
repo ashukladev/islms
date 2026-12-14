@@ -17,7 +17,10 @@
         "/admin",
         "/admin/mentor",
         "/admin/programmes",
-        "/admin/cohorts"
+        "/admin/cohorts",
+        "/admin/applications",
+        "/admin/students",
+        "/admin/students/[id]"
       ]
     },
     "api": {
@@ -30,7 +33,10 @@
         "AuditRepository",
         "AuthService",
         "ProgrammesModule",
-        "CohortsModule"
+        "CohortsModule",
+        "PgBossModule",
+        "StudentsModule",
+        "AdmissionsModule"
       ],
       "routes": [
         "/health",
@@ -46,7 +52,15 @@
         "/cohorts",
         "/cohorts/:id",
         "/cohorts/:id/assign-mentor",
-        "/cohorts/:id/export"
+        "/cohorts/:id/export",
+        "/applications",
+        "/applications/:id",
+        "/applications/:id/transition",
+        "/students",
+        "/students/:id",
+        "/students/:id/enrolments/:enrolmentId/reassign",
+        "/students/:id/enrolments/:enrolmentId/transition",
+        "/students/:id/enrolments/:enrolmentId/dims"
       ]
     }
   },
@@ -71,7 +85,11 @@
     "phase_assignments",
     "phase_audit_log",
     "enrolment_events",
-    "dims_responses"
+    "dims_responses",
+    "applications",
+    "application_status_log",
+    "payment_records",
+    "notifications"
   ],
   "contracts": [
     "HealthResponse",
@@ -89,7 +107,17 @@
     "CohortsListResponse",
     "CreateCohortRequest",
     "UpdateCohortRequest",
-    "BulkAssignMentorRequest"
+    "BulkAssignMentorRequest",
+    "ApplicationDto",
+    "CreateApplicationRequest",
+    "TransitionApplicationRequest",
+    "EnrolStudentRequest",
+    "UpdateStudentRequest",
+    "ReassignEnrolmentRequest",
+    "TransitionEnrolmentRequest",
+    "UpsertDimsRequest",
+    "StudentSummaryDto",
+    "StudentDetailResponse"
   ],
   "adrs": ["ADR-001", "ADR-002", "ADR-003", "ADR-004", "ADR-005"],
   "testing": {

@@ -37,14 +37,9 @@
 - [x] Build `/admin/programmes` (PhD P0–P8 & DBA D/B1–B6/★Audit/C1–C5 reference matrices) and `/admin/cohorts` (Cohort list, Create Cohort modal, bulk actions).
 - [x] Add Vitest unit tests, Testcontainers/Supertest integration tests, MSW mocks, and Playwright smoke tests for programmes & cohorts.
 
-### Phase 2B: Admissions Pipeline, Student Enrolment & Student Detail Lifecycle (§20G MVP, §30A, §30B, §11C)
+### Phase 2B: Admissions Pipeline, Student Enrolment & Student Detail Lifecycle (§20G MVP, §30A, §30B, §11C) — Completed
 
-- [ ] **(HITL Schema Gate)** Design and migrate `applications` (with unique `(email, programme_id)`, `programme_type`, `dba_tier`, `status` enum, `interview_at`, `interview_meet_url`, `notes`) and append-only `application_status_log` in `packages/db`.
-- [ ] Add Zod contracts in `packages/contracts` for admissions pipeline transitions, 4-step enrolment wizard, DIMS 5-dimension scores, and lifecycle transitions.
-- [ ] Build NestJS `AdmissionsModule` enforcing strict stage transitions (`received → under_review → shortlisted → interview_scheduled → offer_sent → enrolled`; `rejected` from any stage; no stage skipping), append-only status history, duplicate email checks, and automatic transactional §30A enrolment when `status → 'enrolled'`.
-- [ ] Build NestJS `StudentsModule` implementing transactional §30A enrolment (creating `students`, `enrolments`, first `payment_records`, initial `P0`/`D` `phase_assignments`, welcome `notifications`; mentor ≥8 active student warning), §30B profile edits & mentor/programme reassignment with `audit_logs`, §11C DIMS editor, lifecycle transitions (`active | deferred | reactivated | completed | withdrawn | suspended | archived`), and daily `pg-boss` `auto_archive` cron after 90-day `withdrawn` grace period.
-- [ ] Build `/admin/applications` (flat MVP Kanban + Application Detail + status history + manual application form), `/admin/students` (All Students table + 4-step Enrolment Wizard), and `/admin/students/[id]` (Full Student Detail §11C/§30B with conditional PhD phase vs DBA block UI).
-- [ ] Add unit, Testcontainers/Supertest transition & isolation tests, MSW mocks, and Playwright E2E tests for admissions and enrolment.
+*(All Phase 2B tasks moved to `COMPLETED TASKS` below.)*
 
 ### Phase 2C: Sessions, Google Meet Links, Dual Mentor Notes, Calendar & Mentor Workload (§10A, §10B, §10C, Calendar, §20E)
 
@@ -71,6 +66,13 @@
 - [ ] Pass full Tier 2 verification across the completed MVP Admin Dashboard (`lint`, `typecheck`, `build`, Vitest, Supertest/Testcontainers, MSW, and Playwright E2E suites).
 
 # COMPLETED TASKS
+
+- [x] **(Phase 2B)** Install approved `pg-boss` dependency in `apps/api` and add `PgBossModule` for PostgreSQL-backed background cron jobs.
+- [x] **(Phase 2B / HITL Schema Gate)** Design and migrate `applications`, `application_status_log`, `payment_records`, `notifications`, and `enrolments.application_id` in `packages/db`.
+- [x] **(Phase 2B)** Add Zod contracts in `packages/contracts` for admissions pipeline transitions, 4-step §30A enrolment, §30B profile/reassignment, §11C DIMS scores, and lifecycle transitions.
+- [x] **(Phase 2B)** Build NestJS `StudentsModule` (transactional §30A enrolment with Better Auth student user provisioning, `ISC-YYYY-NNNN` code, initial phase/block unlock, payment schedule, welcome notification, mentor ≥8 warning; §30B profile & reassignment; §11C DIMS & lifecycle; mentor-scoped read isolation; daily `pg-boss` `auto_archive` cron) and `AdmissionsModule` (strict pipeline transitions, duplicate email guard, automatic §30A enrolment on `enrolled`).
+- [x] **(Phase 2B)** Build `/admin/applications` (flat MVP Kanban + table + detail modal + status history + manual application form), `/admin/students` (All Students table + 4-step Enrolment Wizard), and `/admin/students/[id]` (§11C/§30B Student Detail with conditional PhD phase vs DBA block UI, DIMS editor, lifecycle controls, and payment schedule).
+- [x] **(Phase 2B)** Add unit, Testcontainers/Supertest transition & mentor-isolation integration tests, MSW mocks, and Playwright E2E smoke tests for Phase 2B.
 
 - [x] **(Goal A)** Install approved `qrcode` and `@types/qrcode` dependencies in `apps/web` and update `bun.lock`.
 - [x] **(Goal A)** Add `TotpRecoveryRequestSchema` and `TotpChallengeResponseSchema` in `packages/contracts`, update `AuthController.recoveryTotp`, add `@Public() GET /auth/totp/challenge`, and scope `@SkipThrottle` buckets so login/TOTP limits apply only to their target endpoints.
