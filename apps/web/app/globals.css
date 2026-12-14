@@ -772,7 +772,7 @@ canvas {
   font-weight: 700;
 }
 
-.auth-form input,
+.auth-form input:not([type="checkbox"]),
 .setup-uri {
   width: 100%;
   min-height: 42px;
@@ -815,10 +815,11 @@ canvas {
   line-height: 1.45;
 }
 
-.login-admin-checkbox {
+.auth-form .login-admin-checkbox {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  width: fit-content;
   margin-top: 2px;
   color: var(--ink-secondary);
   font-size: 12px;
@@ -826,9 +827,13 @@ canvas {
   cursor: pointer;
 }
 
-.login-admin-checkbox input {
-  width: auto;
+.auth-form .login-admin-checkbox input[type="checkbox"] {
+  width: 14px;
+  height: 14px;
+  min-height: 0;
+  padding: 0;
   margin: 0;
+  flex-shrink: 0;
   accent-color: var(--brand-navy);
   cursor: pointer;
 }
