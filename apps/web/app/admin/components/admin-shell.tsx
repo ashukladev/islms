@@ -54,7 +54,24 @@ const navItems: NavItem[] = [
     href: "/admin/mentors",
     status: "Active",
   },
-  { key: "documents", label: "Documents & Vault", status: "Phase 2D" },
+  {
+    key: "documents",
+    label: "Documents & Vault",
+    href: "/admin/documents",
+    status: "Active",
+  },
+  {
+    key: "achievements",
+    label: "Achievements",
+    href: "/admin/achievements",
+    status: "Active",
+  },
+  {
+    key: "scholar-vault",
+    label: "Scholar Vault",
+    href: "/admin/scholar-vault",
+    status: "Active",
+  },
   { key: "payments", label: "Payments & Audit", status: "Phase 2E" },
 ];
 
