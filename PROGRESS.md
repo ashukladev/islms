@@ -45,13 +45,9 @@
 
 *(All Phase 2C tasks moved to `COMPLETED TASKS` below.)*
 
-### Phase 2D: Documents Pipeline, Recycle Bin, Resume/Revisit, Achievements & Scholar Vault (§11A, §11B, §20B, §20C)
+### Phase 2D: Documents Pipeline, Recycle Bin, Resume/Revisit, Achievements & Scholar Vault (§11A, §11B, §20B, §20C) — Completed
 
-- [ ] **(HITL Schema Gate)** Design and migrate `documents` (`storage_key`, `file_name`, `mime_type`, `file_size_bytes`, `uploaded_by`, `uploaded_by_admin`, `visible_to_student`, `withdrawn_by_student`, `deleted_at`), `achievement_types`, `student_achievements`, and `scholar_vault_items` in `packages/db`.
-- [ ] Implement `StoragePort` (`LocalDiskStorageAdapter` on private `uploads_data` volume) and NestJS `DocumentsModule` with magic-byte MIME validation (PDF, DOCX, PPTX, XLSX, JPG, PNG), size limits (10MB doc / 25MB max), opaque UUID storage keys, authenticated streaming downloads (`X-Content-Type-Options: nosniff`), `visible_to_student` gating, soft-delete/restore, and nightly `pg-boss` hard-delete cron after 30-day Recycle Bin retention.
-- [ ] Implement admin-only Phase Resume/Revisit controls (§20B: ≥10-char mandatory reason, `phase_assignments` mutation, `phase_audit_log` + `audit_logs`, student notification) and Achievements/Scholar Vault services (§20C: event-driven auto-awarded `student_achievements` read-only in admin + curated `scholar_vault_items` add/remove).
-- [ ] Build `/admin/documents` (§11A upload + visibility toggle + streaming download), `/admin/documents/recycle-bin` (§11B amber/red expiry countdown + restore/hard-delete), Resume/Revisit UI controls on student detail, and `/admin/achievements` + `/admin/scholar-vault`.
-- [ ] Add magic-byte rejection tests, `visible_to_student` / IDOR download tests, 30-day retention purge tests, admin-only Resume/Revisit guard tests, and Playwright E2E tests.
+*(All Phase 2D tasks moved to `COMPLETED TASKS` below.)*
 
 ### Phase 2E: Payments, In-App Notifications, Live Dashboard Home, Audit Trail, Assessments & Staff Settings (§30C, §14A, §30D, Dashboard Home)
 
@@ -62,6 +58,12 @@
 - [ ] Pass full Tier 2 verification across the completed MVP Admin Dashboard (`lint`, `typecheck`, `build`, Vitest, Supertest/Testcontainers, MSW, and Playwright E2E suites).
 
 # COMPLETED TASKS
+
+- [x] **(Phase 2D / HITL Schema Gate)** Design and migrate `documents`, `achievement_types`, `student_achievements`, `scholar_vault_items`, `phase_assignments` `'paused'` status, and optional `UPLOADS_DIR` env setting in `packages/db`, `packages/config`, and `.env.example`.
+- [x] **(Phase 2D)** Add Zod contracts in `packages/contracts` for documents, recycle bin, §20B phase Resume/Revisit, achievements, and scholar vault DTOs.
+- [x] **(Phase 2D)** Implement `StoragePort` (`LocalDiskStorageAdapter` on `UPLOADS_DIR`), `DocumentsModule` (magic-byte MIME validation, 10MB/25MB size limits, opaque UUID keys, authenticated streaming downloads with `X-Content-Type-Options: nosniff`, `visible_to_student` gating, mentor cohort/mentee scoping, soft-delete/restore, and nightly `pg-boss` 30-day Recycle Bin purge cron), admin-only §20B Phase Resume/Revisit in `StudentsModule`, `AchievementsModule` (event-driven auto-awarding), and `ScholarVaultModule`.
+- [x] **(Phase 2D)** Build `/admin/documents`, `/admin/documents/recycle-bin`, §20B Resume/Revisit UI controls on `/admin/students/[id]`, `/admin/achievements`, and `/admin/scholar-vault`.
+- [x] **(Phase 2D)** Add magic-byte unit tests, Testcontainers/Supertest integration tests (magic-byte rejection, `visible_to_student` / IDOR download isolation, 30-day retention purge, admin-only Resume/Revisit guard, Scholar Vault), MSW mocks, and Playwright E2E coverage for Phase 2D.
 
 - [x] **(Phase 2C / HITL Schema Gate)** Design and migrate `sessions`, `session_notes`, and append-only `session_notes_log` (with mutation-blocking trigger) in `packages/db`.
 - [x] **(Phase 2C)** Add Zod contracts in `packages/contracts` for session CRUD, strict Google Meet URL regex, dual mentor notes, student-safe `StudentSessionNoteDto`, calendar month query/response, and mentor workload DTOs.
