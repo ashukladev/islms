@@ -29,7 +29,12 @@
         "/admin/documents",
         "/admin/documents/recycle-bin",
         "/admin/achievements",
-        "/admin/scholar-vault"
+        "/admin/scholar-vault",
+        "/admin/assessments",
+        "/admin/payments",
+        "/admin/notifications",
+        "/admin/audit-trail",
+        "/admin/settings"
       ]
     },
     "api": {
@@ -49,7 +54,13 @@
         "SessionsModule",
         "AchievementsModule",
         "DocumentsModule",
-        "ScholarVaultModule"
+        "ScholarVaultModule",
+        "PaymentsModule",
+        "NotificationsModule",
+        "AssessmentsModule",
+        "DashboardModule",
+        "AuditModule",
+        "AdminUsersModule"
       ],
       "routes": [
         "/health",
@@ -94,7 +105,21 @@
         "/documents/:id/hard",
         "/achievements",
         "/scholar-vault",
-        "/scholar-vault/:id"
+        "/scholar-vault/:id",
+        "/payments",
+        "/payments/:id/record",
+        "/notifications",
+        "/notifications/:id/read",
+        "/notifications/preview",
+        "/notifications/manual",
+        "/assessments",
+        "/assessments/:id/review",
+        "/dashboard/home",
+        "/audit-logs",
+        "/admin/users",
+        "/admin/users/:id/role",
+        "/admin/users/:id/status",
+        "/admin/users/:id/reset-totp"
       ]
     }
   },
@@ -130,7 +155,8 @@
     "documents",
     "achievement_types",
     "student_achievements",
-    "scholar_vault_items"
+    "scholar_vault_items",
+    "assessment_reviews"
   ],
   "contracts": [
     "HealthResponse",
@@ -178,7 +204,16 @@
     "AchievementsOverviewResponse",
     "ScholarVaultItemDto",
     "CreateScholarVaultItemRequest",
-    "ScholarVaultListResponse"
+    "ScholarVaultListResponse",
+    "PaymentsOverviewResponse",
+    "RecordPaymentRequest",
+    "NotificationsListResponse",
+    "SendManualNotificationRequest",
+    "AssessmentReviewDto",
+    "DashboardHomeResponse",
+    "AuditTrailResponse",
+    "AdminUsersListResponse",
+    "ProvisionAdminUserRequest"
   ],
   "adrs": ["ADR-001", "ADR-002", "ADR-003", "ADR-004", "ADR-005"],
   "testing": {

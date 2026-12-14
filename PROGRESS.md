@@ -49,15 +49,17 @@
 
 *(All Phase 2D tasks moved to `COMPLETED TASKS` below.)*
 
-### Phase 2E: Payments, In-App Notifications, Live Dashboard Home, Audit Trail, Assessments & Staff Settings (§30C, §14A, §30D, Dashboard Home)
+### Phase 2E: Payments, In-App Notifications, Live Dashboard Home, Audit Trail, Assessments & Staff Settings (§30C, §14A, §30D, Dashboard Home) — Completed
 
-- [ ] **(HITL Schema Gate)** Design and migrate `payment_records` (`instalment_no`, `amount_due`, `amount_paid`, `due_date`, `paid_at`, `status`, `payment_mode`, `invoice_no` `INV-YYYY-seq-letter`), `notifications` (`student_id`, `admin_only`, `type`, `title`, `body`, `read_at`, `action_url`), and Threshold 1 / Threshold 2 assessment review records in `packages/db`.
-- [ ] Build NestJS `PaymentsModule` (admin-only manual payment recording for `full | 50-50 | 3-instalment`, invoice number generator, quarterly revenue/pending/overdue aggregates, and nightly `pg-boss` overdue cron) and `NotificationsModule` (all 6 trigger types + `admin_manual` single/cohort bulk insert with recipient preview).
-- [ ] Build NestJS `DashboardModule` (read-only cross-module Drizzle query service powering KPIs, SLA action alerts, Active Students table, Today's Sessions, Mini Calendar, By Programme breakdown, Resume/Revisit widget, Quarterly Enrolment, Application Pipeline counts, and Recent Activity feed), `AuditModule` (read-only searchable viewer over `audit_logs`), and `AdminUsersModule` (user provisioning, deactivation, 3-role assignment, TOTP reset).
-- [ ] Build live `/admin` Dashboard Home (replacing Phase 1 shell), `/admin/payments` (§30C), `/admin/notifications` (§14A), `/admin/assessments` (Threshold 1 / Threshold 2 review queues), `/admin/audit-trail`, `/admin/settings` (§30D), and complete collapsible admin sidebar matching `Incepto_Scholars_Admin.md`.
-- [ ] Pass full Tier 2 verification across the completed MVP Admin Dashboard (`lint`, `typecheck`, `build`, Vitest, Supertest/Testcontainers, MSW, and Playwright E2E suites).
+*(All Phase 2E tasks moved to `COMPLETED TASKS` below.)*
 
 # COMPLETED TASKS
+
+- [x] **(Phase 2E / HITL Schema Gate)** Design and migrate `assessment_reviews` (Threshold 1 / Threshold 2) and Phase 2E `NotificationType` values (`document_shared`, `phase_complete`) in `packages/db`, building on existing `payment_records` and `notifications`.
+- [x] **(Phase 2E)** Add Zod contracts in `packages/contracts` for `PaymentsModule`, `NotificationsModule`, `AssessmentsModule`, `DashboardModule`, `AuditModule`, and `AdminUsersModule`.
+- [x] **(Phase 2E)** Build NestJS `PaymentsModule` (manual payment recording, `INV-YYYY-seq-letter`, quarterly KPIs, nightly `pg-boss` overdue cron), `NotificationsModule` (recipient preview, bulk `admin_manual`, `document_shared` hook, read-state), `AssessmentsModule` (T1/T2 queue + review), `DashboardModule`, `AuditModule`, and `AdminUsersModule` (provisioning, role change, deactivation + session revocation, TOTP reset).
+- [x] **(Phase 2E)** Build live `/admin` Dashboard Home, `/admin/payments`, `/admin/notifications`, `/admin/assessments`, `/admin/audit-trail`, `/admin/settings`, and complete admin sidebar in `AdminShell`.
+- [x] **(Phase 2E)** Pass Tier 2 verification (`lint`, `typecheck`, `build`, Vitest, Testcontainers/Supertest integration, MSW mocks, and Playwright E2E routes).
 
 - [x] **(Phase 2D / HITL Schema Gate)** Design and migrate `documents`, `achievement_types`, `student_achievements`, `scholar_vault_items`, `phase_assignments` `'paused'` status, and optional `UPLOADS_DIR` env setting in `packages/db`, `packages/config`, and `.env.example`.
 - [x] **(Phase 2D)** Add Zod contracts in `packages/contracts` for documents, recycle bin, §20B phase Resume/Revisit, achievements, and scholar vault DTOs.
