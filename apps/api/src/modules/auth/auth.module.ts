@@ -101,6 +101,6 @@ import { accountKey, forwardedIp } from "./rate-limit.js";
     { provide: APP_GUARD, useExisting: RolesGuard },
     { provide: APP_GUARD, useExisting: ThrottlerGuard },
   ],
-  exports: [BETTER_AUTH, AuthService],
+  exports: [AUTH_DATABASE, AuditService, BETTER_AUTH, AuthService],
 })
 export class AuthModule {}
