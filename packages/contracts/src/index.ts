@@ -65,6 +65,43 @@ export {
   MentorOptionDtoSchema,
   UpdateCohortRequestSchema,
 } from "./cohorts.js";
+export type {
+  AchievementsOverviewResponse,
+  AchievementTriggerEvent,
+  AchievementTypeDto,
+  CreateScholarVaultItemRequest,
+  DocumentDto,
+  DocumentFileType,
+  DocumentsListResponse,
+  PhaseActionType,
+  PhaseAuditLogDto,
+  PhaseManagementResponse,
+  PhaseResumeRevisitRequest,
+  ScholarVaultItemDto,
+  ScholarVaultListResponse,
+  StudentAchievementDto,
+  UpdateDocumentVisibility,
+  UploadDocumentMetadata,
+} from "./documents.js";
+export {
+  AchievementsOverviewResponseSchema,
+  AchievementTriggerEventSchema,
+  AchievementTypeDtoSchema,
+  CreateScholarVaultItemRequestSchema,
+  DOCUMENT_SIZE_LIMITS,
+  DocumentDtoSchema,
+  DocumentFileTypeSchema,
+  DocumentsListResponseSchema,
+  PhaseActionTypeSchema,
+  PhaseAuditLogDtoSchema,
+  PhaseManagementResponseSchema,
+  PhaseResumeRevisitRequestSchema,
+  ScholarVaultItemDtoSchema,
+  ScholarVaultListResponseSchema,
+  StudentAchievementDtoSchema,
+  UpdateDocumentVisibilitySchema,
+  UploadDocumentMetadataSchema,
+} from "./documents.js";
 export type { HealthResponse } from "./health.js";
 export { HealthResponseSchema } from "./health.js";
 export type {
