@@ -98,3 +98,77 @@ test("renders all 6 marketing routes and Screen A1 login", async ({ page }) => {
     "admin@incepto.local",
   );
 });
+
+test("protects 2FA routes and renders QR setup or challenge verification", async ({
+  page,
+}) => {
+  await page.goto("/setup-2fa");
+  await expect(page).toHaveURL(/\/login$/);
+
+  await page.goto("/verify-2fa");
+  await expect(page).toHaveURL(/\/login$/);
+
+  await page.goto("/login");
+  await page.getByRole("tab", { name: "Mentor" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Mentor Login" }),
+  ).toBeVisible();
+  await page.getByLabel("Sign in as Administrator").check();
+  await expect(page.getByLabel("Mentor Email Address")).toHaveValue(
+    "admin@incepto.local",
+  );
+  await page
+    .getByRole("textbox", { name: "Password (min 12 characters)" })
+    .fill("InceptoDemo123!");
+  await page.getByRole("button", { name: "Sign In" }).click();
+
+  await page.waitForURL(/\/(setup-2fa|verify-2fa|admin)$/);
+  const url = page.url();
+
+  if (url.endsWith("/setup-2fa")) {
+    await expect(
+      page.getByRole("heading", { name: "Set up two-factor authentication" }),
+    ).toBeVisible();
+    await page
+      .getByRole("textbox", { name: "Administrator password" })
+      .fill("InceptoDemo123!");
+    await page.getByRole("button", { name: "Continue to QR setup" }).click();
+
+    await expect(
+      page.getByRole("img", { name: /Authenticator QR code/i }),
+    ).toBeVisible();
+    await page.getByText(/Can't scan the QR code/i).click();
+    await expect(page.getByText(/Setup key \(Base32\)/i)).toBeVisible();
+
+    const backupCodes = page.locator(".backup-code-item");
+    await expect(backupCodes).toHaveCount(10);
+
+    await page.getByLabel(/6-digit authenticator code/i).fill("123456");
+    await page.getByRole("button", { name: "Verify and activate 2FA" }).click();
+    await expect(page.locator(".form-error")).toContainText(
+      /saved your backup recovery codes/i,
+    );
+  } else if (url.endsWith("/verify-2fa")) {
+    await expect(
+      page.getByRole("heading", { name: "Two-factor verification" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("tab", { name: "Authenticator app" }),
+    ).toHaveAttribute("aria-selected", "true");
+    await page.getByRole("tab", { name: "Recovery code" }).click();
+    await expect(page.getByLabel(/Backup recovery code/i)).toBeVisible();
+  }
+
+  for (const viewport of [
+    { width: 375, height: 812 },
+    { width: 1440, height: 900 },
+  ]) {
+    await page.setViewportSize(viewport);
+    const overflow = await page.evaluate(
+      () =>
+        document.documentElement.scrollWidth -
+        document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  }
+});

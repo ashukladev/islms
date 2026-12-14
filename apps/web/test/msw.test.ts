@@ -10,6 +10,12 @@ const server = setupServer(
   http.post("http://api.test/auth/login", () =>
     HttpResponse.json({ message: "Authentication required" }, { status: 401 }),
   ),
+  http.get("http://api.test/auth/totp/challenge", () =>
+    HttpResponse.json({ pending: true }),
+  ),
+  http.post("http://api.test/auth/totp/recovery", () =>
+    HttpResponse.json({ token: "session-token" }),
+  ),
 );
 
 beforeAll(() => server.listen());
@@ -40,4 +46,20 @@ it("can mock a denied login entrypoint", async () => {
     }),
   });
   expect(response.status).toBe(401);
+});
+
+it("can mock the 2FA challenge status and backup recovery contracts", async () => {
+  const challengeResponse = await fetch("http://api.test/auth/totp/challenge");
+  expect(await challengeResponse.json()).toEqual({ pending: true });
+
+  const recoveryResponse = await fetch("http://api.test/auth/totp/recovery", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      code: "mYjoA-4DCrI",
+      turnstileToken: "test-token",
+    }),
+  });
+  expect(recoveryResponse.status).toBe(200);
+  expect(await recoveryResponse.json()).toEqual({ token: "session-token" });
 });

@@ -755,7 +755,329 @@ canvas {
 }
 
 .auth-card.wide-auth-card {
-  width: min(720px, 100%);
+  width: min(760px, 100%);
+}
+
+.auth-intro {
+  margin: 8px 0 0;
+  color: var(--ink-secondary);
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+.totp-header-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.totp-header-row h1 {
+  margin: 0;
+}
+
+.setup-totp-container {
+  display: grid;
+  gap: 20px;
+  margin-top: 22px;
+}
+
+.totp-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.totp-steps li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background: var(--brand-background);
+  padding: 10px 12px;
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.totp-steps li.active {
+  border-color: var(--brand-navy);
+  background: var(--card-white);
+  color: var(--brand-navy);
+}
+
+.totp-steps li.done {
+  border-color: var(--brand-teal);
+  background: var(--teal-soft);
+  color: var(--brand-teal);
+}
+
+.totp-step-num {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--brand-surface);
+  color: var(--brand-navy);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.totp-steps li.active .totp-step-num {
+  background: var(--brand-navy);
+  color: var(--on-dark);
+}
+
+.totp-steps li.done .totp-step-num {
+  background: var(--brand-teal);
+  color: var(--on-dark);
+}
+
+.setup-steps {
+  display: grid;
+  gap: 18px;
+}
+
+.totp-panel {
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  background: var(--brand-background);
+  padding: 20px;
+}
+
+.totp-panel.auth-form {
+  margin-top: 0;
+}
+
+.totp-panel h2 {
+  margin: 0;
+  color: var(--brand-navy);
+  font-size: 1.08rem;
+}
+
+.totp-panel-copy {
+  margin: 6px 0 0;
+  color: var(--ink-secondary);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.totp-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.totp-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.totp-small-btn {
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 0.8rem;
+}
+
+.totp-qr-layout {
+  display: grid;
+  grid-template-columns: 224px minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
+  margin-top: 16px;
+}
+
+.qr-frame {
+  width: 224px;
+  height: 224px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  background: white;
+  padding: 12px;
+}
+
+.qr-frame img {
+  display: block;
+  width: 200px;
+  height: 200px;
+}
+
+.totp-qr-fallback {
+  margin: 0;
+  text-align: center;
+  color: var(--ink-muted);
+  font-size: 0.82rem;
+}
+
+.totp-qr-meta {
+  display: grid;
+  gap: 8px;
+}
+
+.totp-meta-label {
+  display: block;
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.totp-meta-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+
+.totp-meta-list div {
+  display: grid;
+  gap: 2px;
+}
+
+.totp-meta-list dt {
+  color: var(--ink-muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.totp-meta-list dd {
+  margin: 0;
+  color: var(--brand-navy);
+  font-size: 13px;
+  font-weight: 600;
+  word-break: break-word;
+}
+
+.manual-secret-details {
+  margin-top: 14px;
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 12px;
+}
+
+.manual-secret-details summary {
+  cursor: pointer;
+  color: var(--brand-teal);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.manual-secret-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background: var(--card-white);
+  padding: 12px 14px;
+}
+
+.manual-secret-code {
+  display: block;
+  margin-top: 4px;
+  color: var(--brand-navy);
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  word-break: break-all;
+}
+
+.backup-codes-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+}
+
+.backup-code-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  background: var(--card-white);
+  padding: 8px 12px;
+}
+
+.backup-code-index {
+  color: var(--ink-muted);
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.backup-code-item code {
+  color: var(--brand-navy);
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.totp-confirm-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  color: var(--brand-navy);
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.totp-confirm-check input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--brand-navy);
+  cursor: pointer;
+}
+
+.auth-form input.otp-input {
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.35em;
+  text-align: center;
+}
+
+.auth-form input.recovery-code-input {
+  font-size: 1rem;
+  letter-spacing: 0.12em;
+}
+
+.totp-mode-tabs {
+  margin-top: 18px;
+}
+
+.totp-back-link {
+  display: inline-block;
+  width: fit-content;
+  color: var(--brand-teal);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.totp-back-link:hover {
+  text-decoration: underline;
 }
 
 .auth-form {
@@ -1039,5 +1361,19 @@ canvas {
 
   .pen-login-card {
     padding: 28px 20px;
+  }
+
+  .auth-card {
+    padding: 24px 18px;
+  }
+
+  .totp-steps,
+  .totp-qr-layout,
+  .backup-codes-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .qr-frame {
+    margin: 0 auto;
   }
 }

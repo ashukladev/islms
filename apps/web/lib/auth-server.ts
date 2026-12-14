@@ -36,6 +36,35 @@ export async function getAuthSession(): Promise<AuthSession> {
   return (await response.json()) as AuthSession;
 }
 
+export async function getTwoFactorChallengePending(): Promise<boolean> {
+  const cookieStore = await cookies();
+  const cookieHeader = cookieStore
+    .getAll()
+    .map((cookie) => `${cookie.name}=${cookie.value}`)
+    .join("; ");
+  if (!cookieHeader) {
+    return false;
+  }
+  const apiUrl = (process.env.API_PROXY_URL ?? "http://127.0.0.1:3001").replace(
+    /\/$/,
+    "",
+  );
+
+  try {
+    const response = await fetch(`${apiUrl}/auth/totp/challenge`, {
+      cache: "no-store",
+      headers: { cookie: cookieHeader },
+    });
+    if (!response.ok) {
+      return false;
+    }
+    const payload = (await response.json()) as { pending?: boolean };
+    return payload.pending === true;
+  } catch {
+    return false;
+  }
+}
+
 export async function requirePrincipal(allowedRoles: UserRole[]) {
   const session = await getAuthSession();
   if (!session.authenticated || !session.principal) {
