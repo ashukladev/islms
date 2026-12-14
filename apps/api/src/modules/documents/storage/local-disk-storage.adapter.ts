@@ -2,14 +2,16 @@ import { createReadStream } from "node:fs";
 import { access, mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { Readable } from "node:stream";
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable, Optional } from "@nestjs/common";
 import type { StoragePort } from "./storage.port.js";
+
+export const UPLOADS_ROOT_DIR = Symbol("UPLOADS_ROOT_DIR");
 
 @Injectable()
 export class LocalDiskStorageAdapter implements StoragePort {
   private readonly rootDir: string;
 
-  constructor(rootDir?: string) {
+  constructor(@Optional() @Inject(UPLOADS_ROOT_DIR) rootDir?: string) {
     this.rootDir = path.resolve(
       rootDir ?? process.env.UPLOADS_DIR ?? "./uploads",
     );
