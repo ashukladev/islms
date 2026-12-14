@@ -72,7 +72,36 @@ const navItems: NavItem[] = [
     href: "/admin/scholar-vault",
     status: "Active",
   },
-  { key: "payments", label: "Payments & Audit", status: "Phase 2E" },
+  {
+    key: "assessments",
+    label: "Assessments (T1/T2)",
+    href: "/admin/assessments",
+    status: "Active",
+  },
+  {
+    key: "payments",
+    label: "Payments (§30C)",
+    href: "/admin/payments",
+    status: "Active",
+  },
+  {
+    key: "notifications",
+    label: "Notifications (§14A)",
+    href: "/admin/notifications",
+    status: "Active",
+  },
+  {
+    key: "audit-trail",
+    label: "Audit Trail",
+    href: "/admin/audit-trail",
+    status: "Active",
+  },
+  {
+    key: "settings",
+    label: "Staff & Settings",
+    href: "/admin/settings",
+    status: "Active",
+  },
 ];
 
 export function AdminShell({
