@@ -1,16 +1,29 @@
 "use client";
 
-import {
-  ALLOWED_APPLICATION_TRANSITIONS,
-  type ApplicationDetailResponse,
-  type ApplicationDto,
-  type ApplicationStatus,
-  type CohortSummaryDto,
-  type MentorOptionDto,
-  type PaymentPlan,
-  type ProgrammeDto,
-  type StudentSource,
+import type {
+  ApplicationDetailResponse,
+  ApplicationDto,
+  ApplicationStatus,
+  CohortSummaryDto,
+  MentorOptionDto,
+  PaymentPlan,
+  ProgrammeDto,
+  StudentSource,
 } from "@incepto/contracts";
+
+const ALLOWED_APPLICATION_TRANSITIONS: Record<
+  ApplicationStatus,
+  readonly ApplicationStatus[]
+> = {
+  received: ["under_review", "rejected"],
+  under_review: ["shortlisted", "rejected"],
+  shortlisted: ["interview_scheduled", "rejected"],
+  interview_scheduled: ["offer_sent", "rejected"],
+  offer_sent: ["enrolled", "rejected"],
+  enrolled: [],
+  rejected: [],
+};
+
 import Link from "next/link";
 import { useState } from "react";
 

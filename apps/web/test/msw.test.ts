@@ -64,6 +64,30 @@ const server = setupServer(
       { status: 201 },
     ),
   ),
+  http.get("http://api.test/applications", () =>
+    HttpResponse.json({
+      applications: [
+        {
+          id: "app-1",
+          fullName: "Neha Kulkarni",
+          email: "neha@example.com",
+          status: "received",
+        },
+      ],
+    }),
+  ),
+  http.get("http://api.test/students", () =>
+    HttpResponse.json({
+      students: [
+        {
+          id: "stu-1",
+          studentCode: "ISC-2026-0001",
+          fullName: "Neha Kulkarni",
+          enrolmentStatus: "active",
+        },
+      ],
+    }),
+  ),
 );
 
 beforeAll(() => server.listen());
@@ -128,4 +152,20 @@ it("can mock programmes and cohorts API contracts", async () => {
   expect(cohortResponse.status).toBe(201);
   const cohortData = (await cohortResponse.json()) as { name: string };
   expect(cohortData.name).toBe("Autumn 2027");
+});
+
+it("can mock applications and students API contracts", async () => {
+  const appsRes = await fetch("http://api.test/applications");
+  expect(appsRes.status).toBe(200);
+  const appsData = (await appsRes.json()) as {
+    applications: Array<{ status: string }>;
+  };
+  expect(appsData.applications[0]?.status).toBe("received");
+
+  const studentsRes = await fetch("http://api.test/students");
+  expect(studentsRes.status).toBe(200);
+  const studentsData = (await studentsRes.json()) as {
+    students: Array<{ studentCode: string }>;
+  };
+  expect(studentsData.students[0]?.studentCode).toBe("ISC-2026-0001");
 });
