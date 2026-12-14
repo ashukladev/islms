@@ -12,10 +12,12 @@ import {
   Inject,
   Injectable,
   type OnModuleInit,
+  Optional,
   PayloadTooLargeException,
 } from "@nestjs/common";
 import { AchievementsService } from "../achievements/achievements.service.js";
 import { AuditService } from "../auth/audit/audit.service.js";
+import { NotificationsService } from "../notifications/notifications.service.js";
 import { PgBossService } from "../pg-boss/pg-boss.service.js";
 import { assertCanManageDocument } from "./documents.policy.js";
 import {
@@ -52,6 +54,9 @@ export class DocumentsService implements OnModuleInit {
     private readonly pgBoss: PgBossService,
     @Inject(AchievementsService)
     private readonly achievements: AchievementsService,
+    @Optional()
+    @Inject(NotificationsService)
+    private readonly notifications?: NotificationsService,
   ) {}
 
   async onModuleInit(): Promise<void> {
@@ -158,6 +163,17 @@ export class DocumentsService implements OnModuleInit {
         `document:${created.id}`,
       );
 
+      if (metadata.visibleToStudent && this.notifications) {
+        await this.notifications.emitNotification({
+          studentId: metadata.studentId,
+          adminOnly: false,
+          type: "document_shared",
+          title: "New document shared with you",
+          body: `${safeFileName} has been shared in your document library.`,
+          actionUrl: "/scholars",
+        });
+      }
+
       return created;
     } catch (error) {
       await this.storage.deleteObject(storageKey);
@@ -192,6 +208,16 @@ export class DocumentsService implements OnModuleInit {
       targetId: id,
       metadata: { visibleToStudent },
     });
+    if (visibleToStudent && this.notifications) {
+      await this.notifications.emitNotification({
+        studentId: updated.studentId,
+        adminOnly: false,
+        type: "document_shared",
+        title: "New document shared with you",
+        body: `${updated.fileName} is now visible in your document library.`,
+        actionUrl: "/scholars",
+      });
+    }
     return updated;
   }
 
