@@ -17,6 +17,10 @@
     "test": "vitest run --config vitest.config.mjs",
     "test:integration": "vitest run --config vitest.integration.config.mjs",
     "test:e2e": "playwright test",
+    "db:generate": "cd packages/db && bun --env-file=../../.env run db:generate",
+    "db:migrate": "cd packages/db && bun --env-file=../../.env run db:migrate",
+    "db:seed": "bun run seed:local",
+    "db:studio": "cd packages/db && bun --env-file=../../.env run db:studio",
     "seed:local": "cd apps/api && bun --env-file=../../.env run seed:local",
     "prepare": "lefthook install"
   },
