@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   LoginRequestSchema,
   PrincipalSchema,
+  TotpChallengeResponseSchema,
+  TotpRecoveryRequestSchema,
   TotpVerifyRequestSchema,
 } from "./auth.js";
 
@@ -36,6 +38,24 @@ describe("auth contracts", () => {
         turnstileToken: "test-token",
       }),
     ).toThrow();
+  });
+
+  it("accepts formatted backup recovery codes and rejects invalid ones", () => {
+    expect(
+      TotpRecoveryRequestSchema.parse({
+        code: " mYjoA-4DCrI ",
+        turnstileToken: "test-token",
+      }),
+    ).toEqual({ code: "mYjoA-4DCrI", turnstileToken: "test-token" });
+    expect(() =>
+      TotpRecoveryRequestSchema.parse({
+        code: "bad!",
+        turnstileToken: "test-token",
+      }),
+    ).toThrow();
+    expect(TotpChallengeResponseSchema.parse({ pending: true })).toEqual({
+      pending: true,
+    });
   });
 
   it("restricts principal roles", () => {

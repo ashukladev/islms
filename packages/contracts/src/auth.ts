@@ -24,6 +24,20 @@ export const TotpVerifyRequestSchema = z.object({
 });
 export type TotpVerifyRequest = z.infer<typeof TotpVerifyRequestSchema>;
 
+export const TotpRecoveryRequestSchema = z.object({
+  code: z
+    .string()
+    .trim()
+    .regex(/^[A-Za-z0-9-]{8,24}$/),
+  turnstileToken: z.string().min(1).max(4096),
+});
+export type TotpRecoveryRequest = z.infer<typeof TotpRecoveryRequestSchema>;
+
+export const TotpChallengeResponseSchema = z.object({
+  pending: z.boolean(),
+});
+export type TotpChallengeResponse = z.infer<typeof TotpChallengeResponseSchema>;
+
 export const PrincipalSchema = z.object({
   id: z.string().min(1),
   role: UserRoleSchema,

@@ -1,6 +1,9 @@
+import { createHmac, timingSafeEqual } from "node:crypto";
 import {
   LoginRequestSchema,
   SessionResponseSchema,
+  TotpChallengeResponseSchema,
+  TotpRecoveryRequestSchema,
   TotpSetupRequestSchema,
   TotpVerifyRequestSchema,
 } from "@incepto/contracts";
@@ -14,7 +17,7 @@ import {
   Req,
   Res,
 } from "@nestjs/common";
-import { Throttle } from "@nestjs/throttler";
+import { SkipThrottle, Throttle } from "@nestjs/throttler";
 import { AuditService } from "./audit/audit.service.js";
 import type { AuthenticatedRequest } from "./auth.types.js";
 import type { BetterAuthInstance } from "./better-auth.js";
@@ -47,6 +50,62 @@ function forwardSetCookies(
   }
 }
 
+function readCookieValue(
+  cookieHeader: string | undefined,
+  cookieName: string,
+): string | null {
+  if (!cookieHeader) {
+    return null;
+  }
+  for (const part of cookieHeader.split(";")) {
+    const separator = part.indexOf("=");
+    if (separator === -1) {
+      continue;
+    }
+    const name = part.slice(0, separator).trim();
+    if (name !== cookieName) {
+      continue;
+    }
+    const rawValue = part.slice(separator + 1).trim();
+    const unquoted =
+      rawValue.startsWith('"') && rawValue.endsWith('"')
+        ? rawValue.slice(1, -1)
+        : rawValue;
+    try {
+      return decodeURIComponent(unquoted);
+    } catch {
+      return unquoted;
+    }
+  }
+  return null;
+}
+
+function verifySignedCookieValue(
+  signedValue: string,
+  secret: string,
+): string | null {
+  const dotIndex = signedValue.lastIndexOf(".");
+  if (dotIndex <= 0) {
+    return null;
+  }
+  const value = signedValue.slice(0, dotIndex);
+  const signature = signedValue.slice(dotIndex + 1);
+  if (!signature) {
+    return null;
+  }
+  const expected = createHmac("sha256", secret).update(value).digest();
+  let actual: Buffer;
+  try {
+    actual = Buffer.from(signature, "base64");
+  } catch {
+    return null;
+  }
+  if (actual.length !== expected.length || !timingSafeEqual(actual, expected)) {
+    return null;
+  }
+  return value;
+}
+
 @Controller("auth")
 export class AuthController {
   constructor(
@@ -56,6 +115,7 @@ export class AuthController {
   ) {}
 
   @Public()
+  @SkipThrottle({ totpIp: true, totpAccount: true })
   @Throttle({ loginIp: {}, loginAccount: {} })
   @Post("login")
   async login(
@@ -112,6 +172,7 @@ export class AuthController {
     }
   }
 
+  @SkipThrottle()
   @Get("session")
   async session(@Req() request: AuthenticatedRequest) {
     return SessionResponseSchema.parse({
@@ -120,6 +181,7 @@ export class AuthController {
     });
   }
 
+  @SkipThrottle()
   @Post("logout")
   async logout(
     @Req() request: AuthenticatedRequest,
@@ -157,6 +219,7 @@ export class AuthController {
 
   @Roles("admin")
   @AdminTwoFactorSetup()
+  @SkipThrottle({ loginIp: true, loginAccount: true })
   @Throttle({ totpIp: {}, totpAccount: {} })
   @Post("totp/setup")
   async setupTotp(
@@ -196,6 +259,7 @@ export class AuthController {
   }
 
   @Public()
+  @SkipThrottle({ loginIp: true, loginAccount: true })
   @Throttle({ totpIp: {}, totpAccount: {} })
   @Post("totp/verify")
   async verifyTotp(
@@ -230,6 +294,35 @@ export class AuthController {
   }
 
   @Public()
+  @SkipThrottle()
+  @Get("totp/challenge")
+  async totpChallenge(@Req() request: AuthenticatedRequest) {
+    const authContext = await this.auth.$context;
+    const twoFactorCookie = authContext.createAuthCookie("two_factor");
+    const cookieHeader =
+      typeof request.headers.cookie === "string"
+        ? request.headers.cookie
+        : undefined;
+    const rawCookie = readCookieValue(cookieHeader, twoFactorCookie.name);
+    if (!rawCookie) {
+      return TotpChallengeResponseSchema.parse({ pending: false });
+    }
+
+    const tokenValue = verifySignedCookieValue(rawCookie, authContext.secret);
+    if (!tokenValue) {
+      return TotpChallengeResponseSchema.parse({ pending: false });
+    }
+
+    const verification =
+      await authContext.internalAdapter.findVerificationValue(tokenValue);
+    const pending = Boolean(
+      verification && new Date(verification.expiresAt).getTime() > Date.now(),
+    );
+    return TotpChallengeResponseSchema.parse({ pending });
+  }
+
+  @Public()
+  @SkipThrottle({ loginIp: true, loginAccount: true })
   @Throttle({ totpIp: {}, totpAccount: {} })
   @Post("totp/recovery")
   async recoveryTotp(
@@ -239,7 +332,7 @@ export class AuthController {
     },
     @Body() body: unknown,
   ) {
-    const parsed = TotpVerifyRequestSchema.safeParse(body);
+    const parsed = TotpRecoveryRequestSchema.safeParse(body);
     if (!parsed.success) {
       throw new BadRequestException("Invalid recovery code");
     }
