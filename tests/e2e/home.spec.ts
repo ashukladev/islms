@@ -71,21 +71,30 @@ test("renders all 6 marketing routes and Screen A1 login", async ({ page }) => {
     await expect(page.getByRole("heading", { name: heading })).toBeVisible();
   }
 
-  await expect(page.getByRole("tab", { name: "Admin" })).toHaveAttribute(
+  await expect(page.getByRole("tab", { name: "Student" })).toHaveAttribute(
     "aria-selected",
     "true",
   );
-  await expect(page.getByRole("tab", { name: "Student" })).toBeVisible();
   await expect(page.getByRole("tab", { name: "Mentor" })).toBeVisible();
-  await expect(page.getByLabel("Admin Email Address")).toHaveValue(
-    "admin@incepto.local",
-  );
-
-  await page.getByRole("tab", { name: "Student" }).click();
+  await expect(page.getByRole("tab", { name: "Admin" })).toHaveCount(0);
   await expect(
     page.getByRole("heading", { name: "Student Login" }),
   ).toBeVisible();
   await expect(page.getByLabel("Student Email Address")).toHaveValue(
     "student@incepto.local",
+  );
+
+  await page.getByRole("tab", { name: "Mentor" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Mentor Login" }),
+  ).toBeVisible();
+  await expect(page.getByLabel("Mentor Email Address")).toHaveValue(
+    "mentor@incepto.local",
+  );
+  const adminCheckbox = page.getByLabel("Sign in as Administrator");
+  await expect(adminCheckbox).toBeVisible();
+  await adminCheckbox.check();
+  await expect(page.getByLabel("Mentor Email Address")).toHaveValue(
+    "admin@incepto.local",
   );
 });

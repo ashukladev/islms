@@ -2,40 +2,48 @@
 
 import { type FormEvent, useState } from "react";
 
-type LoginRole = "student" | "mentor" | "admin";
+type LoginTab = "student" | "mentor";
 
-const loginRoles: Array<{
-  value: LoginRole;
+const loginTabs: Array<{
+  value: LoginTab;
   label: string;
   email: string;
 }> = [
-  { value: "admin", label: "Admin", email: "admin@incepto.local" },
   { value: "student", label: "Student", email: "student@incepto.local" },
   { value: "mentor", label: "Mentor", email: "mentor@incepto.local" },
 ];
 
 export function LoginForm() {
-  const [role, setRole] = useState<LoginRole>("admin");
-  const [email, setEmail] = useState("admin@incepto.local");
+  const [tab, setTab] = useState<LoginTab>("student");
+  const [isAdminLogin, setIsAdminLogin] = useState(false);
+  const [email, setEmail] = useState("student@incepto.local");
   const [password, setPassword] = useState("");
-  const [totpCode, setTotpCode] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const activeRoleLabel =
-    role === "admin" ? "Admin" : role === "mentor" ? "Mentor" : "Student";
+  const activeRoleLabel = tab === "mentor" ? "Mentor" : "Student";
   const activeRoleCopy =
-    role === "admin"
-      ? "Custom admin entry — never /wp-admin. Roles: Administrator, Editor/SSM, Mentor."
-      : role === "mentor"
-        ? "Assigned mentor entry for cohorts and doctoral scholars."
-        : "Student entry for learning resources and submissions.";
-  const submitLabel = role === "admin" ? "Verify 2FA & Sign In" : "Sign In";
+    tab === "mentor"
+      ? "Assigned mentor entry for cohorts and doctoral scholars."
+      : "Student entry for learning resources and submissions.";
 
-  function selectRole(loginRole: (typeof loginRoles)[number]) {
-    setRole(loginRole.value);
-    setEmail(loginRole.email);
+  function selectTab(loginTab: (typeof loginTabs)[number]) {
+    setTab(loginTab.value);
+    if (loginTab.value === "student") {
+      setIsAdminLogin(false);
+    }
+    setEmail(loginTab.email);
     setError("");
+  }
+
+  function toggleAdminLogin(checked: boolean) {
+    setIsAdminLogin(checked);
+    setError("");
+    if (checked && email === "mentor@incepto.local") {
+      setEmail("admin@incepto.local");
+    } else if (!checked && email === "admin@incepto.local") {
+      setEmail("mentor@incepto.local");
+    }
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -64,22 +72,6 @@ export function LoginForm() {
       }
 
       if (payload?.twoFactorRedirect || payload?.redirect === "two-factor") {
-        if (role === "admin" && totpCode.length === 6) {
-          const verifyResponse = await fetch("/api/app/auth/totp/verify", {
-            method: "POST",
-            credentials: "include",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              code: totpCode,
-              turnstileToken: "local-development-bypass",
-            }),
-          });
-          if (!verifyResponse.ok) {
-            throw new Error("The TOTP code was not accepted.");
-          }
-          window.location.assign("/admin");
-          return;
-        }
         window.location.assign("/verify-2fa");
         return;
       }
@@ -109,10 +101,12 @@ export function LoginForm() {
         !session.principal.twoFactorEnabled
       ) {
         window.location.assign("/setup-2fa");
+      } else if (session.principal.role === "admin") {
+        window.location.assign("/admin");
       } else if (session.principal.role === "student") {
         window.location.assign("/scholars");
       } else if (session.principal.role === "mentor") {
-        window.location.assign("/admin/mentor");
+        window.location.assign(isAdminLogin ? "/admin" : "/admin/mentor");
       } else {
         window.location.assign("/admin");
       }
@@ -126,16 +120,16 @@ export function LoginForm() {
   return (
     <>
       <div className="login-role-tabs" role="tablist" aria-label="Login role">
-        {loginRoles.map((loginRole) => (
+        {loginTabs.map((loginTab) => (
           <button
-            key={loginRole.value}
-            className={role === loginRole.value ? "active" : ""}
+            key={loginTab.value}
+            className={tab === loginTab.value ? "active" : ""}
             type="button"
             role="tab"
-            aria-selected={role === loginRole.value}
-            onClick={() => selectRole(loginRole)}
+            aria-selected={tab === loginTab.value}
+            onClick={() => selectTab(loginTab)}
           >
-            {loginRole.label}
+            {loginTab.label}
           </button>
         ))}
       </div>
@@ -161,26 +155,22 @@ export function LoginForm() {
             autoComplete="current-password"
             required
           />
-          {role === "admin" ? (
-            <small className="pen-field-hint">
-              Forgot password? (email reset link only)
-            </small>
-          ) : null}
         </label>
-        {role === "admin" ? (
-          <label>
-            Two-Factor Authentication (6-Digit TOTP Code)
+        <button
+          className="button button-primary pen-sign-in"
+          type="submit"
+          disabled={loading}
+        >
+          {loading ? "Signing in..." : "Sign In"}
+        </button>
+        {tab === "mentor" ? (
+          <label className="login-admin-checkbox">
             <input
-              inputMode="numeric"
-              pattern="[0-9]{6}"
-              maxLength={6}
-              value={totpCode}
-              onChange={(event) => setTotpCode(event.target.value)}
-              autoComplete="one-time-code"
+              type="checkbox"
+              checked={isAdminLogin}
+              onChange={(event) => toggleAdminLogin(event.target.checked)}
             />
-            <small className="pen-field-hint">
-              Mandatory for Administrator role
-            </small>
+            <span>Sign in as Administrator</span>
           </label>
         ) : null}
         {error ? (
@@ -188,13 +178,6 @@ export function LoginForm() {
             {error}
           </p>
         ) : null}
-        <button
-          className="button button-primary pen-sign-in"
-          type="submit"
-          disabled={loading}
-        >
-          {loading ? "Signing in..." : submitLabel}
-        </button>
         <div className="pen-security-lockout" role="note">
           <span aria-hidden="true">⚠</span>
           <span>
