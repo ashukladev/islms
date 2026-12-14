@@ -22,6 +22,13 @@
       "when": 1797251149873,
       "tag": "0002_admissions_students_phase_2b",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797253394337,
+      "tag": "0003_sessions_notes_phase_2c",
+      "breakpoints": true
     }
   ]
 }

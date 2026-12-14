@@ -193,11 +193,13 @@ export type NotificationType =
   | "offer_sent"
   | "rejection"
   | "session_upcoming"
+  | "session_meet_added"
   | "meet_missing"
   | "payment_due"
   | "programme_complete"
   | "phase_reopened"
   | "admin_manual";
+export type SessionStatus = "scheduled" | "completed" | "cancelled" | "no_show";
 
 export const programmes = pgTable(
   "programmes",
@@ -703,6 +705,121 @@ export const notifications = pgTable(
     index("notifications_admin_created_idx").on(
       table.adminOnly,
       table.createdAt,
+    ),
+  ],
+);
+
+export const mentoringSessions = pgTable(
+  "sessions",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    studentId: uuid("student_id")
+      .notNull()
+      .references(() => students.id, { onDelete: "cascade" }),
+    enrolmentId: uuid("enrolment_id")
+      .notNull()
+      .references(() => enrolments.id, { onDelete: "cascade" }),
+    phaseId: uuid("phase_id")
+      .notNull()
+      .references(() => phases.id, { onDelete: "restrict" }),
+    mentorId: text("mentor_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    sessionNo: integer("session_no").notNull(),
+    sessionType: text("session_type").notNull(),
+    scheduledAt: timestamp("scheduled_at", { withTimezone: true }).notNull(),
+    durationMins: integer("duration_mins").notNull().default(60),
+    meetUrl: text("meet_url"),
+    meetAddedAt: timestamp("meet_added_at", { withTimezone: true }),
+    meetAddedBy: text("meet_added_by").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    status: text("status")
+      .$type<SessionStatus>()
+      .notNull()
+      .default("scheduled"),
+    notified24h: boolean("notified_24h").notNull().default(false),
+    cancelledReason: text("cancelled_reason"),
+    completedAt: timestamp("completed_at", { withTimezone: true }),
+    createdBy: text("created_by").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    check(
+      "sessions_status_check",
+      sql`${table.status} in ('scheduled', 'completed', 'cancelled', 'no_show')`,
+    ),
+    check("sessions_duration_check", sql`${table.durationMins} > 0`),
+    uniqueIndex("sessions_enrolment_session_no_uniq").on(
+      table.enrolmentId,
+      table.sessionNo,
+    ),
+    index("sessions_student_scheduled_idx").on(
+      table.studentId,
+      table.scheduledAt,
+    ),
+    index("sessions_mentor_scheduled_idx").on(
+      table.mentorId,
+      table.scheduledAt,
+    ),
+    index("sessions_status_scheduled_idx").on(table.status, table.scheduledAt),
+  ],
+);
+
+export const sessionNotes = pgTable("session_notes", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  sessionId: uuid("session_id")
+    .notNull()
+    .unique()
+    .references(() => mentoringSessions.id, { onDelete: "cascade" }),
+  studentFeedback: text("student_feedback"),
+  internalNotes: text("internal_notes"),
+  createdBy: text("created_by").references(() => users.id, {
+    onDelete: "set null",
+  }),
+  updatedBy: text("updated_by").references(() => users.id, {
+    onDelete: "set null",
+  }),
+  version: integer("version").notNull().default(1),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+
+export const sessionNotesLog = pgTable(
+  "session_notes_log",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    sessionNoteId: uuid("session_note_id")
+      .notNull()
+      .references(() => sessionNotes.id, { onDelete: "cascade" }),
+    sessionId: uuid("session_id")
+      .notNull()
+      .references(() => mentoringSessions.id, { onDelete: "cascade" }),
+    studentFeedback: text("student_feedback"),
+    internalNotes: text("internal_notes"),
+    version: integer("version").notNull(),
+    editedBy: text("edited_by").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    editedAt: timestamp("edited_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index("session_notes_log_session_version_idx").on(
+      table.sessionId,
+      table.version,
     ),
   ],
 );

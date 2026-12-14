@@ -36,7 +36,24 @@ const navItems: NavItem[] = [
     href: "/admin/applications",
     status: "Active",
   },
-  { key: "sessions", label: "Sessions & Meet", status: "Phase 2C" },
+  {
+    key: "sessions",
+    label: "Sessions & Meet",
+    href: "/admin/sessions",
+    status: "Active",
+  },
+  {
+    key: "calendar",
+    label: "Calendar",
+    href: "/admin/calendar",
+    status: "Active",
+  },
+  {
+    key: "mentors",
+    label: "Mentor Workload",
+    href: "/admin/mentors",
+    status: "Active",
+  },
   { key: "documents", label: "Documents & Vault", status: "Phase 2D" },
   { key: "payments", label: "Payments & Audit", status: "Phase 2E" },
 ];
