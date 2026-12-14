@@ -1,0 +1,29 @@
+{
+  "name": "@incepto/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun --watch src/main.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/main.js",
+    "typecheck": "tsc --noEmit",
+    "operator:account": "bun src/scripts/operator-account.ts",
+    "seed:local": "bun src/scripts/seed-local-accounts.ts"
+  },
+  "dependencies": {
+    "@better-auth/drizzle-adapter": "1.7.30",
+    "@incepto/config": "workspace:*",
+    "@incepto/contracts": "workspace:*",
+    "@incepto/db": "workspace:*",
+    "@nestjs/common": "12.6.3",
+    "@nestjs/core": "12.6.3",
+    "@nestjs/platform-express": "12.6.3",
+    "@nestjs/throttler": "6.8.0",
+    "better-auth": "1.7.30",
+    "drizzle-orm": "0.45.4",
+    "pg-boss": "^12.42.0",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2"
+  }
+}

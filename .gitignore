@@ -76,12 +76,15 @@ web_modules/
 
 # Next.js build output
 .next
+next-env.d.ts
 out
 
 # Nuxt.js build / generate output
 .nuxt
 dist
 .output
+test-results
+playwright-report
 
 # NitroJS
 .nitro/

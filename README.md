@@ -67,7 +67,75 @@ incepto_scholars/
 └── README.md               # Project overview, tech stack, and architecture
 ```
 
-> *Note: The repository is currently in its foundational specification & setup phase; `apps/`, `packages/`, and the extended `agents/` sub-directories will be scaffolded on dedicated branches following the guardrails in [`agents/specs.md`](./agents/specs.md).*
+> The workspace is in early scaffolding: the web homepage is a placeholder and the API has no business routes or authentication yet. Do not deploy the scaffold as the finished product. Remaining packages and extended agent directories will be added when needed.
+
+### Local development
+
+Use Bun 1.4.2 and Node.js 22.12 or newer (Node 24 recommended):
+
+```sh
+bun install
+cp .env.example .env
+bun run dev
+```
+
+The web development server uses port 3000 and the API uses `API_PORT` (3001 in the example). `SITE_URL` must be an absolute HTTP(S) URL; set it for the target environment when building, and rebuild if it changes. Both apps validate their required settings at startup; never commit `.env` or secrets. Run `bun run lint`, `bun run typecheck`, `bun run test`, `bun run test:integration`, `bun run test:e2e`, and `bun run build` for the currently available checks. Integration and end-to-end suites cover the current scaffold and will expand alongside implemented features and approved dependencies.
+
+### Local Docker Compose
+
+From the repository root, copy the environment template and start the local foundation stack:
+
+```sh
+cp .env.example .env
+docker compose up --build -d
+```
+
+The stack uses these container names:
+
+- `incepto-web` — Next.js on host port `3000`
+- `incepto-api` — NestJS on host port `3001`
+- `incepto-db` — PostgreSQL 18 on the private Compose network
+
+Stop the stack with `docker compose down`. PostgreSQL data and local upload storage are retained in the `pg_data` and `uploads_data` named volumes.
+
+Health endpoints:
+
+- Web: `http://localhost:3000/`
+- API: `http://localhost:3001/health`
+- Database: use `docker exec incepto-db pg_isready -U incepto -d incepto`
+
+### Local Phase 1 demo
+
+The first vertical slice includes public marketing routes, one unified login,
+and role-specific landing shells. Local demo accounts use one shared password:
+
+| Role | Email | Password |
+|---|---|---|
+| Student | `student@incepto.local` | `InceptoDemo123!` |
+| Mentor | `mentor@incepto.local` | `InceptoDemo123!` |
+| Admin | `admin@incepto.local` | `InceptoDemo123!` |
+
+Before seeding, provide a local `.env` and apply the existing auth migration
+with the human-approved database workflow:
+
+```sh
+cp .env.example .env
+cd packages/db
+bun --env-file=../../.env run db:migrate
+cd ../..
+bun run seed:local
+```
+
+Start the app directly:
+
+```sh
+bun run dev
+```
+
+Open `http://localhost:3000/` for marketing pages and
+`http://localhost:3000/login` for demo login. The admin account must complete
+TOTP setup and verification before `/admin` access. This local setup does not
+enable public registration or Nginx/Caddy reverse-proxy configuration.
 
 ---
 

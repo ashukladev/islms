@@ -1,0 +1,36 @@
+{
+  "$schema": "https://turborepo.dev/schema.json",
+  "globalEnv": ["PLAYWRIGHT_BASE_URL"],
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "env": ["SITE_URL", "API_PORT"],
+      "outputs": [".next/**", "!.next/cache/**", "dist/**"]
+    },
+    "dev": {
+      "dependsOn": ["^build"],
+      "env": [
+        "SITE_URL",
+        "API_PORT",
+        "DATABASE_URL",
+        "BETTER_AUTH_SECRET",
+        "BETTER_AUTH_URL",
+        "TURNSTILE_SECRET_KEY",
+        "TURNSTILE_SITE_KEY",
+        "LOCAL_TURNSTILE_BYPASS",
+        "AUTH_SESSION_EXPIRES_SECONDS",
+        "AUTH_COOKIE_CACHE_MAX_AGE_SECONDS",
+        "AUTH_LOGIN_RATE_LIMIT",
+        "AUTH_LOGIN_RATE_WINDOW_SECONDS",
+        "AUTH_TOTP_RATE_LIMIT",
+        "AUTH_TOTP_RATE_WINDOW_SECONDS",
+        "AUTH_TRUST_PROXY_HOPS"
+      ],
+      "cache": false,
+      "persistent": true
+    },
+    "typecheck": {
+      "dependsOn": ["^build", "^typecheck"]
+    }
+  }
+}

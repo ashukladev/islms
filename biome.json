@@ -1,0 +1,74 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
+  "extends": ["./packages/config/biome-base.json"],
+  "files": {
+    "includes": [
+      "**",
+      "!**/*.md",
+      "!**/.next",
+      "!**/dist",
+      "!**/.turbo",
+      "!**/test-results",
+      "!**/playwright-report"
+    ]
+  },
+  "overrides": [
+    {
+      "includes": ["apps/web/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@incepto/db",
+                      "@incepto/db/**",
+                      "**/packages/db",
+                      "**/packages/db/**"
+                    ],
+                    "message": "Web code must use API contracts instead of importing the database."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["packages/contracts/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@incepto/db",
+                      "@incepto/db/**",
+                      "@nestjs/**",
+                      "**/db",
+                      "**/db/**",
+                      "drizzle-orm",
+                      "drizzle-orm/**",
+                      "react",
+                      "react/**",
+                      "react-dom",
+                      "react-dom/**"
+                    ],
+                    "message": "Contracts must remain independent of backend, database, and UI frameworks."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

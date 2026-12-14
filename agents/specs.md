@@ -51,6 +51,8 @@ These rules apply to **every** AI agent and sub-agent operating in this reposito
 8. **Sub-Agent Separation of Duties:** When delegating work to sub-agents, keep research/review sub-agents read-only and scope implementation sub-agents to explicit files/modules. Always verify sub-agent output before committing.
 9. **No Video Streaming Scope Creep:** Incepto Scholars is a document/data-centric LMS (PDF & structured data uploads). Do not introduce video transcoding, HLS/DASH streaming pipelines, or media CDN infrastructure.
 10. **Secrets & PII Safety:** Never hardcode, commit, echo, or log credentials, API keys, session tokens, or student PII.
+11. **Progress History:** Maintain `PROGRESS.md` with exactly two major sections: `TODO's` for remaining work and `COMPLETED TASKS` for implemented work. Keep TODO items unchecked (`[ ]`) and move completed items out of TODOs into the completed section as checked items (`[x]`). Do not retain completed work in the TODO section.
+12. **No Unapproved Installation:** Never add, remove, upgrade, or install dependencies, browser binaries, global tools, or system packages without explicit human approval for that exact change. Keep Playwright and browser configuration pinned to an already installed local browser unless a browser installation is separately approved.
 
 ---
 
@@ -357,3 +359,26 @@ New architectural decisions MUST be appended here (or in `agents/adrs/` if the l
 - **Context:** AI-assisted development accelerates output but introduces risks of drift, broken commits, unintended schema/dependency changes, and direct mutations on protected branches.
 - **Decision:** Standardize on GitFlow (`main` + `develop` + typed phase or independent-work branches), a new phase-named branch per phase, atomic Conventional micro-commits for each phase subtask, Strict HITL plan-first and approval gates, tiered verification gates (Vitest/Testcontainers/Supertest/MSW/Playwright), Biome linting/formatting, and Lefthook local git hooks.
 - **Consequences:** Predictable, auditable, reversible changes with high human oversight on all high-blast-radius operations.
+
+## 10. Brand Assets
+
+The approved Incepto Scholars brand assets are stored locally in `apps/web/public/` and must not be replaced or renamed without a documented brand update.
+
+| Asset | Source Size | Intended Future Use |
+|---|---|---|
+| `Incepto_Logo.png` | 1436 x 736 PNG | Primary full logo for light, broad marketing layouts and header areas |
+| `Incepto_Logo_Attached.png` | 1436 x 736 PNG | Alternate attached full-logo lockup for placements requiring the compact brand treatment |
+| `Incepto_Logo_Grid.png` | 1355 x 657 PNG | Grid or showcase presentation of the full brand mark |
+| `incepto_icon.png` | 527 x 531 PNG | Standalone app icon, favicon source, compact navigation mark, and social metadata |
+
+Use the full logo on marketing surfaces and authenticated headers where horizontal space is available. Use `incepto_icon.png` for compact navigation and metadata. The standalone files remain in source control for future responsive and favicon variants.
+
+## 11. Approved Visual Design Lock
+
+The canonical visual design rules live in [`agents/design.md`](./design.md) alongside [`incepto.pen`](../incepto.pen). [`agents/design.md`](./design.md) is the single source for approved colours, typography (`Playfair Display` + `Inter` via `next/font`), phase colours, DBA badges, the HTML5 Canvas IS Flower Rosette, certificate specs, and UI rules.
+
+### Lock Rules
+
+- Follow [`agents/design.md`](./design.md) strictly: no colours outside `design.md`, tokens exposed in `packages/ui`, never hardcode hex in components.
+- Marketing pages, login (`/login` from `Screen A1`), and authenticated shells (`/admin` from `Screen A2`) must use the approved `incepto.pen` frames and `agents/design.md` tokens as their implementation baseline.
+- Do not alter approved colours, fonts, hierarchy, or visual specifications without explicit human approval.
