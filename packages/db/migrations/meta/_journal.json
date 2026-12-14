@@ -29,6 +29,13 @@
       "when": 1797253394337,
       "tag": "0003_sessions_notes_phase_2c",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797255941218,
+      "tag": "0004_documents_vault_phase_2d",
+      "breakpoints": true
     }
   ]
 }

@@ -1,6 +1,8 @@
 import { eq } from "drizzle-orm";
 import type { Database } from "./client.js";
 import {
+  type AchievementTriggerEvent,
+  achievementTypes,
   type DbaTier,
   type PhaseCoverageLevel,
   type ProgrammeType,
@@ -573,5 +575,66 @@ export async function seedAcademicCatalogue(db: Database): Promise<void> {
           target: [phases.programmeId, phases.blockCode],
         });
     }
+  }
+}
+
+export interface AchievementTypeSeedItem {
+  slug: string;
+  title: string;
+  description: string;
+  icon: string;
+  triggerEvent: AchievementTriggerEvent;
+  sortOrder: number;
+}
+
+export const CANONICAL_ACHIEVEMENT_TYPES: AchievementTypeSeedItem[] = [
+  {
+    slug: "programme-enrolled",
+    title: "Scholar Enrolled",
+    description: "Enrolled in an Incepto Scholars doctoral programme.",
+    icon: "🎓",
+    triggerEvent: "programme_enrolled",
+    sortOrder: 1,
+  },
+  {
+    slug: "first-session",
+    title: "First Session",
+    description: "Completed the first mentoring session.",
+    icon: "🌱",
+    triggerEvent: "session_completed",
+    sortOrder: 2,
+  },
+  {
+    slug: "phase-complete",
+    title: "Phase Milestone",
+    description: "Completed an academic phase or DBA block.",
+    icon: "🗺️",
+    triggerEvent: "phase_completed",
+    sortOrder: 3,
+  },
+  {
+    slug: "document-pro",
+    title: "Document Pro",
+    description: "Uploaded a research or milestone document.",
+    icon: "⭐",
+    triggerEvent: "document_uploaded",
+    sortOrder: 4,
+  },
+  {
+    slug: "goal-setter",
+    title: "Goal Setter",
+    description: "Defined doctoral career and research goals.",
+    icon: "🧭",
+    triggerEvent: "goal_set",
+    sortOrder: 5,
+  },
+];
+
+export async function seedAchievementTypes(db: Database): Promise<void> {
+  for (const item of CANONICAL_ACHIEVEMENT_TYPES) {
+    await db
+      .insert(achievementTypes)
+      .values(item)
+      .onConflictDoNothing({ target: achievementTypes.slug });
   }
 }

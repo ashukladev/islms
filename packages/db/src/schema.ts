@@ -177,7 +177,8 @@ export type EnrolmentStatus =
   | "withdrawn"
   | "suspended"
   | "archived";
-export type PhaseAssignmentStatus = "locked" | "in_progress" | "completed";
+export type PhaseAssignmentStatus =
+  "locked" | "in_progress" | "completed" | "paused";
 export type ApplicationStatus =
   | "received"
   | "under_review"
@@ -200,6 +201,13 @@ export type NotificationType =
   | "phase_reopened"
   | "admin_manual";
 export type SessionStatus = "scheduled" | "completed" | "cancelled" | "no_show";
+export type DocumentFileType = "pdf" | "docx" | "pptx" | "xlsx" | "jpg" | "png";
+export type AchievementTriggerEvent =
+  | "programme_enrolled"
+  | "session_completed"
+  | "phase_completed"
+  | "document_uploaded"
+  | "goal_set";
 
 export const programmes = pgTable(
   "programmes",
@@ -448,7 +456,7 @@ export const phaseAssignments = pgTable(
   (table) => [
     check(
       "phase_assignments_status_check",
-      sql`${table.status} in ('locked', 'in_progress', 'completed')`,
+      sql`${table.status} in ('locked', 'in_progress', 'completed', 'paused')`,
     ),
     uniqueIndex("phase_assignments_enrolment_phase_uniq").on(
       table.enrolmentId,
@@ -820,6 +828,140 @@ export const sessionNotesLog = pgTable(
     index("session_notes_log_session_version_idx").on(
       table.sessionId,
       table.version,
+    ),
+  ],
+);
+
+export const documents = pgTable(
+  "documents",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    studentId: uuid("student_id")
+      .notNull()
+      .references(() => students.id, { onDelete: "cascade" }),
+    sessionId: uuid("session_id").references(() => mentoringSessions.id, {
+      onDelete: "set null",
+    }),
+    storageKey: text("storage_key").notNull().unique(),
+    fileName: text("file_name").notNull(),
+    fileType: text("file_type").$type<DocumentFileType>().notNull(),
+    mimeType: text("mime_type").notNull(),
+    fileSizeBytes: integer("file_size_bytes").notNull(),
+    uploadedBy: text("uploaded_by").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    uploadedByAdmin: boolean("uploaded_by_admin").notNull().default(false),
+    visibleToStudent: boolean("visible_to_student").notNull().default(true),
+    withdrawnByStudent: boolean("withdrawn_by_student")
+      .notNull()
+      .default(false),
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
+    deletedBy: text("deleted_by").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    check(
+      "documents_file_type_check",
+      sql`${table.fileType} in ('pdf', 'docx', 'pptx', 'xlsx', 'jpg', 'png')`,
+    ),
+    check("documents_file_size_check", sql`${table.fileSizeBytes} > 0`),
+    index("documents_student_deleted_idx").on(table.studentId, table.deletedAt),
+    index("documents_deleted_at_idx").on(table.deletedAt),
+  ],
+);
+
+export const achievementTypes = pgTable(
+  "achievement_types",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    slug: text("slug").notNull().unique(),
+    title: text("title").notNull(),
+    description: text("description").notNull(),
+    icon: text("icon").notNull(),
+    triggerEvent: text("trigger_event")
+      .$type<AchievementTriggerEvent>()
+      .notNull(),
+    sortOrder: integer("sort_order").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    check(
+      "achievement_types_trigger_check",
+      sql`${table.triggerEvent} in ('programme_enrolled', 'session_completed', 'phase_completed', 'document_uploaded', 'goal_set')`,
+    ),
+  ],
+);
+
+export const studentAchievements = pgTable(
+  "student_achievements",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    studentId: uuid("student_id")
+      .notNull()
+      .references(() => students.id, { onDelete: "cascade" }),
+    achievementTypeId: uuid("achievement_type_id")
+      .notNull()
+      .references(() => achievementTypes.id, { onDelete: "cascade" }),
+    awardedAt: timestamp("awarded_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    triggeredBy: text("triggered_by").notNull(),
+  },
+  (table) => [
+    uniqueIndex("student_achievements_student_type_uniq").on(
+      table.studentId,
+      table.achievementTypeId,
+    ),
+    index("student_achievements_student_awarded_idx").on(
+      table.studentId,
+      table.awardedAt,
+    ),
+  ],
+);
+
+export const scholarVaultItems = pgTable(
+  "scholar_vault_items",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    studentId: uuid("student_id")
+      .notNull()
+      .references(() => students.id, { onDelete: "cascade" }),
+    documentId: uuid("document_id").references(() => documents.id, {
+      onDelete: "set null",
+    }),
+    sessionId: uuid("session_id").references(() => mentoringSessions.id, {
+      onDelete: "set null",
+    }),
+    title: text("title").notNull(),
+    noteText: text("note_text"),
+    addedBy: text("added_by").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    addedAt: timestamp("added_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    removedAt: timestamp("removed_at", { withTimezone: true }),
+    removedBy: text("removed_by").references(() => users.id, {
+      onDelete: "set null",
+    }),
+  },
+  (table) => [
+    check(
+      "scholar_vault_items_content_check",
+      sql`${table.documentId} is not null or ${table.noteText} is not null`,
+    ),
+    index("scholar_vault_student_removed_idx").on(
+      table.studentId,
+      table.removedAt,
     ),
   ],
 );
