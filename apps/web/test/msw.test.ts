@@ -176,6 +176,39 @@ const server = setupServer(
         auditLog: [{ id: "audit-1", action: "revisit" }],
       }),
   ),
+  http.get("http://api.test/payments", () =>
+    HttpResponse.json({
+      kpis: {
+        receivedQuarterInr: 77500,
+        pendingInr: 0,
+        overdueInr: 0,
+        overdueCount: 0,
+        activePayingStudents: 1,
+      },
+      records: [{ id: "pay-1", invoiceNo: "INV-2026-0041-A", status: "paid" }],
+    }),
+  ),
+  http.get("http://api.test/notifications", () =>
+    HttpResponse.json({ items: [], unreadCount: 0 }),
+  ),
+  http.get("http://api.test/assessments", () =>
+    HttpResponse.json({
+      items: [{ id: "ass-1", threshold: "t1", status: "pending" }],
+      total: 1,
+    }),
+  ),
+  http.get("http://api.test/dashboard/home", () =>
+    HttpResponse.json({
+      kpis: { totalStudents: 1, activeEnrolments: 1 },
+      slaAlerts: [],
+    }),
+  ),
+  http.get("http://api.test/admin/users", () =>
+    HttpResponse.json({
+      users: [{ id: "u-1", role: "admin", twoFactorEnabled: true }],
+      total: 1,
+    }),
+  ),
 );
 
 beforeAll(() => server.listen());
@@ -326,4 +359,25 @@ it("can mock Phase 2D documents, recycle bin, achievements, vault, and phase-act
     },
   );
   expect(phaseRes.status).toBe(200);
+});
+
+it("can mock Phase 2E payments, notifications, assessments, dashboard, and admin users contracts", async () => {
+  const payRes = await fetch("http://api.test/payments");
+  expect(payRes.status).toBe(200);
+  const payData = (await payRes.json()) as {
+    records: Array<{ invoiceNo: string }>;
+  };
+  expect(payData.records[0]?.invoiceNo).toBe("INV-2026-0041-A");
+
+  const notifRes = await fetch("http://api.test/notifications");
+  expect(notifRes.status).toBe(200);
+
+  const assRes = await fetch("http://api.test/assessments");
+  expect(assRes.status).toBe(200);
+
+  const dashRes = await fetch("http://api.test/dashboard/home");
+  expect(dashRes.status).toBe(200);
+
+  const usersRes = await fetch("http://api.test/admin/users");
+  expect(usersRes.status).toBe(200);
 });
