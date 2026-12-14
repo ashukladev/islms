@@ -21,6 +21,7 @@ import {
 import { SkipThrottle } from "@nestjs/throttler";
 import type { AuthenticatedRequest } from "../auth/auth.types.js";
 import { Roles } from "../auth/decorators/roles.decorator.js";
+import { SKIP_ALL_AUTH_THROTTLE } from "../auth/rate-limit.js";
 import { StudentsService } from "./students.service.js";
 
 function requirePrincipal(request: AuthenticatedRequest) {
@@ -31,7 +32,7 @@ function requirePrincipal(request: AuthenticatedRequest) {
   return { id: principal.id, role: principal.role };
 }
 
-@SkipThrottle()
+@SkipThrottle(SKIP_ALL_AUTH_THROTTLE)
 @Controller("students")
 export class StudentsController {
   constructor(

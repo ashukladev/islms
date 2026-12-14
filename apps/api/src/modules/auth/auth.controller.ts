@@ -29,6 +29,7 @@ import { Roles } from "./decorators/roles.decorator.js";
 import { BETTER_AUTH } from "./guards/auth.guard.js";
 import type { TurnstilePort } from "./ports/turnstile.port.js";
 import { TURNSTILE_PORT } from "./ports/turnstile.port.js";
+import { SKIP_ALL_AUTH_THROTTLE } from "./rate-limit.js";
 
 function nodeHeaders(request: AuthenticatedRequest): Headers {
   const headers = new Headers();
@@ -186,7 +187,7 @@ export class AuthController {
     }
   }
 
-  @SkipThrottle()
+  @SkipThrottle(SKIP_ALL_AUTH_THROTTLE)
   @Get("session")
   async session(@Req() request: AuthenticatedRequest) {
     return SessionResponseSchema.parse({
@@ -195,7 +196,7 @@ export class AuthController {
     });
   }
 
-  @SkipThrottle()
+  @SkipThrottle(SKIP_ALL_AUTH_THROTTLE)
   @Post("logout")
   async logout(
     @Req() request: AuthenticatedRequest,
@@ -321,7 +322,7 @@ export class AuthController {
   }
 
   @Public()
-  @SkipThrottle()
+  @SkipThrottle(SKIP_ALL_AUTH_THROTTLE)
   @Get("totp/challenge")
   async totpChallenge(@Req() request: AuthenticatedRequest) {
     const authContext = await this.auth.$context;
