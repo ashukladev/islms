@@ -19,9 +19,10 @@ import {
 import { SkipThrottle } from "@nestjs/throttler";
 import type { AuthenticatedRequest } from "../auth/auth.types.js";
 import { Roles } from "../auth/decorators/roles.decorator.js";
+import { SKIP_ALL_AUTH_THROTTLE } from "../auth/rate-limit.js";
 import { CohortsService } from "./cohorts.service.js";
 
-@SkipThrottle()
+@SkipThrottle(SKIP_ALL_AUTH_THROTTLE)
 @Controller("cohorts")
 @Roles("admin")
 export class CohortsController {

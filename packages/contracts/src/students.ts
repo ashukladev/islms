@@ -17,6 +17,7 @@ export const PhaseAssignmentStatusSchema = z.enum([
   "locked",
   "in_progress",
   "completed",
+  "paused",
 ]);
 export type PhaseAssignmentStatus = z.infer<typeof PhaseAssignmentStatusSchema>;
 

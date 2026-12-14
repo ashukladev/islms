@@ -1,6 +1,8 @@
 import type {
   EnrolStudentRequest,
   EnrolStudentResponse,
+  PhaseManagementResponse,
+  PhaseResumeRevisitRequest,
   Principal,
   ReassignEnrolmentRequest,
   StudentDetailResponse,
@@ -10,6 +12,7 @@ import type {
   UpsertDimsRequest,
 } from "@incepto/contracts";
 import { Inject, Injectable, type OnModuleInit } from "@nestjs/common";
+import { AchievementsService } from "../achievements/achievements.service.js";
 import { AuditService } from "../auth/audit/audit.service.js";
 import { PgBossService } from "../pg-boss/pg-boss.service.js";
 import { StudentsRepository } from "./students.repository.js";
@@ -20,6 +23,8 @@ export class StudentsService implements OnModuleInit {
     @Inject(StudentsRepository) private readonly repository: StudentsRepository,
     @Inject(AuditService) private readonly audit: AuditService,
     @Inject(PgBossService) private readonly pgBoss: PgBossService,
+    @Inject(AchievementsService)
+    private readonly achievements: AchievementsService,
   ) {}
 
   async onModuleInit(): Promise<void> {
@@ -60,6 +65,11 @@ export class StudentsService implements OnModuleInit {
         mentorLoadWarning: result.mentorLoadWarning,
       },
     });
+    await this.achievements.awardByTrigger(
+      result.studentId,
+      "programme_enrolled",
+      `enrolment:${result.enrolmentId}`,
+    );
     return result;
   }
 
@@ -175,5 +185,47 @@ export class StudentsService implements OnModuleInit {
       });
     }
     return count;
+  }
+
+  getPhaseManagement(
+    studentId: string,
+    enrolmentId: string,
+    actor: Pick<Principal, "id" | "role">,
+  ): Promise<PhaseManagementResponse> {
+    return this.repository.getPhaseManagement(studentId, enrolmentId, actor);
+  }
+
+  async performPhaseAction(
+    studentId: string,
+    enrolmentId: string,
+    input: PhaseResumeRevisitRequest,
+    actor: Pick<Principal, "id" | "role">,
+  ): Promise<PhaseManagementResponse> {
+    const result = await this.repository.performPhaseAction(
+      studentId,
+      enrolmentId,
+      input,
+      actor,
+    );
+    await this.audit.record({
+      actorId: actor.id,
+      actorRole: actor.role,
+      action: `phase.${input.action}`,
+      targetType: "enrolment",
+      targetId: enrolmentId,
+      metadata: {
+        studentId,
+        targetPhaseId: input.targetPhaseId,
+        reason: input.reason,
+      },
+    });
+    if (input.action === "resume") {
+      await this.achievements.awardByTrigger(
+        studentId,
+        "phase_completed",
+        `phase_resume:${enrolmentId}`,
+      );
+    }
+    return result;
   }
 }

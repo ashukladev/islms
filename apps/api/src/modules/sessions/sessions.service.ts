@@ -13,6 +13,7 @@ import type {
   UpsertSessionNotesRequest,
 } from "@incepto/contracts";
 import { Inject, Injectable, type OnModuleInit } from "@nestjs/common";
+import { AchievementsService } from "../achievements/achievements.service.js";
 import { AuditService } from "../auth/audit/audit.service.js";
 import { PgBossService } from "../pg-boss/pg-boss.service.js";
 import { SessionsRepository } from "./sessions.repository.js";
@@ -25,6 +26,8 @@ export class SessionsService implements OnModuleInit {
     @Inject(SessionsRepository) private readonly repository: SessionsRepository,
     @Inject(AuditService) private readonly audit: AuditService,
     @Inject(PgBossService) private readonly pgBoss: PgBossService,
+    @Inject(AchievementsService)
+    private readonly achievements: AchievementsService,
   ) {}
 
   async onModuleInit(): Promise<void> {
@@ -132,6 +135,11 @@ export class SessionsService implements OnModuleInit {
       targetId: updated.id,
       metadata: { sessionNo: updated.sessionNo },
     });
+    await this.achievements.awardByTrigger(
+      updated.studentId,
+      "session_completed",
+      `session:${updated.id}`,
+    );
     return updated;
   }
 
@@ -148,6 +156,11 @@ export class SessionsService implements OnModuleInit {
       targetId: updated.id,
       metadata: { sessionNo: updated.sessionNo },
     });
+    await this.achievements.awardByTrigger(
+      updated.studentId,
+      "session_completed",
+      `session:${updated.id}`,
+    );
     return updated;
   }
 

@@ -1,5 +1,6 @@
 import {
   EnrolStudentRequestSchema,
+  PhaseResumeRevisitRequestSchema,
   ReassignEnrolmentRequestSchema,
   TransitionEnrolmentRequestSchema,
   UpdateStudentRequestSchema,
@@ -21,6 +22,7 @@ import {
 import { SkipThrottle } from "@nestjs/throttler";
 import type { AuthenticatedRequest } from "../auth/auth.types.js";
 import { Roles } from "../auth/decorators/roles.decorator.js";
+import { SKIP_ALL_AUTH_THROTTLE } from "../auth/rate-limit.js";
 import { StudentsService } from "./students.service.js";
 
 function requirePrincipal(request: AuthenticatedRequest) {
@@ -31,7 +33,7 @@ function requirePrincipal(request: AuthenticatedRequest) {
   return { id: principal.id, role: principal.role };
 }
 
-@SkipThrottle()
+@SkipThrottle(SKIP_ALL_AUTH_THROTTLE)
 @Controller("students")
 export class StudentsController {
   constructor(
@@ -134,6 +136,40 @@ export class StudentsController {
       throw new BadRequestException(parsed.error.flatten());
     }
     return this.service.upsertDims(
+      id,
+      enrolmentId,
+      parsed.data,
+      requirePrincipal(request),
+    );
+  }
+
+  @Get(":id/enrolments/:enrolmentId/phase-management")
+  @Roles("admin", "mentor")
+  getPhaseManagement(
+    @Param("id", ParseUUIDPipe) id: string,
+    @Param("enrolmentId", ParseUUIDPipe) enrolmentId: string,
+    @Req() request: AuthenticatedRequest,
+  ) {
+    return this.service.getPhaseManagement(
+      id,
+      enrolmentId,
+      requirePrincipal(request),
+    );
+  }
+
+  @Post(":id/enrolments/:enrolmentId/phase-action")
+  @Roles("admin")
+  performPhaseAction(
+    @Param("id", ParseUUIDPipe) id: string,
+    @Param("enrolmentId", ParseUUIDPipe) enrolmentId: string,
+    @Body() body: unknown,
+    @Req() request: AuthenticatedRequest,
+  ) {
+    const parsed = PhaseResumeRevisitRequestSchema.safeParse(body);
+    if (!parsed.success) {
+      throw new BadRequestException(parsed.error.flatten());
+    }
+    return this.service.performPhaseAction(
       id,
       enrolmentId,
       parsed.data,

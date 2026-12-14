@@ -56,6 +56,7 @@ const apiEnvSchema = z.object({
     .transform(Number)
     .pipe(z.number().int().min(0).max(3))
     .default(1),
+  UPLOADS_DIR: z.string().min(1).default("./uploads"),
 });
 
 const webEnvSchema = z.object({

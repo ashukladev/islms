@@ -4,6 +4,8 @@ import type {
   CohortSummaryDto,
   EnrolmentStatus,
   MentorOptionDto,
+  PhaseActionType,
+  PhaseManagementResponse,
   ProgrammeDto,
   StudentDetailResponse,
 } from "@incepto/contracts";
@@ -204,6 +206,73 @@ export function StudentDetailView({
     }
   }
 
+  // Phase Resume / Revisit state (§20B)
+  const [phaseAction, setPhaseAction] = useState<PhaseActionType>("revisit");
+  const [targetPhaseId, setTargetPhaseId] = useState<string>(
+    activeEnrolment?.phaseAssignments[0]?.phaseId ?? "",
+  );
+  const [phaseReason, setPhaseReason] = useState<string>("");
+  const [phaseAudit, setPhaseAudit] = useState<PhaseManagementResponse | null>(
+    null,
+  );
+
+  async function loadPhaseAudit() {
+    if (!activeEnrolment) return;
+    const res = await fetch(
+      `/api/app/students/${detail.student.id}/enrolments/${activeEnrolment.id}/phase-management`,
+      { credentials: "include" },
+    );
+    if (res.ok) {
+      setPhaseAudit((await res.json()) as PhaseManagementResponse);
+    }
+  }
+
+  async function handlePhaseActionSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!activeEnrolment || !targetPhaseId || phaseReason.trim().length < 10) {
+      return;
+    }
+    setSaving(true);
+    setErrorMessage(null);
+    setStatusMessage(null);
+    try {
+      const res = await fetch(
+        `/api/app/students/${detail.student.id}/enrolments/${activeEnrolment.id}/phase-action`,
+        {
+          method: "POST",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: phaseAction,
+            targetPhaseId,
+            reason: phaseReason.trim(),
+          }),
+        },
+      );
+      if (!res.ok) {
+        const body = (await res.json().catch(() => null)) as {
+          message?: string;
+        } | null;
+        throw new Error(body?.message ?? "Failed to update phase.");
+      }
+      const updated = (await res.json()) as PhaseManagementResponse;
+      setPhaseAudit(updated);
+      setPhaseReason("");
+      await refreshDetail();
+      setStatusMessage(
+        phaseAction === "revisit"
+          ? "Phase revisit applied and logged."
+          : "Phase resume applied and logged.",
+      );
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error ? error.message : "Phase action failed.",
+      );
+    } finally {
+      setSaving(false);
+    }
+  }
+
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -265,7 +334,7 @@ export function StudentDetailView({
                 {activeEnrolment.phaseAssignments.map((pa) => (
                   <div
                     key={pa.id}
-                    className={`rounded-lg border p-3 text-xs ${pa.status === "completed" ? "border-emerald-300 bg-emerald-50" : pa.status === "in_progress" ? "border-[var(--brand-teal)] bg-[var(--teal-soft)]/40" : "border-[var(--border-subtle)] bg-slate-50 opacity-75"}`}
+                    className={`rounded-lg border p-3 text-xs ${pa.status === "completed" ? "border-emerald-300 bg-emerald-50" : pa.status === "in_progress" ? "border-[var(--brand-teal)] bg-[var(--teal-soft)]/40" : pa.status === "paused" ? "border-amber-300 bg-amber-50" : "border-[var(--border-subtle)] bg-slate-50 opacity-75"}`}
                   >
                     <div className="flex items-center justify-between font-bold">
                       <span>{pa.blockCode}</span>
@@ -275,6 +344,101 @@ export function StudentDetailView({
                   </div>
                 ))}
               </div>
+
+              {isAdmin ? (
+                <div className="mt-4 rounded-lg border border-[var(--border-subtle)] bg-slate-50 p-4 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-sm font-bold text-[var(--brand-navy)]">
+                      Admin Phase Controls (§20B Resume / Revisit)
+                    </h3>
+                    <button
+                      type="button"
+                      onClick={() => void loadPhaseAudit()}
+                      className="text-xs font-semibold text-[var(--brand-teal)] underline"
+                    >
+                      Load Phase Audit History
+                    </button>
+                  </div>
+                  <form
+                    onSubmit={(e) => void handlePhaseActionSubmit(e)}
+                    className="grid gap-3 md:grid-cols-3"
+                  >
+                    <label className="block text-xs font-semibold">
+                      Action
+                      <select
+                        value={phaseAction}
+                        onChange={(e) =>
+                          setPhaseAction(e.target.value as PhaseActionType)
+                        }
+                        className="mt-1 w-full rounded border bg-white px-3 py-2 text-sm"
+                      >
+                        <option value="revisit">↩ Revisit (Go Back)</option>
+                        <option value="resume">▶ Resume (Move Forward)</option>
+                      </select>
+                    </label>
+                    <label className="block text-xs font-semibold">
+                      Target Phase / Block
+                      <select
+                        value={targetPhaseId}
+                        onChange={(e) => setTargetPhaseId(e.target.value)}
+                        className="mt-1 w-full rounded border bg-white px-3 py-2 text-sm"
+                      >
+                        {activeEnrolment.phaseAssignments.map((pa) => (
+                          <option key={pa.phaseId} value={pa.phaseId}>
+                            {pa.blockCode} — {pa.label} ({pa.status})
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <div className="md:col-span-3">
+                      <label className="block text-xs font-semibold">
+                        Mandatory Reason (min 10 characters) *
+                        <textarea
+                          rows={2}
+                          value={phaseReason}
+                          onChange={(e) => setPhaseReason(e.target.value)}
+                          placeholder="Explain why this phase is being revisited or resumed…"
+                          className="mt-1 w-full rounded border bg-white px-3 py-2 text-sm"
+                        />
+                      </label>
+                    </div>
+                    <div>
+                      <button
+                        type="submit"
+                        disabled={
+                          saving ||
+                          !targetPhaseId ||
+                          phaseReason.trim().length < 10
+                        }
+                        className="rounded-lg bg-[var(--brand-navy)] px-4 py-2 text-xs font-bold text-white disabled:opacity-50"
+                      >
+                        Confirm{" "}
+                        {phaseAction === "revisit" ? "Revisit" : "Resume"}
+                      </button>
+                    </div>
+                  </form>
+                  {phaseAudit && phaseAudit.auditLog.length > 0 ? (
+                    <ul className="space-y-1 text-xs">
+                      {phaseAudit.auditLog.map((entry) => (
+                        <li
+                          key={entry.id}
+                          className="rounded border bg-white px-3 py-2"
+                        >
+                          <span className="font-bold uppercase">
+                            {entry.action}
+                          </span>{" "}
+                          ({entry.fromStatus ?? "—"} → {entry.toStatus ?? "—"})
+                          · {entry.reason ?? "—"} ·{" "}
+                          <span className="text-[var(--ink-secondary)]">
+                            {entry.actorName ?? "Admin"} ·{" "}
+                            {new Date(entry.createdAt).toLocaleString()}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                </div>
+              ) : null}
             </section>
           ) : null}
 
@@ -535,14 +699,34 @@ export function StudentDetailView({
       ) : null}
 
       {tab === "documents" ? (
-        <section className="surface-card">
+        <section className="surface-card space-y-3">
           <h2 className="text-base font-bold text-[var(--brand-navy)]">
-            Documents & Scholar Vault
+            Documents, Achievements & Scholar Vault (§11A / §20C)
           </h2>
-          <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-            Secure document uploads and streaming downloads will be available in
-            Phase 2D.
+          <p className="text-sm text-[var(--ink-secondary)]">
+            Manage this scholar&apos;s uploaded materials, milestone badges, and
+            curated Scholar Vault outputs.
           </p>
+          <div className="flex flex-wrap gap-2">
+            <Link
+              href="/admin/documents"
+              className="rounded-lg bg-[var(--brand-navy)] px-3 py-1.5 text-xs font-bold text-white"
+            >
+              Open Document Pipeline
+            </Link>
+            <Link
+              href="/admin/scholar-vault"
+              className="rounded-lg border border-[var(--border-subtle)] bg-white px-3 py-1.5 text-xs font-bold text-[var(--brand-navy)]"
+            >
+              Open Scholar Vault
+            </Link>
+            <Link
+              href="/admin/achievements"
+              className="rounded-lg border border-[var(--border-subtle)] bg-white px-3 py-1.5 text-xs font-bold text-[var(--brand-navy)]"
+            >
+              View Achievements
+            </Link>
+          </div>
         </section>
       ) : null}
 

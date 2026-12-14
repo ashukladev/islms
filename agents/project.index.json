@@ -25,7 +25,11 @@
         "/admin/sessions/meet-links",
         "/admin/sessions/[id]/notes",
         "/admin/calendar",
-        "/admin/mentors"
+        "/admin/mentors",
+        "/admin/documents",
+        "/admin/documents/recycle-bin",
+        "/admin/achievements",
+        "/admin/scholar-vault"
       ]
     },
     "api": {
@@ -42,7 +46,10 @@
         "PgBossModule",
         "StudentsModule",
         "AdmissionsModule",
-        "SessionsModule"
+        "SessionsModule",
+        "AchievementsModule",
+        "DocumentsModule",
+        "ScholarVaultModule"
       ],
       "routes": [
         "/health",
@@ -74,7 +81,20 @@
         "/sessions/:id/meet-url",
         "/sessions/:id/complete",
         "/sessions/:id/cancel",
-        "/sessions/:id/notes"
+        "/sessions/:id/notes",
+        "/students/:id/enrolments/:enrolmentId/phase-management",
+        "/students/:id/enrolments/:enrolmentId/phase-action",
+        "/documents",
+        "/documents/recycle-bin",
+        "/documents/upload",
+        "/documents/:id/download",
+        "/documents/:id/visibility",
+        "/documents/:id",
+        "/documents/:id/restore",
+        "/documents/:id/hard",
+        "/achievements",
+        "/scholar-vault",
+        "/scholar-vault/:id"
       ]
     }
   },
@@ -106,7 +126,11 @@
     "notifications",
     "sessions",
     "session_notes",
-    "session_notes_log"
+    "session_notes_log",
+    "documents",
+    "achievement_types",
+    "student_achievements",
+    "scholar_vault_items"
   ],
   "contracts": [
     "HealthResponse",
@@ -144,7 +168,17 @@
     "SessionNotesDto",
     "StudentSessionNoteDto",
     "CalendarMonthResponse",
-    "MentorWorkloadResponse"
+    "MentorWorkloadResponse",
+    "DocumentDto",
+    "DocumentsListResponse",
+    "PhaseResumeRevisitRequest",
+    "PhaseManagementResponse",
+    "AchievementTypeDto",
+    "StudentAchievementDto",
+    "AchievementsOverviewResponse",
+    "ScholarVaultItemDto",
+    "CreateScholarVaultItemRequest",
+    "ScholarVaultListResponse"
   ],
   "adrs": ["ADR-001", "ADR-002", "ADR-003", "ADR-004", "ADR-005"],
   "testing": {

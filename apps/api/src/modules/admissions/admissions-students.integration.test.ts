@@ -24,6 +24,8 @@ import { eq } from "drizzle-orm";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { AchievementsRepository } from "../achievements/achievements.repository.js";
+import { AchievementsService } from "../achievements/achievements.service.js";
 import { AuditRepository } from "../auth/audit/audit.repository.js";
 import { AuditService } from "../auth/audit/audit.service.js";
 import type {
@@ -122,6 +124,8 @@ describe.runIf(dockerAvailable())(
           },
           AuditRepository,
           AuditService,
+          AchievementsRepository,
+          AchievementsService,
           {
             provide: PgBossService,
             useValue: { registerCron: async () => {} },
