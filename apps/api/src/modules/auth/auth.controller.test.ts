@@ -1,5 +1,6 @@
 import { createHmac } from "node:crypto";
-import { BadRequestException } from "@nestjs/common";
+import { BadRequestException, HttpException } from "@nestjs/common";
+import { APIError } from "better-auth";
 import { describe, expect, it, vi } from "vitest";
 import type { AuditService } from "./audit/audit.service.js";
 import { AuthController } from "./auth.controller.js";
@@ -16,6 +17,10 @@ describe("AuthController 2FA challenge and recovery", () => {
   const secret = "test-secret-that-is-at-least-32-chars-long";
 
   function createController(verificationResult: { expiresAt: Date } | null) {
+    const verifyTOTP = vi.fn().mockResolvedValue({
+      response: { token: "session-token", user: { id: "admin-1" } },
+      headers: new Headers(),
+    });
     const verifyBackupCode = vi.fn().mockResolvedValue({
       response: { token: "session-token", user: { id: "admin-1" } },
       headers: new Headers(),
@@ -29,6 +34,7 @@ describe("AuthController 2FA challenge and recovery", () => {
         },
       }),
       api: {
+        verifyTOTP,
         verifyBackupCode,
       },
     } as unknown as BetterAuthInstance;
@@ -42,6 +48,7 @@ describe("AuthController 2FA challenge and recovery", () => {
 
     return {
       controller: new AuthController(auth, turnstile, audit),
+      verifyTOTP,
       verifyBackupCode,
     };
   }
@@ -82,6 +89,42 @@ describe("AuthController 2FA challenge and recovery", () => {
     ).resolves.toEqual({ pending: false });
   });
 
+  it("forwards turnstileToken in verifyTotp and maps Better Auth APIError", async () => {
+    const { controller, verifyTOTP } = createController(null);
+    const response = { setHeader: vi.fn() };
+
+    await controller.verifyTotp(
+      { headers: {} } as AuthenticatedRequest,
+      response,
+      { code: "123456", turnstileToken: "local-development-bypass" },
+    );
+    expect(verifyTOTP).toHaveBeenCalledWith(
+      expect.objectContaining({
+        body: {
+          code: "123456",
+          trustDevice: false,
+          turnstileToken: "local-development-bypass",
+        },
+      }),
+    );
+
+    verifyTOTP.mockRejectedValueOnce(
+      new APIError("BAD_REQUEST", { message: "Invalid code" }),
+    );
+    await expect(
+      controller.verifyTotp({ headers: {} } as AuthenticatedRequest, response, {
+        code: "000000",
+        turnstileToken: "local-development-bypass",
+      }),
+    ).rejects.toMatchObject({
+      status: 400,
+      message: "Invalid code",
+    });
+    expect(new HttpException("Invalid code", 400)).toBeInstanceOf(
+      HttpException,
+    );
+  });
+
   it("accepts formatted backup recovery codes and rejects malformed codes", async () => {
     const { controller, verifyBackupCode } = createController(null);
     const response = { setHeader: vi.fn() };
@@ -97,6 +140,7 @@ describe("AuthController 2FA challenge and recovery", () => {
           code: "mYjoA-4DCrI",
           trustDevice: false,
           disableSession: false,
+          turnstileToken: "local-development-bypass",
         },
       }),
     );

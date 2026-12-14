@@ -12,12 +12,14 @@ import {
   Body,
   Controller,
   Get,
+  HttpException,
   Inject,
   Post,
   Req,
   Res,
 } from "@nestjs/common";
 import { SkipThrottle, Throttle } from "@nestjs/throttler";
+import { APIError } from "better-auth";
 import { AuditService } from "./audit/audit.service.js";
 import type { AuthenticatedRequest } from "./auth.types.js";
 import type { BetterAuthInstance } from "./better-auth.js";
@@ -78,6 +80,18 @@ function readCookieValue(
     }
   }
   return null;
+}
+
+function rethrowAuthError(error: unknown): never {
+  if (error instanceof APIError) {
+    const bodyMessage =
+      typeof error.body?.message === "string" ? error.body.message : undefined;
+    throw new HttpException(
+      bodyMessage || error.message || "Authentication failed",
+      error.statusCode || 400,
+    );
+  }
+  throw error;
 }
 
 function verifySignedCookieValue(
@@ -168,7 +182,7 @@ export class AuthController {
             ? request.headers["user-agent"]
             : undefined,
       });
-      throw error;
+      rethrowAuthError(error);
     }
   }
 
@@ -234,28 +248,32 @@ export class AuthController {
       throw new BadRequestException("Invalid TOTP setup request");
     }
 
-    const result = await this.auth.api.enableTwoFactor({
-      body: {
-        password: parsed.data.password,
-        method: "totp",
-        issuer: "Incepto Scholars",
-      },
-      headers: nodeHeaders(request),
-      returnHeaders: true,
-    });
-    if ("headers" in result && result.headers instanceof Headers) {
-      forwardSetCookies(result.headers, response);
+    try {
+      const result = await this.auth.api.enableTwoFactor({
+        body: {
+          password: parsed.data.password,
+          method: "totp",
+          issuer: "Incepto Scholars",
+        },
+        headers: nodeHeaders(request),
+        returnHeaders: true,
+      });
+      if ("headers" in result && result.headers instanceof Headers) {
+        forwardSetCookies(result.headers, response);
+      }
+      const payload = "response" in result ? result.response : result;
+      await this.audit.record({
+        actorId: request.authPrincipal?.id,
+        actorRole: request.authPrincipal?.role,
+        action: "auth.two_factor.enrollment.started",
+        targetType: "user",
+        targetId: request.authPrincipal?.id,
+        metadata: { method: "totp" },
+      });
+      return payload;
+    } catch (error) {
+      rethrowAuthError(error);
     }
-    const payload = "response" in result ? result.response : result;
-    await this.audit.record({
-      actorId: request.authPrincipal?.id,
-      actorRole: request.authPrincipal?.role,
-      action: "auth.two_factor.enrollment.started",
-      targetType: "user",
-      targetId: request.authPrincipal?.id,
-      metadata: { method: "totp" },
-    });
-    return payload;
   }
 
   @Public()
@@ -282,15 +300,24 @@ export class AuthController {
       throw new BadRequestException("Bot verification failed");
     }
 
-    const result = await this.auth.api.verifyTOTP({
-      body: { code: parsed.data.code, trustDevice: false },
-      headers: nodeHeaders(request),
-      returnHeaders: true,
-    });
-    if ("headers" in result && result.headers instanceof Headers) {
-      forwardSetCookies(result.headers, response);
+    try {
+      const verifyBody = {
+        code: parsed.data.code,
+        trustDevice: false,
+        turnstileToken: parsed.data.turnstileToken,
+      };
+      const result = await this.auth.api.verifyTOTP({
+        body: verifyBody,
+        headers: nodeHeaders(request),
+        returnHeaders: true,
+      });
+      if ("headers" in result && result.headers instanceof Headers) {
+        forwardSetCookies(result.headers, response);
+      }
+      return "response" in result ? result.response : result;
+    } catch (error) {
+      rethrowAuthError(error);
     }
-    return "response" in result ? result.response : result;
   }
 
   @Public()
@@ -345,18 +372,24 @@ export class AuthController {
       throw new BadRequestException("Bot verification failed");
     }
 
-    const result = await this.auth.api.verifyBackupCode({
-      body: {
+    try {
+      const recoveryBody = {
         code: parsed.data.code,
         trustDevice: false,
         disableSession: false,
-      },
-      headers: nodeHeaders(request),
-      returnHeaders: true,
-    });
-    if ("headers" in result && result.headers instanceof Headers) {
-      forwardSetCookies(result.headers, response);
+        turnstileToken: parsed.data.turnstileToken,
+      };
+      const result = await this.auth.api.verifyBackupCode({
+        body: recoveryBody,
+        headers: nodeHeaders(request),
+        returnHeaders: true,
+      });
+      if ("headers" in result && result.headers instanceof Headers) {
+        forwardSetCookies(result.headers, response);
+      }
+      return "response" in result ? result.response : result;
+    } catch (error) {
+      rethrowAuthError(error);
     }
-    return "response" in result ? result.response : result;
   }
 }
