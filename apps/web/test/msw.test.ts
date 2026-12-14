@@ -88,6 +88,47 @@ const server = setupServer(
       ],
     }),
   ),
+  http.get("http://api.test/sessions", () =>
+    HttpResponse.json({
+      items: [
+        {
+          id: "sess-1",
+          sessionLabel: "S-01",
+          status: "scheduled",
+          joinState: "missing_48h",
+        },
+      ],
+      total: 1,
+    }),
+  ),
+  http.patch("http://api.test/sessions/:id/meet-url", () =>
+    HttpResponse.json({
+      id: "sess-1",
+      sessionLabel: "S-01",
+      meetUrl: "https://meet.google.com/abc-defg-hij",
+    }),
+  ),
+  http.get("http://api.test/sessions/:id/notes", () =>
+    HttpResponse.json({
+      id: "note-1",
+      sessionId: "sess-1",
+      studentFeedback: "Great literature synthesis.",
+      updatedAt: "2026-10-26T06:00:00Z",
+    }),
+  ),
+  http.get("http://api.test/sessions/calendar", () =>
+    HttpResponse.json({
+      year: 2026,
+      month: 10,
+      items: [{ id: "sess-1", sessionLabel: "S-01", colourKey: "blue" }],
+    }),
+  ),
+  http.get("http://api.test/sessions/workload", () =>
+    HttpResponse.json({
+      self: { mentorId: "m-1", totalStudents: 4, sessionsThisWeek: 2 },
+      allMentors: [],
+    }),
+  ),
 );
 
 beforeAll(() => server.listen());
@@ -168,4 +209,38 @@ it("can mock applications and students API contracts", async () => {
     students: Array<{ studentCode: string }>;
   };
   expect(studentsData.students[0]?.studentCode).toBe("ISC-2026-0001");
+});
+
+it("can mock Phase 2C sessions, Meet links, notes, calendar, and workload contracts", async () => {
+  const sessionsRes = await fetch("http://api.test/sessions");
+  expect(sessionsRes.status).toBe(200);
+  const sessionsData = (await sessionsRes.json()) as {
+    items: Array<{ sessionLabel: string; joinState: string }>;
+  };
+  expect(sessionsData.items[0]?.sessionLabel).toBe("S-01");
+
+  const meetRes = await fetch("http://api.test/sessions/sess-1/meet-url", {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ meetUrl: "https://meet.google.com/abc-defg-hij" }),
+  });
+  expect(meetRes.status).toBe(200);
+
+  const notesRes = await fetch("http://api.test/sessions/sess-1/notes");
+  const notesData = (await notesRes.json()) as Record<string, unknown>;
+  expect("internalNotes" in notesData).toBe(false);
+
+  const calRes = await fetch(
+    "http://api.test/sessions/calendar?year=2026&month=10",
+  );
+  const calData = (await calRes.json()) as {
+    items: Array<{ colourKey: string }>;
+  };
+  expect(calData.items[0]?.colourKey).toBe("blue");
+
+  const workloadRes = await fetch("http://api.test/sessions/workload");
+  const workloadData = (await workloadRes.json()) as {
+    self: { totalStudents: number };
+  };
+  expect(workloadData.self.totalStudents).toBe(4);
 });
