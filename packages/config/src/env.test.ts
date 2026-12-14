@@ -46,7 +46,12 @@ describe("environment validation", () => {
   });
 
   it("defaults local Turnstile bypass off and validates API proxy URL", () => {
-    expect(parseApiEnv(apiEnv).LOCAL_TURNSTILE_BYPASS).toBe("0");
+    const parsed = parseApiEnv(apiEnv);
+    expect(parsed.LOCAL_TURNSTILE_BYPASS).toBe("0");
+    expect(parsed.AUTH_LOGIN_RATE_LIMIT).toBe(30);
+    expect(parsed.AUTH_LOGIN_RATE_WINDOW_SECONDS).toBe(60);
+    expect(parsed.AUTH_TOTP_RATE_LIMIT).toBe(20);
+    expect(parsed.AUTH_TOTP_RATE_WINDOW_SECONDS).toBe(60);
     expect(
       parseWebEnv({
         SITE_URL: "http://localhost:3000",

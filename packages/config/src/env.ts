@@ -31,7 +31,7 @@ const apiEnvSchema = z.object({
     .regex(/^\d+$/)
     .transform(Number)
     .pipe(z.number().int().positive())
-    .default(5),
+    .default(30),
   AUTH_LOGIN_RATE_WINDOW_SECONDS: z
     .string()
     .regex(/^\d+$/)
@@ -43,13 +43,13 @@ const apiEnvSchema = z.object({
     .regex(/^\d+$/)
     .transform(Number)
     .pipe(z.number().int().positive())
-    .default(5),
+    .default(20),
   AUTH_TOTP_RATE_WINDOW_SECONDS: z
     .string()
     .regex(/^\d+$/)
     .transform(Number)
     .pipe(z.number().int().positive())
-    .default(300),
+    .default(60),
   AUTH_TRUST_PROXY_HOPS: z
     .string()
     .regex(/^\d+$/)

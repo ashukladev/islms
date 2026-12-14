@@ -18,30 +18,29 @@ import { accountKey, forwardedIp } from "./rate-limit.js";
 @Module({
   imports: [
     ThrottlerModule.forRoot({
+      errorMessage: "Too many attempts. Please wait a moment and try again.",
       throttlers: [
         {
           name: "loginIp",
           ttl:
             (Number(process.env.AUTH_LOGIN_RATE_WINDOW_SECONDS) || 60) * 1000,
-          limit: Number(process.env.AUTH_LOGIN_RATE_LIMIT) || 5,
+          limit: Number(process.env.AUTH_LOGIN_RATE_LIMIT) || 30,
         },
         {
           name: "loginAccount",
           ttl:
             (Number(process.env.AUTH_LOGIN_RATE_WINDOW_SECONDS) || 60) * 1000,
-          limit: Number(process.env.AUTH_LOGIN_RATE_LIMIT) || 5,
+          limit: Number(process.env.AUTH_LOGIN_RATE_LIMIT) || 30,
         },
         {
           name: "totpIp",
-          ttl:
-            (Number(process.env.AUTH_TOTP_RATE_WINDOW_SECONDS) || 300) * 1000,
-          limit: Number(process.env.AUTH_TOTP_RATE_LIMIT) || 5,
+          ttl: (Number(process.env.AUTH_TOTP_RATE_WINDOW_SECONDS) || 60) * 1000,
+          limit: Number(process.env.AUTH_TOTP_RATE_LIMIT) || 20,
         },
         {
           name: "totpAccount",
-          ttl:
-            (Number(process.env.AUTH_TOTP_RATE_WINDOW_SECONDS) || 300) * 1000,
-          limit: Number(process.env.AUTH_TOTP_RATE_LIMIT) || 5,
+          ttl: (Number(process.env.AUTH_TOTP_RATE_WINDOW_SECONDS) || 60) * 1000,
+          limit: Number(process.env.AUTH_TOTP_RATE_LIMIT) || 20,
         },
       ],
       getTracker: (req) => forwardedIp(req),

@@ -92,6 +92,11 @@ export function SetupTotpForm() {
       });
       const payload = await response.json().catch(() => null);
       if (!response.ok) {
+        if (response.status === 429) {
+          throw new Error(
+            "Too many attempts. Please wait a moment and try again.",
+          );
+        }
         throw new Error(
           typeof payload?.message === "string"
             ? payload.message
@@ -175,6 +180,11 @@ export function SetupTotpForm() {
       });
       const payload = await response.json().catch(() => null);
       if (!response.ok) {
+        if (response.status === 429) {
+          throw new Error(
+            "Too many verification attempts. Please wait a moment and try again.",
+          );
+        }
         throw new Error(
           typeof payload?.message === "string"
             ? payload.message

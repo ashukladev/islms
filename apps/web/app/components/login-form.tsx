@@ -65,6 +65,11 @@ export function LoginForm() {
       });
       const payload = await response.json().catch(() => null);
       if (!response.ok) {
+        if (response.status === 429) {
+          throw new Error(
+            "Too many sign-in attempts. Please wait a moment and try again.",
+          );
+        }
         throw new Error(
           typeof payload?.message === "string"
             ? payload.message
