@@ -20,7 +20,12 @@
         "/admin/cohorts",
         "/admin/applications",
         "/admin/students",
-        "/admin/students/[id]"
+        "/admin/students/[id]",
+        "/admin/sessions",
+        "/admin/sessions/meet-links",
+        "/admin/sessions/[id]/notes",
+        "/admin/calendar",
+        "/admin/mentors"
       ]
     },
     "api": {
@@ -36,7 +41,8 @@
         "CohortsModule",
         "PgBossModule",
         "StudentsModule",
-        "AdmissionsModule"
+        "AdmissionsModule",
+        "SessionsModule"
       ],
       "routes": [
         "/health",
@@ -60,7 +66,15 @@
         "/students/:id",
         "/students/:id/enrolments/:enrolmentId/reassign",
         "/students/:id/enrolments/:enrolmentId/transition",
-        "/students/:id/enrolments/:enrolmentId/dims"
+        "/students/:id/enrolments/:enrolmentId/dims",
+        "/sessions",
+        "/sessions/calendar",
+        "/sessions/workload",
+        "/sessions/:id",
+        "/sessions/:id/meet-url",
+        "/sessions/:id/complete",
+        "/sessions/:id/cancel",
+        "/sessions/:id/notes"
       ]
     }
   },
@@ -89,7 +103,10 @@
     "applications",
     "application_status_log",
     "payment_records",
-    "notifications"
+    "notifications",
+    "sessions",
+    "session_notes",
+    "session_notes_log"
   ],
   "contracts": [
     "HealthResponse",
@@ -117,7 +134,17 @@
     "TransitionEnrolmentRequest",
     "UpsertDimsRequest",
     "StudentSummaryDto",
-    "StudentDetailResponse"
+    "StudentDetailResponse",
+    "CreateSessionRequest",
+    "UpdateSessionRequest",
+    "AttachMeetUrlRequest",
+    "CancelSessionRequest",
+    "UpsertSessionNotesRequest",
+    "SessionSummaryDto",
+    "SessionNotesDto",
+    "StudentSessionNoteDto",
+    "CalendarMonthResponse",
+    "MentorWorkloadResponse"
   ],
   "adrs": ["ADR-001", "ADR-002", "ADR-003", "ADR-004", "ADR-005"],
   "testing": {

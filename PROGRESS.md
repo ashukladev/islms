@@ -41,13 +41,9 @@
 
 *(All Phase 2B tasks moved to `COMPLETED TASKS` below.)*
 
-### Phase 2C: Sessions, Google Meet Links, Dual Mentor Notes, Calendar & Mentor Workload (§10A, §10B, §10C, Calendar, §20E)
+### Phase 2C: Sessions, Google Meet Links, Dual Mentor Notes, Calendar & Mentor Workload (§10A, §10B, §10C, Calendar, §20E) — Completed
 
-- [ ] **(HITL Schema Gate)** Design and migrate `sessions` (`session_no`, `phase_id`, `scheduled_at` UTC, `duration_mins`, `meet_url`, `meet_added_at`, `meet_added_by`, `status`, `notified_24h`, `cancelled_reason`), `session_notes` (`student_feedback`, `internal_notes`, `version`), and append-only `session_notes_log` in `packages/db`.
-- [ ] Add Zod contracts in `packages/contracts` for session CRUD, strict Google Meet URL regex (`^https://meet\.google\.com/[a-z]{3}-[a-z]{4}-[a-z]{3}$`), dual mentor notes, and a separate student-safe session note schema excluding `internal_notes`.
-- [ ] Build NestJS `SessionsModule` with per-module Policy helper (`admin`: all; `mentor`: assigned mentees/sessions only; `student`: own sessions only), strict column-exclusion queries ensuring `internal_notes` never leaves mentor/admin scope (§10B API rule), active join window calculation (`-15m` to `+30m`), note versioning into `session_notes_log`, and `pg-boss` jobs (30-min `meet_missing` 48h admin alert; hourly 24h `session_upcoming` notification; auto `no_show` handling).
-- [ ] Build `/admin/sessions` (§10A PhD phase / DBA block tabs, Create/Edit/Cancel/Complete), `/admin/sessions/meet-links` (§10C missing links queue), `/admin/sessions/[id]/notes` (§10B dual notes + version history), `/admin/calendar` (Month view with `CAL_COLOUR_MAP`, mentor/programme filters, session detail modal), and `/admin/mentors` + `/admin/mentor` (§20E workload table for `admin`, self-only workload for `mentor`).
-- [ ] Add Supertest/Testcontainers column-exclusion leak tests, mentor cross-cohort isolation tests, Meet validation tests, and Playwright E2E tests.
+*(All Phase 2C tasks moved to `COMPLETED TASKS` below.)*
 
 ### Phase 2D: Documents Pipeline, Recycle Bin, Resume/Revisit, Achievements & Scholar Vault (§11A, §11B, §20B, §20C)
 
@@ -66,6 +62,12 @@
 - [ ] Pass full Tier 2 verification across the completed MVP Admin Dashboard (`lint`, `typecheck`, `build`, Vitest, Supertest/Testcontainers, MSW, and Playwright E2E suites).
 
 # COMPLETED TASKS
+
+- [x] **(Phase 2C / HITL Schema Gate)** Design and migrate `sessions`, `session_notes`, and append-only `session_notes_log` (with mutation-blocking trigger) in `packages/db`.
+- [x] **(Phase 2C)** Add Zod contracts in `packages/contracts` for session CRUD, strict Google Meet URL regex, dual mentor notes, student-safe `StudentSessionNoteDto`, calendar month query/response, and mentor workload DTOs.
+- [x] **(Phase 2C)** Build NestJS `SessionsModule` (`controllers/`, `services/`, `repositories/`, `sessions.policy.ts`) with role/cohort scoping, strict column-exclusion student notes query, join window state machine, transactional note versioning, `session_meet_added` notifications, and `pg-boss` jobs (`sessions_meet_missing_48h`, `sessions_upcoming_24h`, `sessions_auto_no_show`).
+- [x] **(Phase 2C)** Build `/admin/sessions`, `/admin/sessions/meet-links`, `/admin/sessions/[id]/notes`, `/admin/calendar` (`CAL_COLOUR_MAP`), `/admin/mentors`, and `/admin/mentor` (self-only workload).
+- [x] **(Phase 2C)** Add unit, Testcontainers/Supertest integration (column-exclusion, mentor isolation, Meet validation, append-only log, jobs), MSW, and Playwright E2E coverage for Phase 2C.
 
 - [x] **(Phase 2B)** Install approved `pg-boss` dependency in `apps/api` and add `PgBossModule` for PostgreSQL-backed background cron jobs.
 - [x] **(Phase 2B / HITL Schema Gate)** Design and migrate `applications`, `application_status_log`, `payment_records`, `notifications`, and `enrolments.application_id` in `packages/db`.
