@@ -199,6 +199,8 @@ export type NotificationType =
   | "payment_due"
   | "programme_complete"
   | "phase_reopened"
+  | "document_shared"
+  | "phase_complete"
   | "admin_manual";
 export type SessionStatus = "scheduled" | "completed" | "cancelled" | "no_show";
 export type DocumentFileType = "pdf" | "docx" | "pptx" | "xlsx" | "jpg" | "png";
@@ -208,6 +210,9 @@ export type AchievementTriggerEvent =
   | "phase_completed"
   | "document_uploaded"
   | "goal_set";
+export type AssessmentThreshold = "t1" | "t2";
+export type AssessmentStatus =
+  "pending" | "approved" | "revisions_required" | "rejected";
 
 export const programmes = pgTable(
   "programmes",
@@ -963,5 +968,61 @@ export const scholarVaultItems = pgTable(
       table.studentId,
       table.removedAt,
     ),
+  ],
+);
+
+export const assessmentReviews = pgTable(
+  "assessment_reviews",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    enrolmentId: uuid("enrolment_id")
+      .notNull()
+      .references(() => enrolments.id, { onDelete: "cascade" }),
+    studentId: uuid("student_id")
+      .notNull()
+      .references(() => students.id, { onDelete: "cascade" }),
+    threshold: text("threshold").$type<AssessmentThreshold>().notNull(),
+    status: text("status")
+      .$type<AssessmentStatus>()
+      .notNull()
+      .default("pending"),
+    score: integer("score"),
+    submissionSummary: text("submission_summary"),
+    submittedBy: text("submitted_by").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    submittedAt: timestamp("submitted_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    reviewerId: text("reviewer_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    reviewerNotes: text("reviewer_notes"),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    check(
+      "assessment_reviews_threshold_check",
+      sql`${table.threshold} in ('t1', 't2')`,
+    ),
+    check(
+      "assessment_reviews_status_check",
+      sql`${table.status} in ('pending', 'approved', 'revisions_required', 'rejected')`,
+    ),
+    check(
+      "assessment_reviews_score_check",
+      sql`${table.score} is null or (${table.score} >= 0 and ${table.score} <= 100)`,
+    ),
+    uniqueIndex("assessment_reviews_enrolment_threshold_uniq").on(
+      table.enrolmentId,
+      table.threshold,
+    ),
+    index("assessment_reviews_status_idx").on(table.status, table.threshold),
   ],
 );
