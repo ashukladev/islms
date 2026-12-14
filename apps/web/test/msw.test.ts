@@ -129,6 +129,53 @@ const server = setupServer(
       allMentors: [],
     }),
   ),
+  http.get("http://api.test/documents", () =>
+    HttpResponse.json({
+      documents: [
+        {
+          id: "doc-1",
+          fileName: "Priya_Goals_Draft.pdf",
+          fileType: "pdf",
+          visibleToStudent: true,
+        },
+      ],
+      total: 1,
+    }),
+  ),
+  http.get("http://api.test/documents/recycle-bin", () =>
+    HttpResponse.json({
+      documents: [
+        {
+          id: "doc-old",
+          fileName: "OldCV_Draft.pdf",
+          daysRemaining: 12,
+        },
+      ],
+      total: 1,
+    }),
+  ),
+  http.get("http://api.test/achievements", () =>
+    HttpResponse.json({
+      achievementTypes: [{ slug: "first-session", title: "First Session" }],
+      awarded: [],
+    }),
+  ),
+  http.get("http://api.test/scholar-vault", () =>
+    HttpResponse.json({
+      items: [{ id: "vault-1", title: "Career Goals Statement" }],
+      total: 1,
+    }),
+  ),
+  http.post(
+    "http://api.test/students/stu-1/enrolments/enrol-1/phase-action",
+    () =>
+      HttpResponse.json({
+        enrolmentId: "enrol-1",
+        studentId: "stu-1",
+        assignments: [{ phaseId: "p0", status: "in_progress" }],
+        auditLog: [{ id: "audit-1", action: "revisit" }],
+      }),
+  ),
 );
 
 beforeAll(() => server.listen());
@@ -243,4 +290,40 @@ it("can mock Phase 2C sessions, Meet links, notes, calendar, and workload contra
     self: { totalStudents: number };
   };
   expect(workloadData.self.totalStudents).toBe(4);
+});
+
+it("can mock Phase 2D documents, recycle bin, achievements, vault, and phase-action contracts", async () => {
+  const docsRes = await fetch("http://api.test/documents");
+  expect(docsRes.status).toBe(200);
+  const docsData = (await docsRes.json()) as {
+    documents: Array<{ fileType: string; visibleToStudent: boolean }>;
+  };
+  expect(docsData.documents[0]?.fileType).toBe("pdf");
+
+  const binRes = await fetch("http://api.test/documents/recycle-bin");
+  expect(binRes.status).toBe(200);
+  const binData = (await binRes.json()) as {
+    documents: Array<{ daysRemaining: number }>;
+  };
+  expect(binData.documents[0]?.daysRemaining).toBe(12);
+
+  const achRes = await fetch("http://api.test/achievements");
+  expect(achRes.status).toBe(200);
+
+  const vaultRes = await fetch("http://api.test/scholar-vault");
+  expect(vaultRes.status).toBe(200);
+
+  const phaseRes = await fetch(
+    "http://api.test/students/stu-1/enrolments/enrol-1/phase-action",
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "revisit",
+        targetPhaseId: "p0",
+        reason: "Student needed more clarity on career direction before P1.",
+      }),
+    },
+  );
+  expect(phaseRes.status).toBe(200);
 });
