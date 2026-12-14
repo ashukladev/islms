@@ -1,6 +1,11 @@
 import "reflect-metadata";
 import { parseApiEnv } from "@incepto/config/env";
-import { accounts, createDatabase, users } from "@incepto/db";
+import {
+  accounts,
+  createDatabase,
+  seedAcademicCatalogue,
+  users,
+} from "@incepto/db";
 import { and, eq } from "drizzle-orm";
 import { CloudflareTurnstileAdapter } from "../modules/auth/adapters/cloudflare-turnstile.adapter.js";
 import { AuditRepository } from "../modules/auth/audit/audit.repository.js";
@@ -92,6 +97,9 @@ async function main(): Promise<void> {
     });
     process.stdout.write(`Seeded ${account.role}: ${account.email}\n`);
   }
+
+  await seedAcademicCatalogue(database.db);
+  process.stdout.write("Seeded canonical PhD & DBA academic catalogue\n");
 
   await database.close();
 }

@@ -8,6 +8,13 @@
       "when": 1797162414523,
       "tag": "0000_auth_security",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797245889003,
+      "tag": "0001_academic_core_tables",
+      "breakpoints": true
     }
   ]
 }
