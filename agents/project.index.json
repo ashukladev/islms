@@ -224,6 +224,7 @@
   "docker": {
     "compose": "compose.yaml",
     "composeProd": "compose.prod.yaml",
+    "composeCoolify": "compose.coolify.yaml",
     "containers": ["incepto-web", "incepto-api", "incepto-db", "incepto-caddy"],
     "volumes": ["pg_data", "uploads_data", "caddy_data", "caddy_config"]
   },

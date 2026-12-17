@@ -26,7 +26,9 @@ ENV NODE_ENV=production
 
 WORKDIR /app
 
-RUN addgroup -S incepto && adduser -S incepto -G incepto
+RUN addgroup -S incepto && adduser -S incepto -G incepto \
+  && mkdir -p /app/uploads \
+  && chown incepto:incepto /app/uploads
 
 COPY --from=build --chown=incepto:incepto /app/apps/api/dist ./apps/api/dist
 COPY --from=build --chown=incepto:incepto /app/apps/api/package.json ./apps/api/package.json
@@ -35,6 +37,8 @@ COPY --from=build --chown=incepto:incepto /app/packages/config/package.json ./pa
 COPY --from=build --chown=incepto:incepto /app/packages/config/node_modules ./packages/config/node_modules
 COPY --from=build --chown=incepto:incepto /app/packages/db/dist ./packages/db/dist
 COPY --from=build --chown=incepto:incepto /app/packages/db/src ./packages/db/src
+COPY --from=build --chown=incepto:incepto /app/packages/db/migrations ./packages/db/migrations
+COPY --from=build --chown=incepto:incepto /app/packages/db/drizzle.config.ts ./packages/db/drizzle.config.ts
 COPY --from=build --chown=incepto:incepto /app/packages/db/package.json ./packages/db/package.json
 COPY --from=build --chown=incepto:incepto /app/packages/db/node_modules ./packages/db/node_modules
 COPY --from=build --chown=incepto:incepto /app/packages/contracts/src ./packages/contracts/src
