@@ -2,13 +2,24 @@
 
 import Link from "next/link";
 import { type FormEvent, useState } from "react";
+import { TurnstileWidget } from "./turnstile-widget";
 
 type VerifyMode = "totp" | "recovery";
 
-export function VerifyTotpForm() {
+export interface VerifyTotpFormProps {
+  turnstileEnabled?: boolean;
+  turnstileSiteKey?: string | undefined;
+}
+
+export function VerifyTotpForm({
+  turnstileEnabled = false,
+  turnstileSiteKey,
+}: VerifyTotpFormProps) {
   const [mode, setMode] = useState<VerifyMode>("totp");
   const [code, setCode] = useState("");
   const [recoveryCode, setRecoveryCode] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -19,29 +30,38 @@ export function VerifyTotpForm() {
 
   async function verify(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setLoading(true);
     setError("");
+    if (turnstileEnabled && !turnstileToken) {
+      setError("Please complete the verification check before continuing.");
+      return;
+    }
+    setLoading(true);
     try {
       const endpoint =
         mode === "recovery"
           ? "/api/app/auth/totp/recovery"
           : "/api/app/auth/totp/verify";
       const submittedCode = mode === "recovery" ? recoveryCode.trim() : code;
+      const requestBody: { code: string; turnstileToken?: string } = {
+        code: submittedCode,
+      };
+      if (turnstileEnabled && turnstileToken) {
+        requestBody.turnstileToken = turnstileToken;
+      }
 
       const response = await fetch(endpoint, {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          code: submittedCode,
-          turnstileToken: "local-development-bypass",
-        }),
+        body: JSON.stringify(requestBody),
       });
       const payload = await response.json().catch(() => null);
       if (!response.ok) {
         if (response.status === 429) {
           throw new Error(
-            "Too many verification attempts. Please wait a moment and try again.",
+            typeof payload?.message === "string"
+              ? payload.message
+              : "Too many verification attempts. Please wait a moment and try again.",
           );
         }
         throw new Error(
@@ -57,6 +77,10 @@ export function VerifyTotpForm() {
       setError(
         caught instanceof Error ? caught.message : "Verification failed.",
       );
+      if (turnstileEnabled) {
+        setTurnstileToken("");
+        setTurnstileResetKey((prev) => prev + 1);
+      }
     } finally {
       setLoading(false);
     }
@@ -122,6 +146,17 @@ export function VerifyTotpForm() {
             />
           </label>
         )}
+
+        <TurnstileWidget
+          enabled={turnstileEnabled}
+          siteKey={turnstileSiteKey}
+          resetKey={turnstileResetKey}
+          onToken={(token) => {
+            setTurnstileToken(token);
+            setError("");
+          }}
+          onExpire={() => setTurnstileToken("")}
+        />
 
         {error ? (
           <p className="form-error" role="alert">

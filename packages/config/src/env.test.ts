@@ -35,28 +35,75 @@ describe("environment validation", () => {
     }
   });
 
-  it("requires auth database and Turnstile settings", () => {
+  it("requires auth database and conditional Turnstile settings", () => {
     expect(() => parseApiEnv({ ...apiEnv, DATABASE_URL: undefined })).toThrow();
     expect(() =>
       parseApiEnv({ ...apiEnv, BETTER_AUTH_SECRET: "short" }),
     ).toThrow();
+    expect(
+      parseApiEnv({
+        ...apiEnv,
+        TURNSTILE_ENABLED: "0",
+        TURNSTILE_SECRET_KEY: "",
+        TURNSTILE_SITE_KEY: "",
+      }).TURNSTILE_ENABLED,
+    ).toBe("0");
     expect(() =>
-      parseApiEnv({ ...apiEnv, TURNSTILE_SECRET_KEY: "" }),
+      parseApiEnv({
+        ...apiEnv,
+        TURNSTILE_ENABLED: "1",
+        TURNSTILE_SECRET_KEY: "",
+      }),
+    ).toThrow();
+    expect(() =>
+      parseApiEnv({
+        ...apiEnv,
+        TURNSTILE_ENABLED: "1",
+        TURNSTILE_SITE_KEY: undefined,
+      }),
     ).toThrow();
   });
 
-  it("defaults local Turnstile bypass off and validates API proxy URL", () => {
+  it("defaults Turnstile off, tightens login rate limits, and validates bootstrap admin env", () => {
     const parsed = parseApiEnv(apiEnv);
+    expect(parsed.TURNSTILE_ENABLED).toBe("0");
     expect(parsed.LOCAL_TURNSTILE_BYPASS).toBe("0");
-    expect(parsed.AUTH_LOGIN_RATE_LIMIT).toBe(30);
+    expect(parsed.AUTH_LOGIN_RATE_LIMIT).toBe(15);
     expect(parsed.AUTH_LOGIN_RATE_WINDOW_SECONDS).toBe(60);
     expect(parsed.AUTH_TOTP_RATE_LIMIT).toBe(20);
     expect(parsed.AUTH_TOTP_RATE_WINDOW_SECONDS).toBe(60);
+    expect(parsed.AUTH_LOCKOUT_MAX_ATTEMPTS).toBe(5);
+    expect(parsed.AUTH_LOCKOUT_DURATION_SECONDS).toBe(900);
+    expect(parsed.BOOTSTRAP_ADMIN_NAME).toBe("Incepto Administrator");
+
+    const withEmptyBootstrap = parseApiEnv({
+      ...apiEnv,
+      BOOTSTRAP_ADMIN_EMAIL: "",
+      BOOTSTRAP_ADMIN_PASSWORD: "",
+      BOOTSTRAP_ADMIN_NAME: "",
+    });
+    expect(withEmptyBootstrap.BOOTSTRAP_ADMIN_EMAIL).toBeUndefined();
+    expect(withEmptyBootstrap.BOOTSTRAP_ADMIN_PASSWORD).toBeUndefined();
+    expect(withEmptyBootstrap.BOOTSTRAP_ADMIN_NAME).toBe(
+      "Incepto Administrator",
+    );
+
+    expect(() =>
+      parseApiEnv({
+        ...apiEnv,
+        BOOTSTRAP_ADMIN_EMAIL: "admin@ashukla.dev",
+        BOOTSTRAP_ADMIN_PASSWORD: "short",
+      }),
+    ).toThrow();
+
     expect(
       parseWebEnv({
         SITE_URL: "http://localhost:3000",
         API_PROXY_URL: "http://127.0.0.1:3001",
-      }).API_PROXY_URL,
-    ).toBe("http://127.0.0.1:3001");
+      }),
+    ).toMatchObject({
+      API_PROXY_URL: "http://127.0.0.1:3001",
+      TURNSTILE_ENABLED: "0",
+    });
   });
 });

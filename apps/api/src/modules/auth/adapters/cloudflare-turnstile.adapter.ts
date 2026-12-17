@@ -5,9 +5,13 @@ export class CloudflareTurnstileAdapter implements TurnstilePort {
     private readonly secretKey: string,
     private readonly siteVerifyUrl = "https://challenges.cloudflare.com/turnstile/v0/siteverify",
     private readonly localBypass = false,
+    private readonly enabled = true,
   ) {}
 
   async verify(token: string, remoteIp?: string): Promise<boolean> {
+    if (!this.enabled) {
+      return true;
+    }
     if (!token) {
       return false;
     }

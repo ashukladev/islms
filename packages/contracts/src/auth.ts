@@ -6,7 +6,7 @@ export type UserRole = z.infer<typeof UserRoleSchema>;
 export const LoginRequestSchema = z.object({
   email: z.string().trim().toLowerCase().pipe(z.email()),
   password: z.string().min(12).max(128),
-  turnstileToken: z.string().min(1).max(4096),
+  turnstileToken: z.string().min(1).max(4096).optional(),
 });
 export type LoginRequest = z.infer<typeof LoginRequestSchema>;
 
@@ -20,7 +20,7 @@ export const TotpVerifyRequestSchema = z.object({
     .string()
     .trim()
     .regex(/^[0-9]{6}$/),
-  turnstileToken: z.string().min(1).max(4096),
+  turnstileToken: z.string().min(1).max(4096).optional(),
 });
 export type TotpVerifyRequest = z.infer<typeof TotpVerifyRequestSchema>;
 
@@ -29,7 +29,7 @@ export const TotpRecoveryRequestSchema = z.object({
     .string()
     .trim()
     .regex(/^[A-Za-z0-9-]{8,24}$/),
-  turnstileToken: z.string().min(1).max(4096),
+  turnstileToken: z.string().min(1).max(4096).optional(),
 });
 export type TotpRecoveryRequest = z.infer<typeof TotpRecoveryRequestSchema>;
 

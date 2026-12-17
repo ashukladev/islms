@@ -8,7 +8,7 @@ import {
 } from "./auth.js";
 
 describe("auth contracts", () => {
-  it("normalizes login email and requires a strong password", () => {
+  it("normalizes login email, accepts optional turnstileToken, and requires a strong password", () => {
     expect(
       LoginRequestSchema.parse({
         email: "  Scholar@Example.COM ",
@@ -16,6 +16,15 @@ describe("auth contracts", () => {
         turnstileToken: "test-token",
       }),
     ).toMatchObject({ email: "scholar@example.com" });
+    expect(
+      LoginRequestSchema.parse({
+        email: "scholar@example.com",
+        password: "long-secure-password",
+      }),
+    ).toEqual({
+      email: "scholar@example.com",
+      password: "long-secure-password",
+    });
     expect(() =>
       LoginRequestSchema.parse({
         email: "scholar@example.com",
@@ -25,13 +34,16 @@ describe("auth contracts", () => {
     ).toThrow();
   });
 
-  it("requires a six-digit TOTP code", () => {
+  it("requires a six-digit TOTP code with optional turnstileToken", () => {
     expect(
       TotpVerifyRequestSchema.parse({
         code: "123456",
         turnstileToken: "test-token",
       }),
     ).toEqual({ code: "123456", turnstileToken: "test-token" });
+    expect(TotpVerifyRequestSchema.parse({ code: "123456" })).toEqual({
+      code: "123456",
+    });
     expect(() =>
       TotpVerifyRequestSchema.parse({
         code: "abcdef",
@@ -40,13 +52,16 @@ describe("auth contracts", () => {
     ).toThrow();
   });
 
-  it("accepts formatted backup recovery codes and rejects invalid ones", () => {
+  it("accepts formatted backup recovery codes with optional turnstileToken and rejects invalid ones", () => {
     expect(
       TotpRecoveryRequestSchema.parse({
         code: " mYjoA-4DCrI ",
         turnstileToken: "test-token",
       }),
     ).toEqual({ code: "mYjoA-4DCrI", turnstileToken: "test-token" });
+    expect(TotpRecoveryRequestSchema.parse({ code: "mYjoA-4DCrI" })).toEqual({
+      code: "mYjoA-4DCrI",
+    });
     expect(() =>
       TotpRecoveryRequestSchema.parse({
         code: "bad!",

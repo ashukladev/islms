@@ -1,15 +1,44 @@
-export function forwardedIp(req: Record<string, unknown>): string {
-  const headers = req.headers as
-    | Record<string, string | string[] | undefined>
-    | undefined;
-  const forwarded = headers?.["x-forwarded-for"];
-  if (typeof forwarded === "string") {
-    return forwarded.split(",")[0]?.trim() || "unknown";
+export function extractClientIp(input: {
+  xForwardedFor?: string | null | undefined;
+  xRealIp?: string | null | undefined;
+  fallbackIp?: string | undefined;
+  trustProxyHops?: number;
+}): string {
+  const trustProxyHops = input.trustProxyHops ?? 1;
+  if (trustProxyHops > 0 && typeof input.xForwardedFor === "string") {
+    const parts = input.xForwardedFor
+      .split(",")
+      .map((entry) => entry.trim())
+      .filter(Boolean);
+    if (parts.length > 0) {
+      const index = Math.max(0, parts.length - trustProxyHops);
+      return parts[index] ?? "unknown";
+    }
   }
-  if (typeof headers?.["x-real-ip"] === "string") {
-    return headers["x-real-ip"];
+  if (trustProxyHops > 0 && typeof input.xRealIp === "string") {
+    return input.xRealIp.trim() || "unknown";
   }
-  return typeof req.ip === "string" ? req.ip : "unknown";
+  return typeof input.fallbackIp === "string" && input.fallbackIp
+    ? input.fallbackIp
+    : "unknown";
+}
+
+export function forwardedIp(
+  req: {
+    headers?: Record<string, string | string[] | undefined>;
+    ip?: string;
+  },
+  trustProxyHops = 1,
+): string {
+  const headers = req.headers;
+  const xff = headers?.["x-forwarded-for"];
+  const xRealIp = headers?.["x-real-ip"];
+  return extractClientIp({
+    xForwardedFor: Array.isArray(xff) ? xff.join(", ") : xff,
+    xRealIp: Array.isArray(xRealIp) ? xRealIp[0] : xRealIp,
+    fallbackIp: req.ip,
+    trustProxyHops,
+  });
 }
 
 export function accountKey(

@@ -19,6 +19,10 @@ export default async function LoginPage() {
     redirect(session.principal.twoFactorEnabled ? "/admin" : "/setup-2fa");
   }
 
+  const turnstileEnabled = process.env.TURNSTILE_ENABLED === "1";
+  const turnstileSiteKey = process.env.TURNSTILE_SITE_KEY || undefined;
+  const isProduction = process.env.NODE_ENV === "production";
+
   return (
     <main className="pen-login-shell">
       <aside className="pen-login-left">
@@ -56,11 +60,11 @@ export default async function LoginPage() {
             </p>
             <p>
               <span aria-hidden="true">✓</span>
-              30-minute inactivity auto-logout · httpOnly Strict cookies
+              httpOnly SameSite=Lax Secure session cookies
             </p>
             <p>
               <span aria-hidden="true">✓</span>
-              EU/UK encrypted Postgres · Cloudflare WAF protected
+              Append-only audit trail · PostgreSQL 18
             </p>
           </div>
         </div>
@@ -72,7 +76,11 @@ export default async function LoginPage() {
       </aside>
       <section className="pen-login-right" aria-label="Incepto Scholars login">
         <div className="pen-login-card">
-          <LoginForm />
+          <LoginForm
+            turnstileEnabled={turnstileEnabled}
+            turnstileSiteKey={turnstileSiteKey}
+            isProduction={isProduction}
+          />
         </div>
       </section>
     </main>

@@ -8,11 +8,22 @@ import {
   formatTotpSecret,
   parseTotpUri,
 } from "../../lib/totp-uri";
+import { TurnstileWidget } from "./turnstile-widget";
 
-export function SetupTotpForm() {
+export interface SetupTotpFormProps {
+  turnstileEnabled?: boolean;
+  turnstileSiteKey?: string | undefined;
+}
+
+export function SetupTotpForm({
+  turnstileEnabled = false,
+  turnstileSiteKey,
+}: SetupTotpFormProps) {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [code, setCode] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
   const [setupPayload, setSetupPayload] = useState<Record<
     string,
     unknown
@@ -165,24 +176,31 @@ export function SetupTotpForm() {
       setError("Enter the 6-digit code from your authenticator app.");
       return;
     }
+    if (turnstileEnabled && !turnstileToken) {
+      setError("Please complete the verification check before activating 2FA.");
+      return;
+    }
 
     setLoading(true);
     setError("");
     try {
+      const requestBody: { code: string; turnstileToken?: string } = { code };
+      if (turnstileEnabled && turnstileToken) {
+        requestBody.turnstileToken = turnstileToken;
+      }
       const response = await fetch("/api/app/auth/totp/verify", {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          code,
-          turnstileToken: "local-development-bypass",
-        }),
+        body: JSON.stringify(requestBody),
       });
       const payload = await response.json().catch(() => null);
       if (!response.ok) {
         if (response.status === 429) {
           throw new Error(
-            "Too many verification attempts. Please wait a moment and try again.",
+            typeof payload?.message === "string"
+              ? payload.message
+              : "Too many verification attempts. Please wait a moment and try again.",
           );
         }
         throw new Error(
@@ -196,6 +214,10 @@ export function SetupTotpForm() {
       setError(
         caught instanceof Error ? caught.message : "Verification failed.",
       );
+      if (turnstileEnabled) {
+        setTurnstileToken("");
+        setTurnstileResetKey((prev) => prev + 1);
+      }
     } finally {
       setLoading(false);
     }
@@ -377,6 +399,16 @@ export function SetupTotpForm() {
                 required
               />
             </label>
+            <TurnstileWidget
+              enabled={turnstileEnabled}
+              siteKey={turnstileSiteKey}
+              resetKey={turnstileResetKey}
+              onToken={(token) => {
+                setTurnstileToken(token);
+                setError("");
+              }}
+              onExpire={() => setTurnstileToken("")}
+            />
             {error ? (
               <p className="form-error" role="alert">
                 {error}

@@ -46,6 +46,7 @@
         "AuthModule",
         "AuditRepository",
         "AuthService",
+        "LoginLockoutService",
         "ProgrammesModule",
         "CohortsModule",
         "PgBossModule",

@@ -13,6 +13,9 @@ export default async function SetupTwoFactorPage() {
     redirect("/admin");
   }
 
+  const turnstileEnabled = process.env.TURNSTILE_ENABLED === "1";
+  const turnstileSiteKey = process.env.TURNSTILE_SITE_KEY || undefined;
+
   return (
     <>
       <BrandHeader />
@@ -29,7 +32,10 @@ export default async function SetupTwoFactorPage() {
             Administrator access requires a time-based one-time password (TOTP)
             authenticator app to protect scholar and operational records.
           </p>
-          <SetupTotpForm />
+          <SetupTotpForm
+            turnstileEnabled={turnstileEnabled}
+            turnstileSiteKey={turnstileSiteKey}
+          />
         </section>
       </main>
     </>

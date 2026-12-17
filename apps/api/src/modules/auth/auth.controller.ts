@@ -27,9 +27,8 @@ import { AdminTwoFactorSetup } from "./decorators/admin-two-factor-setup.decorat
 import { Public } from "./decorators/public.decorator.js";
 import { Roles } from "./decorators/roles.decorator.js";
 import { BETTER_AUTH } from "./guards/auth.guard.js";
-import type { TurnstilePort } from "./ports/turnstile.port.js";
-import { TURNSTILE_PORT } from "./ports/turnstile.port.js";
-import { SKIP_ALL_AUTH_THROTTLE } from "./rate-limit.js";
+import { LoginLockoutService } from "./login-lockout.service.js";
+import { forwardedIp, SKIP_ALL_AUTH_THROTTLE } from "./rate-limit.js";
 
 function nodeHeaders(request: AuthenticatedRequest): Headers {
   const headers = new Headers();
@@ -121,12 +120,28 @@ function verifySignedCookieValue(
   return value;
 }
 
+function trustProxyHops(): number {
+  const parsed = Number(process.env.AUTH_TRUST_PROXY_HOPS);
+  return Number.isInteger(parsed) && parsed >= 0 ? parsed : 1;
+}
+
+function clientIp(request: AuthenticatedRequest): string | undefined {
+  const ip = forwardedIp(
+    {
+      headers: request.headers as Record<string, string | string[] | undefined>,
+    },
+    trustProxyHops(),
+  );
+  return ip === "unknown" ? undefined : ip;
+}
+
 @Controller("auth")
 export class AuthController {
   constructor(
     @Inject(BETTER_AUTH) private readonly auth: BetterAuthInstance,
-    @Inject(TURNSTILE_PORT) private readonly turnstile: TurnstilePort,
     @Inject(AuditService) private readonly audit: AuditService,
+    @Inject(LoginLockoutService)
+    private readonly loginLockout: LoginLockoutService,
   ) {}
 
   @Public()
@@ -145,27 +160,49 @@ export class AuthController {
       throw new BadRequestException("Invalid login request");
     }
 
-    const remoteIp =
-      typeof request.headers["x-forwarded-for"] === "string"
-        ? request.headers["x-forwarded-for"].split(",")[0]?.trim()
-        : typeof request.headers["x-real-ip"] === "string"
-          ? request.headers["x-real-ip"]
-          : undefined;
-    if (!(await this.turnstile.verify(parsed.data.turnstileToken, remoteIp))) {
-      throw new BadRequestException("Bot verification failed");
+    const remoteIp = clientIp(request);
+    const userAgent =
+      typeof request.headers["user-agent"] === "string"
+        ? request.headers["user-agent"]
+        : undefined;
+
+    const lockStatus = await this.loginLockout.getStatus(parsed.data.email);
+    if (lockStatus.locked) {
+      await this.audit.record({
+        action: "auth.login.locked",
+        targetType: "auth-entrypoint",
+        metadata: {
+          method: "password",
+          remainingSeconds: lockStatus.remainingSeconds,
+        },
+        ipAddress: remoteIp,
+        userAgent,
+      });
+      const minutes = Math.max(1, Math.ceil(lockStatus.remainingSeconds / 60));
+      throw new HttpException(
+        `Account temporarily locked after repeated failed attempts. Try again in ${minutes} minute(s).`,
+        429,
+      );
     }
 
     try {
-      const signInBody = {
+      const signInBody: {
+        email: string;
+        password: string;
+        turnstileToken?: string;
+      } = {
         email: parsed.data.email,
         password: parsed.data.password,
-        turnstileToken: parsed.data.turnstileToken,
       };
+      if (parsed.data.turnstileToken !== undefined) {
+        signInBody.turnstileToken = parsed.data.turnstileToken;
+      }
       const result = await this.auth.api.signInEmail({
         body: signInBody,
         headers: nodeHeaders(request),
         returnHeaders: true,
       });
+      await this.loginLockout.clear(parsed.data.email);
       const resultHeaders =
         "headers" in result && result.headers instanceof Headers
           ? result.headers
@@ -173,16 +210,34 @@ export class AuthController {
       forwardSetCookies(resultHeaders, response);
       return "response" in result ? result.response : result;
     } catch (error) {
+      const isBotCheckFailure =
+        error instanceof APIError &&
+        error.statusCode === 403 &&
+        (typeof error.body?.message === "string"
+          ? error.body.message
+          : error.message) === "Bot verification failed";
+
+      if (isBotCheckFailure) {
+        rethrowAuthError(error);
+      }
+
       await this.audit.record({
         action: "auth.login.failure",
         targetType: "auth-entrypoint",
         metadata: { method: "password" },
         ipAddress: remoteIp,
-        userAgent:
-          typeof request.headers["user-agent"] === "string"
-            ? request.headers["user-agent"]
-            : undefined,
+        userAgent,
       });
+      const failState = await this.loginLockout.recordFailure(
+        parsed.data.email,
+      );
+      if (failState.locked) {
+        const minutes = Math.max(1, Math.ceil(failState.remainingSeconds / 60));
+        throw new HttpException(
+          `Too many failed sign-in attempts. This account is locked for ${minutes} minutes.`,
+          429,
+        );
+      }
       rethrowAuthError(error);
     }
   }
@@ -220,10 +275,7 @@ export class AuthController {
       targetType: "user",
       targetId: principal?.id,
       metadata: { success: true },
-      ipAddress:
-        typeof request.headers["x-forwarded-for"] === "string"
-          ? request.headers["x-forwarded-for"].split(",")[0]?.trim()
-          : undefined,
+      ipAddress: clientIp(request),
       userAgent:
         typeof request.headers["user-agent"] === "string"
           ? request.headers["user-agent"]
@@ -293,20 +345,18 @@ export class AuthController {
       throw new BadRequestException("Invalid TOTP verification");
     }
 
-    const remoteIp =
-      typeof request.headers["x-forwarded-for"] === "string"
-        ? request.headers["x-forwarded-for"].split(",")[0]?.trim()
-        : undefined;
-    if (!(await this.turnstile.verify(parsed.data.turnstileToken, remoteIp))) {
-      throw new BadRequestException("Bot verification failed");
-    }
-
     try {
-      const verifyBody = {
+      const verifyBody: {
+        code: string;
+        trustDevice: boolean;
+        turnstileToken?: string;
+      } = {
         code: parsed.data.code,
         trustDevice: false,
-        turnstileToken: parsed.data.turnstileToken,
       };
+      if (parsed.data.turnstileToken !== undefined) {
+        verifyBody.turnstileToken = parsed.data.turnstileToken;
+      }
       const result = await this.auth.api.verifyTOTP({
         body: verifyBody,
         headers: nodeHeaders(request),
@@ -365,21 +415,20 @@ export class AuthController {
       throw new BadRequestException("Invalid recovery code");
     }
 
-    const remoteIp =
-      typeof request.headers["x-forwarded-for"] === "string"
-        ? request.headers["x-forwarded-for"].split(",")[0]?.trim()
-        : undefined;
-    if (!(await this.turnstile.verify(parsed.data.turnstileToken, remoteIp))) {
-      throw new BadRequestException("Bot verification failed");
-    }
-
     try {
-      const recoveryBody = {
+      const recoveryBody: {
+        code: string;
+        trustDevice: boolean;
+        disableSession: boolean;
+        turnstileToken?: string;
+      } = {
         code: parsed.data.code,
         trustDevice: false,
         disableSession: false,
-        turnstileToken: parsed.data.turnstileToken,
       };
+      if (parsed.data.turnstileToken !== undefined) {
+        recoveryBody.turnstileToken = parsed.data.turnstileToken;
+      }
       const result = await this.auth.api.verifyBackupCode({
         body: recoveryBody,
         headers: nodeHeaders(request),

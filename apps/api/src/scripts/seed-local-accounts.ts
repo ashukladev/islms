@@ -41,9 +41,10 @@ async function main(): Promise<void> {
   const database = createDatabase(env.DATABASE_URL);
   const audit = new AuditService(new AuditRepository(database.db));
   const turnstile = new CloudflareTurnstileAdapter(
-    env.TURNSTILE_SECRET_KEY,
+    env.TURNSTILE_SECRET_KEY ?? "",
     "https://challenges.cloudflare.com/turnstile/v0/siteverify",
     env.LOCAL_TURNSTILE_BYPASS === "1",
+    env.TURNSTILE_ENABLED === "1",
   );
   const auth = createBetterAuth({
     db: database.db,

@@ -63,4 +63,17 @@ describe("CloudflareTurnstileAdapter", () => {
       process.env.NODE_ENV = previousNodeEnv;
     }
   });
+
+  it("allows requests without calling Cloudflare when disabled", async () => {
+    vi.stubGlobal("fetch", vi.fn());
+    const adapter = new CloudflareTurnstileAdapter(
+      "",
+      "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+      false,
+      false,
+    );
+
+    await expect(adapter.verify("", "127.0.0.1")).resolves.toBe(true);
+    expect(fetch).not.toHaveBeenCalled();
+  });
 });

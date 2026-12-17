@@ -1,73 +1,127 @@
 "use client";
 
 import { type FormEvent, useState } from "react";
+import { TurnstileWidget } from "./turnstile-widget";
 
 type LoginTab = "student" | "mentor";
+
+export interface LoginFormProps {
+  turnstileEnabled?: boolean;
+  turnstileSiteKey?: string | undefined;
+  isProduction?: boolean;
+}
 
 const loginTabs: Array<{
   value: LoginTab;
   label: string;
-  email: string;
+  devEmail: string;
+  placeholder: string;
 }> = [
-  { value: "student", label: "Student", email: "student@incepto.local" },
-  { value: "mentor", label: "Mentor", email: "mentor@incepto.local" },
+  {
+    value: "student",
+    label: "Student",
+    devEmail: "student@incepto.local",
+    placeholder: "scholar@inceptoscholars.com",
+  },
+  {
+    value: "mentor",
+    label: "Mentor",
+    devEmail: "mentor@incepto.local",
+    placeholder: "mentor@inceptoscholars.com",
+  },
 ];
 
-export function LoginForm() {
+export function LoginForm({
+  turnstileEnabled = false,
+  turnstileSiteKey,
+  isProduction = false,
+}: LoginFormProps) {
   const [tab, setTab] = useState<LoginTab>("student");
   const [isAdminLogin, setIsAdminLogin] = useState(false);
-  const [email, setEmail] = useState("student@incepto.local");
+  const [email, setEmail] = useState(
+    isProduction ? "" : "student@incepto.local",
+  );
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
+  const activeTab = loginTabs.find((item) => item.value === tab) ?? {
+    value: "student" as const,
+    label: "Student",
+    devEmail: "student@incepto.local",
+    placeholder: "scholar@inceptoscholars.com",
+  };
   const activeRoleLabel = tab === "mentor" ? "Mentor" : "Student";
   const activeRoleCopy =
     tab === "mentor"
       ? "Assigned mentor entry for cohorts and doctoral scholars."
       : "Student entry for learning resources and submissions.";
+  const emailPlaceholder =
+    tab === "mentor" && isAdminLogin
+      ? "admin@inceptoscholars.com"
+      : activeTab.placeholder;
 
   function selectTab(loginTab: (typeof loginTabs)[number]) {
     setTab(loginTab.value);
     if (loginTab.value === "student") {
       setIsAdminLogin(false);
     }
-    setEmail(loginTab.email);
+    if (!isProduction) {
+      setEmail(loginTab.devEmail);
+    }
     setError("");
   }
 
   function toggleAdminLogin(checked: boolean) {
     setIsAdminLogin(checked);
     setError("");
-    if (checked && email === "mentor@incepto.local") {
-      setEmail("admin@incepto.local");
-    } else if (!checked && email === "admin@incepto.local") {
-      setEmail("mentor@incepto.local");
+    if (!isProduction) {
+      if (checked && email === "mentor@incepto.local") {
+        setEmail("admin@incepto.local");
+      } else if (!checked && email === "admin@incepto.local") {
+        setEmail("mentor@incepto.local");
+      }
     }
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
+    if (turnstileEnabled && !turnstileToken) {
+      setError("Please complete the verification check before signing in.");
+      return;
+    }
     setLoading(true);
 
     try {
+      const requestBody: {
+        email: string;
+        password: string;
+        turnstileToken?: string;
+      } = {
+        email,
+        password,
+      };
+      if (turnstileEnabled && turnstileToken) {
+        requestBody.turnstileToken = turnstileToken;
+      }
+
       const response = await fetch("/api/app/auth/login", {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email,
-          password,
-          turnstileToken: "local-development-bypass",
-        }),
+        body: JSON.stringify(requestBody),
       });
       const payload = await response.json().catch(() => null);
       if (!response.ok) {
         if (response.status === 429) {
           throw new Error(
-            "Too many sign-in attempts. Please wait a moment and try again.",
+            typeof payload?.message === "string"
+              ? payload.message
+              : "Too many sign-in attempts. Please wait a moment and try again.",
           );
         }
         throw new Error(
@@ -118,6 +172,10 @@ export function LoginForm() {
       }
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Login failed.");
+      if (turnstileEnabled) {
+        setTurnstileToken("");
+        setTurnstileResetKey((prev) => prev + 1);
+      }
     } finally {
       setLoading(false);
     }
@@ -147,6 +205,7 @@ export function LoginForm() {
           <input
             type="email"
             value={email}
+            placeholder={emailPlaceholder}
             onChange={(event) => setEmail(event.target.value)}
             autoComplete="email"
             required
@@ -205,6 +264,16 @@ export function LoginForm() {
             </button>
           </div>
         </label>
+        <TurnstileWidget
+          enabled={turnstileEnabled}
+          siteKey={turnstileSiteKey}
+          resetKey={turnstileResetKey}
+          onToken={(token) => {
+            setTurnstileToken(token);
+            setError("");
+          }}
+          onExpire={() => setTurnstileToken("")}
+        />
         <button
           className="button button-primary pen-sign-in"
           type="submit"
@@ -227,13 +296,15 @@ export function LoginForm() {
             {error}
           </p>
         ) : null}
-        <div className="pen-security-lockout" role="note">
-          <span aria-hidden="true">⚠</span>
-          <span>
-            Attempt 1 of 5 · Prototype credentials must not be used in
-            production.
-          </span>
-        </div>
+        {!isProduction ? (
+          <div className="pen-security-lockout" role="note">
+            <span aria-hidden="true">⚠</span>
+            <span>
+              Attempt 1 of 5 · Prototype credentials must not be used in
+              production.
+            </span>
+          </div>
+        ) : null}
       </form>
     </>
   );

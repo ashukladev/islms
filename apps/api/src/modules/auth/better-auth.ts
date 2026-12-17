@@ -13,6 +13,7 @@ import { admin, twoFactor } from "better-auth/plugins";
 import { createAccessControl } from "better-auth/plugins/access";
 import type { AuditService } from "./audit/audit.service.js";
 import type { TurnstilePort } from "./ports/turnstile.port.js";
+import { extractClientIp } from "./rate-limit.js";
 
 export interface BetterAuthEnvironment {
   BETTER_AUTH_SECRET: string;
@@ -21,6 +22,7 @@ export interface BetterAuthEnvironment {
   LOCAL_TURNSTILE_BYPASS: "0" | "1";
   AUTH_SESSION_EXPIRES_SECONDS: number;
   AUTH_COOKIE_CACHE_MAX_AGE_SECONDS: number;
+  AUTH_TRUST_PROXY_HOPS?: number;
 }
 
 export type BetterAuthInstance = ReturnType<typeof createBetterAuth>;
@@ -93,6 +95,11 @@ export function createBetterAuth(input: {
     },
     advanced: {
       useSecureCookies: isProduction,
+      defaultCookieAttributes: {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: isProduction,
+      },
     },
     plugins: [
       admin({
@@ -129,11 +136,21 @@ export function createBetterAuth(input: {
           ctx.path === "/two-factor/verify-totp" ||
           ctx.path === "/two-factor/verify-backup-code"
         ) {
+          const remoteIp = extractClientIp({
+            xForwardedFor: ctx.headers?.get("x-forwarded-for"),
+            xRealIp: ctx.headers?.get("x-real-ip"),
+            trustProxyHops: input.env.AUTH_TRUST_PROXY_HOPS ?? 1,
+          });
           const token =
             typeof ctx.body?.turnstileToken === "string"
               ? ctx.body.turnstileToken
-              : undefined;
-          if (!token || !(await input.turnstile.verify(token))) {
+              : "";
+          if (
+            !(await input.turnstile.verify(
+              token,
+              remoteIp === "unknown" ? undefined : remoteIp,
+            ))
+          ) {
             throw new APIError("FORBIDDEN", {
               message: "Bot verification failed",
             });
@@ -141,10 +158,12 @@ export function createBetterAuth(input: {
         }
       }),
       after: createAuthMiddleware(async (ctx) => {
-        const ip =
-          ctx.headers?.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-          ctx.headers?.get("x-real-ip") ??
-          undefined;
+        const extractedIp = extractClientIp({
+          xForwardedFor: ctx.headers?.get("x-forwarded-for"),
+          xRealIp: ctx.headers?.get("x-real-ip"),
+          trustProxyHops: input.env.AUTH_TRUST_PROXY_HOPS ?? 1,
+        });
+        const ip = extractedIp === "unknown" ? undefined : extractedIp;
         const userAgent = ctx.headers?.get("user-agent") ?? undefined;
 
         if (ctx.path === "/sign-in/email") {

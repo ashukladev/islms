@@ -12,8 +12,14 @@ import { createBetterAuth } from "./better-auth.js";
 import { AUTH_DATABASE } from "./database.token.js";
 import { AuthGuard, BETTER_AUTH } from "./guards/auth.guard.js";
 import { RolesGuard } from "./guards/roles.guard.js";
+import { LoginLockoutService } from "./login-lockout.service.js";
 import { TURNSTILE_PORT } from "./ports/turnstile.port.js";
 import { accountKey, forwardedIp } from "./rate-limit.js";
+
+function trustProxyHops(): number {
+  const parsed = Number(process.env.AUTH_TRUST_PROXY_HOPS);
+  return Number.isInteger(parsed) && parsed >= 0 ? parsed : 1;
+}
 
 @Module({
   imports: [
@@ -24,13 +30,13 @@ import { accountKey, forwardedIp } from "./rate-limit.js";
           name: "loginIp",
           ttl:
             (Number(process.env.AUTH_LOGIN_RATE_WINDOW_SECONDS) || 60) * 1000,
-          limit: Number(process.env.AUTH_LOGIN_RATE_LIMIT) || 30,
+          limit: Number(process.env.AUTH_LOGIN_RATE_LIMIT) || 15,
         },
         {
           name: "loginAccount",
           ttl:
             (Number(process.env.AUTH_LOGIN_RATE_WINDOW_SECONDS) || 60) * 1000,
-          limit: Number(process.env.AUTH_LOGIN_RATE_LIMIT) || 30,
+          limit: Number(process.env.AUTH_LOGIN_RATE_LIMIT) || 15,
         },
         {
           name: "totpIp",
@@ -43,7 +49,7 @@ import { accountKey, forwardedIp } from "./rate-limit.js";
           limit: Number(process.env.AUTH_TOTP_RATE_LIMIT) || 20,
         },
       ],
-      getTracker: (req) => forwardedIp(req),
+      getTracker: (req) => forwardedIp(req, trustProxyHops()),
       generateKey: (context, tracker, name) => {
         const request = context
           .switchToHttp()
@@ -70,14 +76,16 @@ import { accountKey, forwardedIp } from "./rate-limit.js";
       useFactory: () => {
         const env = parseApiEnv(process.env);
         return new CloudflareTurnstileAdapter(
-          env.TURNSTILE_SECRET_KEY,
+          env.TURNSTILE_SECRET_KEY ?? "",
           "https://challenges.cloudflare.com/turnstile/v0/siteverify",
           env.LOCAL_TURNSTILE_BYPASS === "1",
+          env.TURNSTILE_ENABLED === "1",
         );
       },
     },
     AuditRepository,
     AuditService,
+    LoginLockoutService,
     {
       provide: BETTER_AUTH,
       inject: [AUTH_DATABASE, TURNSTILE_PORT, AuditService],

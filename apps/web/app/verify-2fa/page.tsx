@@ -26,6 +26,9 @@ export default async function VerifyTwoFactorPage() {
     redirect("/login");
   }
 
+  const turnstileEnabled = process.env.TURNSTILE_ENABLED === "1";
+  const turnstileSiteKey = process.env.TURNSTILE_SITE_KEY || undefined;
+
   return (
     <>
       <BrandHeader />
@@ -37,7 +40,10 @@ export default async function VerifyTwoFactorPage() {
             Enter the 6-digit code from your authenticator app or use one of
             your saved backup recovery codes.
           </p>
-          <VerifyTotpForm />
+          <VerifyTotpForm
+            turnstileEnabled={turnstileEnabled}
+            turnstileSiteKey={turnstileSiteKey}
+          />
         </section>
       </main>
     </>

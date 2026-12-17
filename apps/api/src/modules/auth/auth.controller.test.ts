@@ -6,7 +6,7 @@ import type { AuditService } from "./audit/audit.service.js";
 import { AuthController } from "./auth.controller.js";
 import type { AuthenticatedRequest } from "./auth.types.js";
 import type { BetterAuthInstance } from "./better-auth.js";
-import type { TurnstilePort } from "./ports/turnstile.port.js";
+import type { LoginLockoutService } from "./login-lockout.service.js";
 
 function makeSignedCookie(value: string, secret: string): string {
   const sig = createHmac("sha256", secret).update(value).digest("base64");
@@ -17,6 +17,10 @@ describe("AuthController 2FA challenge and recovery", () => {
   const secret = "test-secret-that-is-at-least-32-chars-long";
 
   function createController(verificationResult: { expiresAt: Date } | null) {
+    const signInEmail = vi.fn().mockResolvedValue({
+      response: { token: "session-token", user: { id: "admin-1" } },
+      headers: new Headers(),
+    });
     const verifyTOTP = vi.fn().mockResolvedValue({
       response: { token: "session-token", user: { id: "admin-1" } },
       headers: new Headers(),
@@ -34,22 +38,33 @@ describe("AuthController 2FA challenge and recovery", () => {
         },
       }),
       api: {
+        signInEmail,
         verifyTOTP,
         verifyBackupCode,
       },
     } as unknown as BetterAuthInstance;
 
-    const turnstile: TurnstilePort = {
-      verify: vi.fn().mockResolvedValue(true),
-    };
     const audit = {
       record: vi.fn().mockResolvedValue(undefined),
     } as unknown as AuditService;
 
+    const loginLockout = {
+      getStatus: vi
+        .fn()
+        .mockResolvedValue({ locked: false, remainingSeconds: 0, attempts: 0 }),
+      recordFailure: vi
+        .fn()
+        .mockResolvedValue({ locked: false, remainingSeconds: 0, attempts: 1 }),
+      clear: vi.fn().mockResolvedValue(undefined),
+    } as unknown as LoginLockoutService;
+
     return {
-      controller: new AuthController(auth, turnstile, audit),
+      controller: new AuthController(auth, audit, loginLockout),
+      signInEmail,
       verifyTOTP,
       verifyBackupCode,
+      audit,
+      loginLockout,
     };
   }
 
@@ -152,5 +167,49 @@ describe("AuthController 2FA challenge and recovery", () => {
         { code: "bad!", turnstileToken: "local-development-bypass" },
       ),
     ).rejects.toThrow(BadRequestException);
+  });
+
+  it("enforces DB-backed lockout, clears on success, and records failures on invalid credentials", async () => {
+    const { controller, signInEmail, loginLockout, audit } =
+      createController(null);
+    const response = { setHeader: vi.fn() };
+
+    await controller.login({ headers: {} } as AuthenticatedRequest, response, {
+      email: "admin@ashukla.dev",
+      password: "ValidPassword123!",
+    });
+    expect(loginLockout.clear).toHaveBeenCalledWith("admin@ashukla.dev");
+
+    (loginLockout.getStatus as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
+      locked: true,
+      remainingSeconds: 600,
+      attempts: 5,
+    });
+    await expect(
+      controller.login({ headers: {} } as AuthenticatedRequest, response, {
+        email: "admin@ashukla.dev",
+        password: "ValidPassword123!",
+      }),
+    ).rejects.toMatchObject({ status: 429 });
+    expect(audit.record).toHaveBeenCalledWith(
+      expect.objectContaining({ action: "auth.login.locked" }),
+    );
+
+    signInEmail.mockRejectedValueOnce(
+      new APIError("UNAUTHORIZED", { message: "Invalid email or password" }),
+    );
+    (
+      loginLockout.recordFailure as ReturnType<typeof vi.fn>
+    ).mockResolvedValueOnce({
+      locked: true,
+      remainingSeconds: 900,
+      attempts: 5,
+    });
+    await expect(
+      controller.login({ headers: {} } as AuthenticatedRequest, response, {
+        email: "admin@ashukla.dev",
+        password: "WrongPassword123!",
+      }),
+    ).rejects.toMatchObject({ status: 429 });
   });
 });
