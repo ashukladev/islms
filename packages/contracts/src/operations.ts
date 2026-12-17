@@ -109,6 +109,15 @@ export type SendManualNotificationRequest = z.infer<
   typeof SendManualNotificationRequestSchema
 >;
 
+export const NotificationRecipientPreviewRequestSchema = z.object({
+  target: z.enum(["student", "cohort", "all_active"]),
+  studentId: z.string().uuid().optional(),
+  cohortId: z.string().uuid().optional(),
+});
+export type NotificationRecipientPreviewRequest = z.infer<
+  typeof NotificationRecipientPreviewRequestSchema
+>;
+
 export const NotificationRecipientPreviewResponseSchema = z.object({
   count: z.number().int().nonnegative(),
   recipients: z.array(
