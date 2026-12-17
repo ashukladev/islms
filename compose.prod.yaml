@@ -1,0 +1,41 @@
+services:
+  api:
+    image: incepto-api:prod
+    ports: !reset []
+    environment:
+      NODE_ENV: production
+      UPLOADS_DIR: /app/uploads
+
+  web:
+    image: incepto-web:prod
+    build:
+      args:
+        SITE_URL: ${SITE_URL:-https://isdemo.ashukla.dev}
+        API_PROXY_URL: http://api:3001
+    ports: !reset []
+    environment:
+      NODE_ENV: production
+      SITE_URL: ${SITE_URL:-https://isdemo.ashukla.dev}
+      API_PROXY_URL: http://api:3001
+
+  caddy:
+    image: caddy:2.9-alpine
+    container_name: incepto-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:-isdemo.ashukla.dev}
+    volumes:
+      - ./ops/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      web:
+        condition: service_healthy
+
+volumes:
+  caddy_data:
+  caddy_config:

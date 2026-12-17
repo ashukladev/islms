@@ -223,7 +223,16 @@
   },
   "docker": {
     "compose": "compose.yaml",
-    "containers": ["incepto-web", "incepto-api", "incepto-db"],
-    "volumes": ["pg_data", "uploads_data"]
+    "composeProd": "compose.prod.yaml",
+    "containers": ["incepto-web", "incepto-api", "incepto-db", "incepto-caddy"],
+    "volumes": ["pg_data", "uploads_data", "caddy_data", "caddy_config"]
+  },
+  "ops": {
+    "caddyfile": "ops/caddy/Caddyfile",
+    "bootstrapScript": "ops/scripts/bootstrap-vps.sh",
+    "deployScript": "ops/scripts/deploy.sh",
+    "backupScript": "ops/scripts/backup.sh",
+    "ciWorkflow": ".github/workflows/ci.yml",
+    "deployWorkflow": ".github/workflows/deploy.yml"
   }
 }
