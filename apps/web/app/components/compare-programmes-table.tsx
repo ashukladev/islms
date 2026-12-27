@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Fragment, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Fragment, useEffect, useState } from "react";
 
 const phdColumns = ["IS Rise", "IS Climb", "IS Crest", "IS Soar"] as const;
 const dbaColumns = ["DBA Focus", "DBA Comprehensive"] as const;
@@ -127,7 +128,15 @@ const dbaSections = [
 ];
 
 export function CompareProgrammesTable() {
-  const [track, setTrack] = useState<"phd" | "dba">("phd");
+  const searchParams = useSearchParams();
+  const trackParam = searchParams.get("track");
+  const [track, setTrack] = useState<"phd" | "dba">(
+    trackParam === "dba" ? "dba" : "phd",
+  );
+
+  useEffect(() => {
+    setTrack(trackParam === "dba" ? "dba" : "phd");
+  }, [trackParam]);
 
   return (
     <>

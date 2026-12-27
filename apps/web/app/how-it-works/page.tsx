@@ -66,7 +66,7 @@ const admissionsSteps = [
 const inclusions = [
   {
     title: "Dedicated Doctoral Mentors",
-    desc: "Real scholars with doctorates from institutions like Cranfield University and MDI Gurgaon—never junior TAs or automated chatbots.",
+    desc: "Real scholars with Doctorates from institutions like Cranfield University and MDI Gurgaon—never junior TAs or automated chatbots.",
   },
   {
     title: "Customized Milestone Roadmap",

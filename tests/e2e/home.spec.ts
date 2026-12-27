@@ -3,8 +3,18 @@ import { expect, test } from "@playwright/test";
 test("renders Pen homepage and design tokens", async ({ page }) => {
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: "Your doctorate. Done right." }),
-  ).toBeVisible();
+    page.getByRole("heading", {
+      name: "Incepto Scholars — Executive DBA and PhD Mentoring",
+    }),
+  ).toBeAttached();
+  await expect(
+    page.getByRole("link", {
+      name: /Doctor of Business Administration \(DBA\)/,
+    }),
+  ).toHaveAttribute("href", "/programmes/compare?track=dba");
+  await expect(
+    page.getByRole("link", { name: /Doctor of Philosophy \(PhD\)/ }),
+  ).toHaveAttribute("href", "/programmes/compare?track=phd");
 
   const styles = await page.evaluate(() => {
     const body = getComputedStyle(document.body);
@@ -56,7 +66,6 @@ test("renders all 6 marketing routes and Screen A1 login", async ({ page }) => {
   await expect(header.getByRole("link", { name: "Apply Now →" })).toBeVisible();
 
   const routeHeadings: Array<[string, string | RegExp]> = [
-    ["/", "Your doctorate. Done right."],
     ["/about", "We Exist Because Someone Should Have Done This Sooner."],
     ["/programmes/is-climb", "IS Climb"],
     ["/programmes/compare", "Find the programme that fits your journey."],

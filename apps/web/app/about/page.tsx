@@ -95,10 +95,10 @@ export default function AboutPage() {
             </h2>
             <p className="text-base leading-relaxed text-[var(--ink-secondary)]">
               Incepto Scholars was founded by two doctoral scholars who between
-              them hold PhDs and doctorates from some of the world&apos;s most
+              them hold PhDs and Doctorates from some of the world&apos;s most
               respected research universities — Cranfield University and MDI
               Gurgaon. They didn&apos;t study at these institutions. They earned
-              their doctorates there. They know what a PhD actually requires,
+              their Doctorates there. They know what a PhD actually requires,
               not what a YouTube video says it does.
             </p>
             <p className="text-base leading-relaxed text-[var(--ink-secondary)]">
@@ -271,7 +271,7 @@ export default function AboutPage() {
                 </div>
               </div>
               <p className="m-0 text-sm leading-relaxed text-[var(--ink-secondary)]">
-                A researcher with a doctorate from Cranfield University — one of
+                A researcher with a Doctorate from Cranfield University — one of
                 Europe&apos;s leading research-intensive institutions — our Lead
                 Mentor specialises in research design, proposal development, and
                 application strategy for competitive PhD programmes. With over a

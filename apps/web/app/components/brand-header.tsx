@@ -30,8 +30,8 @@ export function BrandHeader() {
           <Image
             src="/Incepto_Logo_Attached.png"
             alt="Incepto Scholars"
-            width={160}
-            height={48}
+            width={208}
+            height={62}
             priority
           />
         </Link>

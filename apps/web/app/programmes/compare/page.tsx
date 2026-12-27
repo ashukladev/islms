@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { CompareProgrammesTable } from "../../components/compare-programmes-table";
 import { MarketingShell } from "../../components/marketing-shell";
 
@@ -20,7 +21,9 @@ export default function CompareProgrammesPage() {
             </p>
           </div>
 
-          <CompareProgrammesTable />
+          <Suspense fallback={null}>
+            <CompareProgrammesTable />
+          </Suspense>
         </div>
       </section>
     </MarketingShell>

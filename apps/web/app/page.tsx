@@ -140,36 +140,76 @@ const testimonials = [
 export default function Home() {
   return (
     <MarketingShell>
-      <section className="section-navy py-20 sm:py-24">
+      <section
+        className="hero-split-section"
+        aria-label="Doctorate mentoring tracks"
+      >
         <div className="page-wrap">
-          <div className="max-w-3xl">
-            <p className="eyebrow">PREMIUM PHD &amp; DBA MENTORING</p>
-            <h1 className="text-4xl font-bold leading-tight tracking-tight text-[var(--on-dark)] sm:text-6xl">
-              Your doctorate. Done right.
-            </h1>
-            <p className="mt-6 text-lg leading-relaxed text-[var(--on-dark-muted)]">
-              Incepto Scholars pairs serious PhD and DBA candidates with mentors
-              who hold doctorates from the world&apos;s leading research
-              universities — giving you the structure, strategy, and insight to
-              succeed where most applicants fail.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-4">
-              <Link className="button button-gold" href="/how-it-works">
-                Check My PhD Readiness →
-              </Link>
-              <Link
-                className="button button-outline-light"
-                href="/programmes/compare"
-              >
-                Explore Programmes ↓
-              </Link>
-            </div>
-            <p className="mt-8 text-sm font-medium text-[var(--brand-gold)]">
-              ★★★★★{" "}
-              <span className="ml-2 text-[var(--on-dark-muted)]">
-                Trusted by doctoral candidates across India, the UK, and beyond.
-              </span>
-            </p>
+          <h1 className="sr-only">
+            Incepto Scholars — Executive DBA and PhD Mentoring
+          </h1>
+          <div className="hero-split-grid">
+            <Link
+              href="/programmes/compare?track=dba"
+              className="hero-track-card hero-track-card--dba"
+            >
+              <div className="hero-track-card__inner">
+                <div>
+                  <p className="hero-track-card__eyebrow">
+                    EXECUTIVE DOCTORATE
+                  </p>
+                  <h2 className="hero-track-card__title">
+                    Doctor of Business Administration (DBA)
+                  </h2>
+                  <p className="hero-track-card__summary">
+                    Structured 1-on-1 executive mentorship for senior leaders
+                    turning workplace challenges into rigorous Doctorate
+                    research.
+                  </p>
+                  <ul className="hero-track-card__details">
+                    <li>DBA Focus · 10 sessions · 3–5 months</li>
+                    <li>DBA Comprehensive · 18 sessions · 6–9 months</li>
+                    <li>Blocks B1–B6 · Golden Thread Ethics · Mock Viva</li>
+                  </ul>
+                </div>
+                <span className="hero-track-card__cta">
+                  Explore DBA Programmes →
+                </span>
+              </div>
+            </Link>
+
+            <Link
+              href="/programmes/compare?track=phd"
+              className="hero-track-card hero-track-card--phd"
+            >
+              <div className="hero-track-card__inner">
+                <div>
+                  <p className="hero-track-card__eyebrow">RESEARCH DOCTORATE</p>
+                  <h2 className="hero-track-card__title">
+                    Doctor of Philosophy (PhD)
+                  </h2>
+                  <p className="hero-track-card__summary">
+                    Live 1-on-1 mentoring across our 7-phase PhD Journey
+                    Framework — from research question and proposal to viva.
+                  </p>
+                  <ul className="hero-track-card__details">
+                    <li>
+                      IS Rise &amp; IS Climb · 13–18 sessions · 3–7 months
+                    </li>
+                    <li>
+                      IS Crest &amp; IS Soar · 24–50 sessions · 8–24 months
+                    </li>
+                    <li>
+                      Research Design · Supervisor Outreach · Full Thesis
+                      Support
+                    </li>
+                  </ul>
+                </div>
+                <span className="hero-track-card__cta">
+                  Explore PhD Programmes →
+                </span>
+              </div>
+            </Link>
           </div>
         </div>
       </section>

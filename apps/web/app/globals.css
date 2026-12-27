@@ -67,7 +67,7 @@ canvas {
 
 .site-header-inner {
   width: min(1440px, 100%);
-  min-height: 80px;
+  min-height: 92px;
   margin: 0 auto;
   display: flex;
   align-items: center;
@@ -77,16 +77,16 @@ canvas {
 }
 
 .brand-link {
-  width: 160px;
-  height: 48px;
+  width: 208px;
+  height: 62px;
   display: flex;
   align-items: center;
   flex: none;
 }
 
 .brand-link img {
-  width: 160px;
-  height: 48px;
+  width: 208px;
+  height: 62px;
   object-fit: contain;
   object-position: left center;
 }
@@ -597,18 +597,18 @@ canvas {
 }
 
 .pen-login-logo-plate {
-  width: 184px;
-  height: 60px;
+  width: 220px;
+  height: 72px;
   display: grid;
   place-items: center;
   border-radius: 8px;
   background: var(--brand-background);
-  padding: 10px 14px;
+  padding: 11px 14px;
 }
 
 .pen-login-logo-plate img {
-  width: 156px;
-  height: 40px;
+  width: 192px;
+  height: 50px;
   object-fit: contain;
 }
 
@@ -1375,5 +1375,246 @@ canvas {
 
   .qr-frame {
     margin: 0 auto;
+  }
+}
+
+/* Split DBA / PhD Hero Banner */
+.hero-split-section {
+  background: var(--brand-surface);
+  padding: 64px 0;
+}
+
+.hero-split-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+}
+
+.hero-track-card {
+  position: relative;
+  display: block;
+  border-radius: 16px;
+  isolation: isolate;
+  transition: transform 240ms ease;
+}
+
+.hero-track-card::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  z-index: -1;
+  border-radius: 20px;
+  opacity: 0;
+  filter: blur(18px);
+  transition: opacity 260ms ease;
+  pointer-events: none;
+}
+
+.hero-track-card:hover,
+.hero-track-card:focus-visible {
+  transform: translateY(-4px);
+}
+
+.hero-track-card:hover::before,
+.hero-track-card:focus-visible::before {
+  opacity: 0.9;
+}
+
+.hero-track-card__inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 28px;
+  height: 100%;
+  min-height: 380px;
+  padding: 40px 36px;
+  border-radius: 16px;
+  border: 1.5px solid transparent;
+  transition:
+    border-color 240ms ease,
+    box-shadow 240ms ease;
+}
+
+.hero-track-card--dba::before {
+  background: linear-gradient(135deg, var(--brand-gold), var(--brand-teal));
+}
+
+.hero-track-card--phd::before {
+  background: linear-gradient(135deg, var(--brand-navy), var(--brand-gold));
+}
+
+.hero-track-card--dba .hero-track-card__inner {
+  background: var(--brand-navy);
+  color: var(--on-dark);
+  border-color: color-mix(in srgb, var(--brand-gold) 30%, transparent);
+}
+
+.hero-track-card--phd .hero-track-card__inner {
+  background: var(--card-white);
+  color: var(--brand-gold);
+  border-color: color-mix(in srgb, var(--brand-navy) 18%, var(--brand-surface));
+}
+
+.hero-track-card--dba:hover .hero-track-card__inner,
+.hero-track-card--dba:focus-visible .hero-track-card__inner {
+  border-color: var(--brand-gold);
+}
+
+.hero-track-card--phd:hover .hero-track-card__inner,
+.hero-track-card--phd:focus-visible .hero-track-card__inner {
+  border-color: var(--brand-navy);
+}
+
+.hero-track-card__eyebrow {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.hero-track-card--dba .hero-track-card__eyebrow {
+  color: var(--brand-gold);
+}
+
+.hero-track-card--phd .hero-track-card__eyebrow {
+  color: color-mix(in srgb, var(--brand-gold) 68%, var(--brand-navy));
+}
+
+.hero-track-card__title {
+  margin: 14px 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 2.5vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.18;
+}
+
+.hero-track-card--dba .hero-track-card__title {
+  color: var(--on-dark);
+}
+
+.hero-track-card--phd .hero-track-card__title {
+  color: var(--brand-gold);
+}
+
+.hero-track-card__summary {
+  margin: 16px 0 0;
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.hero-track-card--dba .hero-track-card__summary {
+  color: var(--on-dark-muted);
+}
+
+.hero-track-card--phd .hero-track-card__summary {
+  color: color-mix(in srgb, var(--brand-gold) 42%, var(--brand-navy));
+}
+
+.hero-track-card__details {
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.hero-track-card__details li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.hero-track-card__details li::before {
+  content: "✓";
+  font-weight: 800;
+  flex: none;
+}
+
+.hero-track-card--dba .hero-track-card__details {
+  color: var(--on-dark);
+}
+
+.hero-track-card--dba .hero-track-card__details li::before {
+  color: var(--brand-gold);
+}
+
+.hero-track-card--phd .hero-track-card__details {
+  color: color-mix(in srgb, var(--brand-gold) 42%, var(--brand-navy));
+}
+
+.hero-track-card--phd .hero-track-card__details li::before {
+  color: var(--brand-gold);
+}
+
+.hero-track-card__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.hero-track-card--dba .hero-track-card__cta {
+  color: var(--brand-gold);
+}
+
+.hero-track-card--phd .hero-track-card__cta {
+  color: color-mix(in srgb, var(--brand-gold) 68%, var(--brand-navy));
+}
+
+@media (min-width: 1024px) {
+  .hero-split-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 32px;
+  }
+
+  .hero-track-card--dba {
+    grid-column: 2 / span 5;
+  }
+
+  .hero-track-card--phd {
+    grid-column: 7 / span 5;
+  }
+}
+
+@media (max-width: 640px) {
+  .site-header-inner {
+    min-height: 76px;
+  }
+
+  .brand-link,
+  .brand-link img {
+    width: 172px;
+    height: 52px;
+  }
+
+  .hero-split-section {
+    padding: 36px 0;
+  }
+
+  .hero-track-card__inner {
+    min-height: auto;
+    padding: 28px 24px;
+    gap: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-track-card,
+  .hero-track-card::before,
+  .hero-track-card__inner {
+    transition: none;
+  }
+
+  .hero-track-card:hover,
+  .hero-track-card:focus-visible {
+    transform: none;
   }
 }

@@ -127,8 +127,8 @@ export function AdminShell({
             <Image
               src="/Incepto_Logo_Attached.png"
               alt="Incepto Scholars"
-              width={184}
-              height={60}
+              width={220}
+              height={72}
               priority
             />
           </div>
