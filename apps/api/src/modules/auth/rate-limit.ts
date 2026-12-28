@@ -66,9 +66,18 @@ export function accountKey(
 /**
  * Named throttlers configured in AuthModule. @nestjs/throttler ignores bare
  * `@SkipThrottle()` when named throttlers are used, so controllers/routes that
- * should not consume login/TOTP buckets must explicitly skip all four.
+ * should not consume login/TOTP/lead buckets must explicitly skip them all.
  */
 export const SKIP_ALL_AUTH_THROTTLE = {
+  loginIp: true,
+  loginAccount: true,
+  totpIp: true,
+  totpAccount: true,
+  leadIp: true,
+  leadEmail: true,
+};
+
+export const SKIP_NON_LEAD_THROTTLE = {
   loginIp: true,
   loginAccount: true,
   totpIp: true,
