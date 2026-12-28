@@ -1949,7 +1949,7 @@ canvas {
   cursor: pointer;
 }
 
-.lead-multiselect-option input[type="checkbox"] {
+.lead-checkbox {
   margin-top: 2px;
   accent-color: var(--brand-navy);
 }
@@ -1985,11 +1985,6 @@ canvas {
   font-size: 0.8rem;
   line-height: 1.35;
   cursor: pointer;
-}
-
-.lead-consent-row input[type="checkbox"] {
-  margin-top: 2px;
-  accent-color: var(--brand-navy);
 }
 
 .lead-part2-note {

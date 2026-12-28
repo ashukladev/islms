@@ -18,7 +18,7 @@ import {
   LEAD_RESEARCH_ENERGIZER_OPTIONS,
   LEAD_START_TIMELINE_OPTIONS,
   normalizeIndianPhone,
-} from "@incepto/contracts";
+} from "@incepto/contracts/leads";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { TurnstileWidget } from "./turnstile-widget";
 
@@ -168,6 +168,7 @@ function NavyMultiSelect({
                 <label key={option} className="lead-multiselect-option">
                   <input
                     type="checkbox"
+                    className="lead-checkbox"
                     checked={checked}
                     onChange={() => toggleOption(option)}
                   />
@@ -988,6 +989,7 @@ export function LeadQuestionnaireCarousel({
                         <label className="lead-consent-row">
                           <input
                             type="checkbox"
+                            className="lead-checkbox"
                             checked={consentAccepted}
                             onChange={(e) =>
                               setConsentAccepted(e.target.checked)
@@ -1033,8 +1035,7 @@ export function LeadQuestionnaireCarousel({
                             className="lead-carousel-label"
                             htmlFor={`${baseId}-q9`}
                           >
-                            When your original plan hits a real problem,
-                            what&apos;s closest to how you&apos;d react?
+                            {LEAD_QUESTIONS.planProblemReaction}
                           </label>
                           <select
                             id={`${baseId}-q9`}
@@ -1058,8 +1059,7 @@ export function LeadQuestionnaireCarousel({
                             className="lead-carousel-label"
                             htmlFor={`${baseId}-q10`}
                           >
-                            On a months-long effort, what kept you going when it
-                            got tedious or slow?
+                            {LEAD_QUESTIONS.consistentEffortDriver}
                           </label>
                           <select
                             id={`${baseId}-q10`}
@@ -1210,8 +1210,7 @@ export function LeadQuestionnaireCarousel({
                             className="lead-carousel-label"
                             htmlFor={`${baseId}-q15`}
                           >
-                            Mentors guide &amp; review, while the research and
-                            writing stay yours. Does this match what you want?
+                            {LEAD_QUESTIONS.mentoringFit}
                           </label>
                           <select
                             id={`${baseId}-q15`}
