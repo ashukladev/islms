@@ -5,7 +5,7 @@ import {
   CALLBACK_TIMEZONE,
   type CallbackRequestDto,
   CallbackRequestSchema,
-} from "@incepto/contracts";
+} from "@incepto/contracts/callback";
 import { type FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import {
   addDaysToDateKey,

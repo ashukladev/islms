@@ -1,4 +1,4 @@
-import type { CallbackSlotDto } from "@incepto/contracts";
+import type { CallbackSlotDto } from "@incepto/contracts/callback";
 
 export const CALLBACK_BOOKING_HORIZON_DAYS = 45;
 export const CALLBACK_IST_TIMEZONE = "Asia/Kolkata";
