@@ -104,6 +104,44 @@ describe("environment validation", () => {
     ).toMatchObject({
       API_PROXY_URL: "http://127.0.0.1:3001",
       TURNSTILE_ENABLED: "0",
+      LOCAL_LEAD_OTP_DEV_BYPASS: "0",
     });
+  });
+
+  it("validates optional Google Sign-In, OTP email, and Google Sheets sync env settings", () => {
+    const defaults = parseApiEnv(apiEnv);
+    expect(defaults.GOOGLE_SHEETS_SYNC_ENABLED).toBe("0");
+    expect(defaults.GOOGLE_SHEETS_SHEET_NAME).toBe("Form Responses 1");
+    expect(defaults.LOCAL_LEAD_OTP_DEV_BYPASS).toBe("0");
+    expect(defaults.LEAD_RATE_LIMIT).toBe(10);
+    expect(defaults.LEAD_RATE_WINDOW_SECONDS).toBe(60);
+
+    expect(() =>
+      parseApiEnv({
+        ...apiEnv,
+        GOOGLE_SHEETS_SYNC_ENABLED: "1",
+      }),
+    ).toThrow();
+
+    expect(() =>
+      parseApiEnv({
+        ...apiEnv,
+        GOOGLE_SHEETS_SYNC_ENABLED: "1",
+        GOOGLE_SHEETS_SPREADSHEET_ID: "sheet-123",
+        GOOGLE_SERVICE_ACCOUNT_EMAIL: "bot@project.iam.gserviceaccount.com",
+      }),
+    ).toThrow();
+
+    const enabled = parseApiEnv({
+      ...apiEnv,
+      GOOGLE_SHEETS_SYNC_ENABLED: "1",
+      GOOGLE_SHEETS_SPREADSHEET_ID: "sheet-123",
+      GOOGLE_SERVICE_ACCOUNT_EMAIL: "bot@project.iam.gserviceaccount.com",
+      GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY:
+        "-----BEGIN PRIVATE KEY-----\\nKEY\\n-----END PRIVATE KEY-----",
+      GOOGLE_CLIENT_ID: "123.apps.googleusercontent.com",
+    });
+    expect(enabled.GOOGLE_SHEETS_SYNC_ENABLED).toBe("1");
+    expect(enabled.GOOGLE_CLIENT_ID).toBe("123.apps.googleusercontent.com");
   });
 });
