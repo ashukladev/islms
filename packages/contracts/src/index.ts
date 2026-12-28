@@ -46,6 +46,17 @@ export {
   UserRoleSchema,
 } from "./auth.js";
 export type {
+  CallbackRequestDto,
+  CallbackRequestInput,
+  CallbackSlotDto,
+} from "./callback.js";
+export {
+  CALLBACK_MAX_MESSAGE_LENGTH,
+  CALLBACK_TIMEZONE,
+  CallbackRequestSchema,
+  CallbackSlotSchema,
+} from "./callback.js";
+export type {
   BulkAssignMentorRequest,
   CohortSeason,
   CohortStatus,
