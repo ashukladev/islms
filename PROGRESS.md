@@ -55,6 +55,8 @@
 
 # COMPLETED TASKS
 
+- [x] Implement the frontend-only **Ananya** bottom-right floating callback widget inside `MarketingShell` (public marketing pages only, excluded from `/admin/*`, `/login`, and `/scholars`): hover-expanding circular launcher revealing a telephone icon and `"Would you like a call back?"`, bottom-right floating chat window with X/Y margins, Zod callback contracts (`@incepto/contracts/callback` subpath), pure IST Mon–Fri calendar dropdown with past/weekend dates disabled, highlighted open vs. crossed-out unavailable time slots behind a swappable `CallbackAvailabilityProvider` interface, production-clean confirmation bubble with session slot lockout, reusable `CallbackWidgetProvider` / `incepto:open-callback-widget` event bridge, unit tests, and Playwright E2E coverage (no Calendly API, backend, DB migrations, or new dependencies).
+
 - [x] **(Phase 2E / HITL Schema Gate)** Design and migrate `assessment_reviews` (Threshold 1 / Threshold 2) and Phase 2E `NotificationType` values (`document_shared`, `phase_complete`) in `packages/db`, building on existing `payment_records` and `notifications`.
 - [x] **(Phase 2E)** Add Zod contracts in `packages/contracts` for `PaymentsModule`, `NotificationsModule`, `AssessmentsModule`, `DashboardModule`, `AuditModule`, and `AdminUsersModule`.
 - [x] **(Phase 2E)** Build NestJS `PaymentsModule` (manual payment recording, `INV-YYYY-seq-letter`, quarterly KPIs, nightly `pg-boss` overdue cron), `NotificationsModule` (recipient preview, bulk `admin_manual`, `document_shared` hook, read-state), `AssessmentsModule` (T1/T2 queue + review), `DashboardModule`, `AuditModule`, and `AdminUsersModule` (provisioning, role change, deactivation + session revocation, TOTP reset).

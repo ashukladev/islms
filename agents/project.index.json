@@ -161,6 +161,8 @@
   ],
   "contracts": [
     "HealthResponse",
+    "CallbackSlotDto",
+    "CallbackRequestInput",
     "UserRole",
     "LoginRequest",
     "TotpSetupRequest",
