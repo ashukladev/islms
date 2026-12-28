@@ -9,6 +9,7 @@ import { CohortsModule } from "./modules/cohorts/cohorts.module.js";
 import { DashboardModule } from "./modules/dashboard/dashboard.module.js";
 import { DocumentsModule } from "./modules/documents/documents.module.js";
 import { HealthModule } from "./modules/health/health.module.js";
+import { LeadsModule } from "./modules/leads/leads.module.js";
 import { NotificationsModule } from "./modules/notifications/notifications.module.js";
 import { PaymentsModule } from "./modules/payments/payments.module.js";
 import { PgBossModule } from "./modules/pg-boss/pg-boss.module.js";
@@ -22,6 +23,7 @@ import { StudentsModule } from "./modules/students/students.module.js";
     HealthModule,
     AuthModule,
     PgBossModule,
+    LeadsModule,
     ProgrammesModule,
     CohortsModule,
     StudentsModule,
