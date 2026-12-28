@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LeadQuestionnaireCarousel } from "./components/lead-questionnaire-carousel";
 import { MarketingShell } from "./components/marketing-shell";
 import { PenIcon, type PenIconName } from "./components/pen-icon";
 import { ProgrammesStrip } from "./components/programmes-strip";
@@ -138,6 +139,10 @@ const testimonials = [
 ];
 
 export default function Home() {
+  const turnstileEnabled = process.env.TURNSTILE_ENABLED === "1";
+  const turnstileSiteKey = process.env.TURNSTILE_SITE_KEY || undefined;
+  const googleClientId = process.env.GOOGLE_CLIENT_ID || undefined;
+
   return (
     <MarketingShell>
       <section
@@ -229,6 +234,12 @@ export default function Home() {
           ))}
         </div>
       </section>
+
+      <LeadQuestionnaireCarousel
+        turnstileEnabled={turnstileEnabled}
+        turnstileSiteKey={turnstileSiteKey}
+        googleClientId={googleClientId}
+      />
 
       <section className="section-white section-pad">
         <div className="page-wrap">
