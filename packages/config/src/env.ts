@@ -92,6 +92,51 @@ const apiEnvSchema = z
       emptyToUndefined,
       z.string().trim().min(1).max(120).default("Incepto Administrator"),
     ),
+    GOOGLE_CLIENT_ID: z.preprocess(
+      emptyToUndefined,
+      z.string().min(1).optional(),
+    ),
+    RESEND_API_KEY: z.preprocess(
+      emptyToUndefined,
+      z.string().min(1).optional(),
+    ),
+    LEAD_OTP_FROM_EMAIL: z.preprocess(
+      emptyToUndefined,
+      z
+        .string()
+        .min(3)
+        .default("Incepto Scholars <no-reply@inceptoscholars.com>"),
+    ),
+    LOCAL_LEAD_OTP_DEV_BYPASS: z.enum(["0", "1"]).default("0"),
+    GOOGLE_SHEETS_SYNC_ENABLED: z.enum(["0", "1"]).default("0"),
+    GOOGLE_SHEETS_SPREADSHEET_ID: z.preprocess(
+      emptyToUndefined,
+      z.string().min(1).optional(),
+    ),
+    GOOGLE_SHEETS_SHEET_NAME: z.preprocess(
+      emptyToUndefined,
+      z.string().min(1).default("Form Responses 1"),
+    ),
+    GOOGLE_SERVICE_ACCOUNT_EMAIL: z.preprocess(
+      emptyToUndefined,
+      z.string().trim().pipe(z.email()).optional(),
+    ),
+    GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY: z.preprocess(
+      emptyToUndefined,
+      z.string().min(1).optional(),
+    ),
+    LEAD_RATE_LIMIT: z
+      .string()
+      .regex(/^\d+$/)
+      .transform(Number)
+      .pipe(z.number().int().positive())
+      .default(10),
+    LEAD_RATE_WINDOW_SECONDS: z
+      .string()
+      .regex(/^\d+$/)
+      .transform(Number)
+      .pipe(z.number().int().positive())
+      .default(60),
     UPLOADS_DIR: z.string().min(1).default("./uploads"),
   })
   .superRefine((data, ctx) => {
@@ -111,6 +156,32 @@ const apiEnvSchema = z
         });
       }
     }
+    if (data.GOOGLE_SHEETS_SYNC_ENABLED === "1") {
+      if (!data.GOOGLE_SHEETS_SPREADSHEET_ID) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["GOOGLE_SHEETS_SPREADSHEET_ID"],
+          message:
+            "GOOGLE_SHEETS_SPREADSHEET_ID is required when GOOGLE_SHEETS_SYNC_ENABLED=1",
+        });
+      }
+      if (!data.GOOGLE_SERVICE_ACCOUNT_EMAIL) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["GOOGLE_SERVICE_ACCOUNT_EMAIL"],
+          message:
+            "GOOGLE_SERVICE_ACCOUNT_EMAIL is required when GOOGLE_SHEETS_SYNC_ENABLED=1",
+        });
+      }
+      if (!data.GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY"],
+          message:
+            "GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY is required when GOOGLE_SHEETS_SYNC_ENABLED=1",
+        });
+      }
+    }
   });
 
 const webEnvSchema = z.object({
@@ -123,6 +194,11 @@ const webEnvSchema = z.object({
     emptyToUndefined,
     z.string().min(1).optional(),
   ),
+  GOOGLE_CLIENT_ID: z.preprocess(
+    emptyToUndefined,
+    z.string().min(1).optional(),
+  ),
+  LOCAL_LEAD_OTP_DEV_BYPASS: z.enum(["0", "1"]).default("0"),
 });
 
 export function parseApiEnv(env: Record<string, string | undefined>) {

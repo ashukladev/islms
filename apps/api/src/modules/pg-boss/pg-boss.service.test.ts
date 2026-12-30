@@ -11,6 +11,14 @@ describe("PgBossService", () => {
       service.registerCron("auto_archive", "0 2 * * *", async () => {}),
     ).resolves.toBeUndefined();
 
+    await expect(
+      service.registerWorker("leads.sync-google-sheet", async () => {}),
+    ).resolves.toBeUndefined();
+
+    await expect(
+      service.enqueue("leads.sync-google-sheet", { inquiryId: "id-1" }),
+    ).resolves.toBe(false);
+
     await expect(service.onModuleDestroy()).resolves.toBeUndefined();
   });
 });

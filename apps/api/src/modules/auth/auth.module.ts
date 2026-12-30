@@ -48,6 +48,16 @@ function trustProxyHops(): number {
           ttl: (Number(process.env.AUTH_TOTP_RATE_WINDOW_SECONDS) || 60) * 1000,
           limit: Number(process.env.AUTH_TOTP_RATE_LIMIT) || 20,
         },
+        {
+          name: "leadIp",
+          ttl: (Number(process.env.LEAD_RATE_WINDOW_SECONDS) || 60) * 1000,
+          limit: Number(process.env.LEAD_RATE_LIMIT) || 10,
+        },
+        {
+          name: "leadEmail",
+          ttl: (Number(process.env.LEAD_RATE_WINDOW_SECONDS) || 60) * 1000,
+          limit: Number(process.env.LEAD_RATE_LIMIT) || 10,
+        },
       ],
       getTracker: (req) => forwardedIp(req, trustProxyHops()),
       generateKey: (context, tracker, name) => {
@@ -59,6 +69,9 @@ function trustProxyHops(): number {
         }
         if (name === "totpAccount") {
           return accountKey(request, "totp");
+        }
+        if (name === "leadEmail") {
+          return accountKey(request, "lead");
         }
         return `${name}:${tracker}`;
       },
@@ -109,6 +122,12 @@ function trustProxyHops(): number {
     { provide: APP_GUARD, useExisting: RolesGuard },
     { provide: APP_GUARD, useExisting: ThrottlerGuard },
   ],
-  exports: [AUTH_DATABASE, AuditService, BETTER_AUTH, AuthService],
+  exports: [
+    AUTH_DATABASE,
+    AuditService,
+    BETTER_AUTH,
+    AuthService,
+    TURNSTILE_PORT,
+  ],
 })
 export class AuthModule {}

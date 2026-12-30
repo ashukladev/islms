@@ -1026,3 +1026,92 @@ export const assessmentReviews = pgTable(
     index("assessment_reviews_status_idx").on(table.status, table.threshold),
   ],
 );
+
+export type LeadEmailVerifiedVia = "google" | "otp";
+export type LeadSheetSyncStatus = "pending" | "synced" | "failed" | "skipped";
+
+export const leadEmailOtps = pgTable(
+  "lead_email_otps",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    email: text("email").notNull(),
+    codeHash: text("code_hash").notNull(),
+    codeSalt: text("code_salt").notNull(),
+    attempts: integer("attempts").notNull().default(0),
+    maxAttempts: integer("max_attempts").notNull().default(5),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    consumedAt: timestamp("consumed_at", { withTimezone: true }),
+    ipAddress: text("ip_address"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index("lead_email_otps_email_created_idx").on(table.email, table.createdAt),
+  ],
+);
+
+export const leadInquiries = pgTable(
+  "lead_inquiries",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    email: text("email").notNull(),
+    emailVerifiedVia: text("email_verified_via")
+      .$type<LeadEmailVerifiedVia>()
+      .notNull(),
+    fullName: text("full_name").notNull(),
+    phone: text("phone").notNull(),
+    consentAccepted: boolean("consent_accepted").notNull().default(true),
+    consentAcceptedAt: timestamp("consent_accepted_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    phdJourney: text("phd_journey"),
+    researchEnergizer: text("research_energizer"),
+    doctoralPull: text("doctoral_pull"),
+    fieldOfInterest: text("field_of_interest"),
+    fieldOfInterestOther: text("field_of_interest_other"),
+    priorActions: jsonb("prior_actions")
+      .$type<string[]>()
+      .notNull()
+      .default([]),
+    planProblemReaction: text("plan_problem_reaction"),
+    consistentEffortDriver: text("consistent_effort_driver"),
+    academicPerformance: text("academic_performance"),
+    professionalSituation: text("professional_situation"),
+    fundingPlan: text("funding_plan"),
+    startTimeline: text("start_timeline"),
+    mentoringFit: text("mentoring_fit"),
+    discoveryCallInterest: text("discovery_call_interest"),
+    referralSource: text("referral_source"),
+    part2Completed: boolean("part2_completed").notNull().default(false),
+    part2CompletedAt: timestamp("part2_completed_at", { withTimezone: true }),
+    sheetRowNumber: integer("sheet_row_number"),
+    sheetSyncStatus: text("sheet_sync_status")
+      .$type<LeadSheetSyncStatus>()
+      .notNull()
+      .default("pending"),
+    sheetSyncError: text("sheet_sync_error"),
+    sheetSyncedAt: timestamp("sheet_synced_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    check(
+      "lead_inquiries_verified_via_check",
+      sql`${table.emailVerifiedVia} in ('google', 'otp')`,
+    ),
+    check(
+      "lead_inquiries_sheet_sync_status_check",
+      sql`${table.sheetSyncStatus} in ('pending', 'synced', 'failed', 'skipped')`,
+    ),
+    index("lead_inquiries_email_created_idx").on(table.email, table.createdAt),
+    index("lead_inquiries_sync_status_created_idx").on(
+      table.sheetSyncStatus,
+      table.createdAt,
+    ),
+  ],
+);

@@ -16,6 +16,10 @@ export class PgBossService implements OnModuleInit, OnModuleDestroy {
     cron: string;
     handler: () => Promise<void>;
   }> = [];
+  private readonly pendingWorkers: Array<{
+    name: string;
+    handler: (data: unknown) => Promise<void>;
+  }> = [];
 
   async onModuleInit(): Promise<void> {
     if (
@@ -47,6 +51,11 @@ export class PgBossService implements OnModuleInit, OnModuleDestroy {
         await this.attachCron(boss, job.name, job.cron, job.handler);
       }
       this.pendingCrons.length = 0;
+
+      for (const worker of this.pendingWorkers) {
+        await this.attachWorker(boss, worker.name, worker.handler);
+      }
+      this.pendingWorkers.length = 0;
     } catch (error) {
       this.logger.warn(
         `pg-boss failed to start: ${error instanceof Error ? error.message : String(error)}`,
@@ -73,6 +82,35 @@ export class PgBossService implements OnModuleInit, OnModuleDestroy {
     await this.attachCron(this.boss, name, cron, handler);
   }
 
+  async registerWorker<T>(
+    name: string,
+    handler: (data: T) => Promise<void>,
+  ): Promise<void> {
+    const wrapped = (data: unknown) => handler(data as T);
+    if (!this.boss) {
+      this.pendingWorkers.push({ name, handler: wrapped });
+      return;
+    }
+    await this.attachWorker(this.boss, name, wrapped);
+  }
+
+  async enqueue<T extends object>(
+    name: string,
+    data: T,
+    options?: {
+      singletonKey?: string;
+      retryLimit?: number;
+      retryDelay?: number;
+      retryBackoff?: boolean;
+    },
+  ): Promise<boolean> {
+    if (!this.boss) {
+      return false;
+    }
+    await this.boss.send(name, data, options);
+    return true;
+  }
+
   isRunning(): boolean {
     return this.boss !== null;
   }
@@ -87,6 +125,19 @@ export class PgBossService implements OnModuleInit, OnModuleDestroy {
     await boss.schedule(name, cron);
     await boss.work(name, async () => {
       await handler();
+    });
+  }
+
+  private async attachWorker(
+    boss: PgBoss,
+    name: string,
+    handler: (data: unknown) => Promise<void>,
+  ): Promise<void> {
+    await boss.createQueue(name);
+    await boss.work<unknown>(name, async (jobs) => {
+      for (const job of jobs) {
+        await handler(job.data);
+      }
     });
   }
 }

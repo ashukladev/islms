@@ -209,6 +209,49 @@ const server = setupServer(
       total: 1,
     }),
   ),
+  http.post("http://api.test/leads/otp/request", () =>
+    HttpResponse.json({
+      sent: true,
+      expiresInSeconds: 600,
+      deliveryMode: "dev_console",
+    }),
+  ),
+  http.post("http://api.test/leads/otp/verify", () =>
+    HttpResponse.json({
+      verified: true,
+      email: "lead@example.com",
+      verifiedVia: "otp",
+      prefill: { fullName: "Asha Nair", phone: null },
+      verificationToken: "verify-tok",
+    }),
+  ),
+  http.post("http://api.test/leads/verify-google", () =>
+    HttpResponse.json({
+      verified: true,
+      email: "lead@gmail.com",
+      verifiedVia: "google",
+      prefill: { fullName: "Asha Nair", phone: null },
+      verificationToken: "google-verify-tok",
+    }),
+  ),
+  http.post("http://api.test/leads/part1", () =>
+    HttpResponse.json(
+      {
+        inquiryId: "11111111-1111-4111-8111-111111111111",
+        leadToken: "lead-owner-tok",
+        submittedAt: "2026-12-28T13:30:00.000Z",
+        part2Completed: false,
+      },
+      { status: 201 },
+    ),
+  ),
+  http.patch("http://api.test/leads/:id/part2", ({ params }) =>
+    HttpResponse.json({
+      inquiryId: params.id,
+      part2Completed: true,
+      updatedAt: "2026-12-28T13:35:00.000Z",
+    }),
+  ),
 );
 
 beforeAll(() => server.listen());
@@ -380,4 +423,68 @@ it("can mock Phase 2E payments, notifications, assessments, dashboard, and admin
 
   const usersRes = await fetch("http://api.test/admin/users");
   expect(usersRes.status).toBe(200);
+});
+
+it("can mock homepage lead questionnaire OTP, Google, Part 1, and Part 2 contracts", async () => {
+  const otpReq = await fetch("http://api.test/leads/otp/request", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email: "lead@example.com", turnstileToken: "ok" }),
+  });
+  expect(otpReq.status).toBe(200);
+  expect(await otpReq.json()).toMatchObject({ sent: true });
+
+  const otpVerify = await fetch("http://api.test/leads/otp/verify", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email: "lead@example.com", code: "123456" }),
+  });
+  expect(otpVerify.status).toBe(200);
+  expect(await otpVerify.json()).toMatchObject({
+    verified: true,
+    verifiedVia: "otp",
+  });
+
+  const googleVerify = await fetch("http://api.test/leads/verify-google", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ idToken: "id-token", turnstileToken: "ok" }),
+  });
+  expect(googleVerify.status).toBe(200);
+  expect(await googleVerify.json()).toMatchObject({
+    verified: true,
+    verifiedVia: "google",
+  });
+
+  const part1 = await fetch("http://api.test/leads/part1", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      verificationToken: "verify-tok",
+      fullName: "Asha Nair",
+      phone: "9876543210",
+      consentAccepted: true,
+    }),
+  });
+  expect(part1.status).toBe(201);
+  const part1Data = (await part1.json()) as {
+    inquiryId: string;
+    leadToken: string;
+  };
+
+  const part2 = await fetch(
+    `http://api.test/leads/${part1Data.inquiryId}/part2`,
+    {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        leadToken: part1Data.leadToken,
+        priorActions: ["Started reading in my area of interest"],
+        discoveryCallInterest: "Yes, Definitely",
+        referralSource: "Linkedin",
+      }),
+    },
+  );
+  expect(part2.status).toBe(200);
+  expect(await part2.json()).toMatchObject({ part2Completed: true });
 });

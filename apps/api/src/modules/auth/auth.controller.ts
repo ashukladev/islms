@@ -145,7 +145,12 @@ export class AuthController {
   ) {}
 
   @Public()
-  @SkipThrottle({ totpIp: true, totpAccount: true })
+  @SkipThrottle({
+    totpIp: true,
+    totpAccount: true,
+    leadIp: true,
+    leadEmail: true,
+  })
   @Throttle({ loginIp: {}, loginAccount: {} })
   @Post("login")
   async login(
@@ -286,7 +291,12 @@ export class AuthController {
 
   @Roles("admin")
   @AdminTwoFactorSetup()
-  @SkipThrottle({ loginIp: true, loginAccount: true })
+  @SkipThrottle({
+    loginIp: true,
+    loginAccount: true,
+    leadIp: true,
+    leadEmail: true,
+  })
   @Throttle({ totpIp: {}, totpAccount: {} })
   @Post("totp/setup")
   async setupTotp(
@@ -330,7 +340,12 @@ export class AuthController {
   }
 
   @Public()
-  @SkipThrottle({ loginIp: true, loginAccount: true })
+  @SkipThrottle({
+    loginIp: true,
+    loginAccount: true,
+    leadIp: true,
+    leadEmail: true,
+  })
   @Throttle({ totpIp: {}, totpAccount: {} })
   @Post("totp/verify")
   async verifyTotp(
@@ -400,7 +415,12 @@ export class AuthController {
   }
 
   @Public()
-  @SkipThrottle({ loginIp: true, loginAccount: true })
+  @SkipThrottle({
+    loginIp: true,
+    loginAccount: true,
+    leadIp: true,
+    leadEmail: true,
+  })
   @Throttle({ totpIp: {}, totpAccount: {} })
   @Post("totp/recovery")
   async recoveryTotp(

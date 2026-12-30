@@ -43,6 +43,13 @@
       "when": 1797257431681,
       "tag": "0005_payments_assessments_phase_2e",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798466456434,
+      "tag": "0006_lead_inquiries",
+      "breakpoints": true
     }
   ]
 }
